@@ -733,11 +733,6 @@ public sealed class MainPageViewModel : ObservableObject
 			return;
 		}
 
-		if (!await dialogService.ConfirmAsync(localizer["Common.Remove"], item.Name, localizer["Common.Remove"], localizer["Common.Cancel"]))
-		{
-			return;
-		}
-
 		await RunBusyActionAsync(async () =>
 		{
 			await shoppingListService.RemoveItemAsync(currentList.Id, item.Item.Id);
