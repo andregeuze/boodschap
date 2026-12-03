@@ -660,10 +660,10 @@ public sealed class MainPageViewModel : ObservableObject
 			return;
 		}
 
-		await RunBusyActionAsync(async () =>
+		await RunNavigationActionAsync(async () =>
 		{
-			await shoppingListService.AddItemAsync(currentList.Id, itemName);
-			await LoadCurrentListAsync(currentList.Id);
+			var updatedList = await shoppingListService.AddItemAsync(currentList.Id, itemName);
+			await ApplyUpdatedListAsync(updatedList);
 		});
 	}
 
@@ -719,10 +719,10 @@ public sealed class MainPageViewModel : ObservableObject
 			return;
 		}
 
-		await RunBusyActionAsync(async () =>
+		await RunNavigationActionAsync(async () =>
 		{
-			await shoppingListService.RenameItemAsync(currentList.Id, item.Item.Id, itemName);
-			await LoadCurrentListAsync(currentList.Id);
+			var updatedList = await shoppingListService.RenameItemAsync(currentList.Id, item.Item.Id, itemName);
+			await ApplyUpdatedListAsync(updatedList);
 		});
 	}
 
@@ -733,10 +733,19 @@ public sealed class MainPageViewModel : ObservableObject
 			return;
 		}
 
-		await RunBusyActionAsync(async () =>
+		await RunNavigationActionAsync(async () =>
 		{
-			await shoppingListService.RemoveItemAsync(currentList.Id, item.Item.Id);
-			await LoadCurrentListAsync(currentList.Id);
+			var listId = currentList.Id;
+			Detail.Items.Remove(item);
+			try
+			{
+				await ApplyUpdatedListAsync(await shoppingListService.RemoveItemAsync(listId, item.Item.Id));
+			}
+			catch
+			{
+				await LoadCurrentListAsync(listId);
+				throw;
+			}
 		});
 	}
 
@@ -929,7 +938,11 @@ public sealed class MainPageViewModel : ObservableObject
 
 	private async Task LoadCurrentListAsync(int listId)
 	{
-		var list = await shoppingListService.GetListAsync(listId);
+		await ApplyUpdatedListAsync(await shoppingListService.GetListAsync(listId));
+	}
+
+	private async Task ApplyUpdatedListAsync(ShoppingList? list)
+	{
 		if (list is null || list.Archived)
 		{
 			currentList = null;
