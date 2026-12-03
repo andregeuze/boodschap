@@ -18,94 +18,35 @@
 		}
 
 		<div class="mt-6 grid gap-4">
-			<form method="post"
-				  action="/account/login"
-				  class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5"
-				  @onsubmit="SignIn"
-				  @onsubmit:preventDefault="@(InteractiveSession is not null)">
-				@if (InteractiveSession is null)
-				{
+			@if (InteractiveSession is null)
+			{
+				<form method="post" action="/account/login" class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5">
 					<AntiforgeryToken />
-				}
-				<input type="hidden" name="returnUrl" value="@NormalizedReturnUrl" />
-				<h2 class="text-lg font-semibold text-neutral-950 dark:text-white">@Localizer["Account.SignIn"]</h2>
-				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">@Localizer["Account.SignInDescription"]</p>
-
-				<div class="mt-4 space-y-4">
-					<div class="space-y-1">
-						<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="login-username">@Localizer["Account.Username"]</label>
-						<input id="login-username"
-							   name="username"
-							   autocomplete="username"
-							   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
-							   @bind="username" />
-					</div>
-					<div class="space-y-1">
-						<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="login-password">@Localizer["Account.Password"]</label>
-						<input id="login-password"
-							   name="password"
-							   type="password"
-							   autocomplete="current-password"
-							   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
-							   @bind="password" />
-					</div>
-				</div>
-
-				<button type="submit" class="mt-5 rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 dark:bg-emerald-400 dark:text-neutral-950 dark:hover:bg-emerald-300">
-					@Localizer["Account.SignIn"]
-				</button>
-			</form>
+					@LoginFormBody
+				</form>
+			}
+			else
+			{
+				<form method="post" action="/account/login" class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5" @onsubmit="SignIn" @onsubmit:preventDefault="true">
+					@LoginFormBody
+				</form>
+			}
 
 			@if (isBootstrapRegistrationOpen)
 			{
-				<form method="post"
-					  action="/account/register"
-					  class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5"
-					  @onsubmit="Register"
-					  @onsubmit:preventDefault="@(InteractiveSession is not null)">
-					@if (InteractiveSession is null)
-					{
+				@if (InteractiveSession is null)
+				{
+					<form method="post" action="/account/register" class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5">
 						<AntiforgeryToken />
-					}
-					<input type="hidden" name="returnUrl" value="@NormalizedReturnUrl" />
-					<h2 class="text-lg font-semibold text-neutral-950 dark:text-white">@Localizer["Account.CreateFirstAccount"]</h2>
-					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">@Localizer["Account.CreateFirstAccountDescription"]</p>
-
-					<div class="mt-4 space-y-4">
-						<div class="space-y-1">
-							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-username">@Localizer["Account.Username"]</label>
-							<input id="register-username"
-								   name="username"
-								   autocomplete="username"
-								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
-								   @bind="username" />
-						</div>
-						<div class="space-y-1">
-							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-password">@Localizer["Account.Password"]</label>
-							<input id="register-password"
-								   name="password"
-								   type="password"
-								   autocomplete="new-password"
-								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
-								   @bind="password" />
-						</div>
-						<div class="space-y-1">
-							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-confirm-password">@Localizer["Account.ConfirmPassword"]</label>
-							<input id="register-confirm-password"
-								   name="confirmPassword"
-								   type="password"
-								   autocomplete="new-password"
-								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
-								   @bind="confirmPassword" />
-						</div>
-					</div>
-
-					<p class="mt-4 text-xs text-neutral-500 dark:text-neutral-500">@Localizer["Account.PasswordHelp"]</p>
-
-					<button type="submit" class="mt-5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10">
-						@Localizer["Account.CreateAccount"]
-					</button>
-				</form>
+						@RegisterFormBody
+					</form>
+				}
+				else
+				{
+					<form method="post" action="/account/register" class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 dark:border-white/10 dark:bg-white/5" @onsubmit="Register" @onsubmit:preventDefault="true">
+						@RegisterFormBody
+					</form>
+				}
 			}
 			else
 			{
@@ -168,6 +109,77 @@
 
 		isBootstrapRegistrationOpen = await LocalAuthentication.IsBootstrapRegistrationOpenAsync();
 	}
+
+	private RenderFragment LoginFormBody => @<text>
+				<input type="hidden" name="returnUrl" value="@NormalizedReturnUrl" />
+				<h2 class="text-lg font-semibold text-neutral-950 dark:text-white">@Localizer["Account.SignIn"]</h2>
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">@Localizer["Account.SignInDescription"]</p>
+
+				<div class="mt-4 space-y-4">
+					<div class="space-y-1">
+						<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="login-username">@Localizer["Account.Username"]</label>
+						<input id="login-username"
+							   name="username"
+							   autocomplete="username"
+							   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
+							   @bind="username" />
+					</div>
+					<div class="space-y-1">
+						<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="login-password">@Localizer["Account.Password"]</label>
+						<input id="login-password"
+							   name="password"
+							   type="password"
+							   autocomplete="current-password"
+							   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
+							   @bind="password" />
+					</div>
+				</div>
+
+				<button type="submit" class="mt-5 rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 dark:bg-emerald-400 dark:text-neutral-950 dark:hover:bg-emerald-300">
+					@Localizer["Account.SignIn"]
+				</button>
+			</text>;
+
+	private RenderFragment RegisterFormBody => @<text>
+					<input type="hidden" name="returnUrl" value="@NormalizedReturnUrl" />
+					<h2 class="text-lg font-semibold text-neutral-950 dark:text-white">@Localizer["Account.CreateFirstAccount"]</h2>
+					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">@Localizer["Account.CreateFirstAccountDescription"]</p>
+
+					<div class="mt-4 space-y-4">
+						<div class="space-y-1">
+							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-username">@Localizer["Account.Username"]</label>
+							<input id="register-username"
+								   name="username"
+								   autocomplete="username"
+								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
+								   @bind="username" />
+						</div>
+						<div class="space-y-1">
+							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-password">@Localizer["Account.Password"]</label>
+							<input id="register-password"
+								   name="password"
+								   type="password"
+								   autocomplete="new-password"
+								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
+								   @bind="password" />
+						</div>
+						<div class="space-y-1">
+							<label class="text-sm font-medium text-neutral-700 dark:text-neutral-300" for="register-confirm-password">@Localizer["Account.ConfirmPassword"]</label>
+							<input id="register-confirm-password"
+								   name="confirmPassword"
+								   type="password"
+								   autocomplete="new-password"
+								   class="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none ring-emerald-500/30 placeholder:text-neutral-400 focus:ring-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:ring-emerald-400/40 dark:placeholder:text-neutral-500"
+								   @bind="confirmPassword" />
+						</div>
+					</div>
+
+					<p class="mt-4 text-xs text-neutral-500 dark:text-neutral-500">@Localizer["Account.PasswordHelp"]</p>
+
+					<button type="submit" class="mt-5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10">
+						@Localizer["Account.CreateAccount"]
+					</button>
+				</text>;
 
 	private async Task SignIn()
 	{
