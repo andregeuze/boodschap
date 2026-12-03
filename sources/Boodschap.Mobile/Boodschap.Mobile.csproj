@@ -44,8 +44,21 @@
 		<AndroidResource Include="Resources\AppIcon\appicon_release.png"
 						 Link="Resources\mipmap-xxxhdpi\appicon.png"
 						 Condition="'$(Configuration)' == 'Release'" />
+		<AndroidResource Include="Resources\AppIcon\appicon_release.png"
+						 Link="Resources\drawable-nodpi\appicon_release_foreground.png"
+						 Condition="'$(Configuration)' == 'Release'" />
+		<AndroidResource Include="Resources\AppIcon\appicon_release_adaptive.xml"
+						 Link="Resources\mipmap-anydpi-v26\appicon.xml"
+						 Condition="'$(Configuration)' == 'Release'" />
 
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#070708" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash_debug.png"
+						  Color="#34D399"
+						  BaseSize="128,128"
+						  Condition="'$(Configuration)' == 'Debug'" />
+		<MauiSplashScreen Include="Resources\Splash\splash_release.png"
+						  Color="#34D399"
+						  BaseSize="128,128"
+						  Condition="'$(Configuration)' == 'Release'" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
