@@ -58,8 +58,6 @@ else
 						</svg>
 					</button>
 				</div>
-
-				<p class="max-w-xs text-right text-sm text-neutral-400">@ItemInteractionHint</p>
 			</div>
 
 			@if (isQuickAddOpen)
@@ -173,9 +171,6 @@ else
 	private string editableItemName = string.Empty;
 	private string newItemName = string.Empty;
 	private bool CanReorderItems => editingItemId is null;
-	private string ItemInteractionHint => CanReorderItems
-		? Localizer["Shopping.ItemInteractionHintWithReorder"].Value
-		: Localizer["Shopping.ItemInteractionHint"].Value;
 	private string PageTitleText => shoppingList?.Name ?? Localizer["Shopping.ListNotFound"].Value;
 	private List<ShoppingListItem> VisibleItems => shoppingList?.Items ?? [];
 

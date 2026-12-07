@@ -33,7 +33,6 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		EditText = localizer["Common.Edit"].Value;
 		ArchiveText = localizer["Common.Archive"].Value;
 		AddItemText = localizer["Shopping.NewItem"].Value;
-		ItemHint = localizer["Shopping.ItemInteractionHintWithReorder"].Value;
 		EmptyText = localizer["Shopping.EmptyState"].Value;
 		RemoveText = localizer["Common.Remove"].Value;
 		RenameText = localizer["Common.Edit"].Value;
@@ -86,7 +85,6 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 
 	public string AddItemText { get; }
 
-	public string ItemHint { get; }
 
 	public string EmptyText { get; }
 

@@ -33,13 +33,6 @@
 						 Style="{StaticResource AddIconButtonStyle}"
 						 Command="{Binding AddItemCommand}"
 						 SemanticProperties.Description="{Binding AddItemText}" />
-			<Label Grid.Column="1"
-				   Text="{Binding ItemHint}"
-				   Style="{StaticResource BodyStyle}"
-				   HorizontalTextAlignment="End"
-				   HorizontalOptions="End"
-				   VerticalOptions="Center"
-				   MaximumWidthRequest="330" />
 		</Grid>
 
 		<VerticalStackLayout Spacing="8"

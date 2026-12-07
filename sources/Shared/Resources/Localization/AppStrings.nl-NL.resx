@@ -222,8 +222,6 @@
   <data name="Shopping.Groceries" xml:space="preserve"><value>Boodschappen</value></data>
   <data name="Shopping.HomeDescription" xml:space="preserve"><value>Je actieve lijsten staan vooraan, terwijl gearchiveerde lijsten makkelijk terug te vinden blijven.</value></data>
   <data name="Shopping.HomeEyebrow" xml:space="preserve"><value>Boodschappenlijsten</value></data>
-  <data name="Shopping.ItemInteractionHint" xml:space="preserve"><value>Gebruik het bewerkicoon om te hernoemen.</value></data>
-  <data name="Shopping.ItemInteractionHintWithReorder" xml:space="preserve"><value>Gebruik het bewerkicoon om te hernoemen. Sleep om de volgorde te wijzigen.</value></data>
   <data name="Shopping.ListNamePlaceholder" xml:space="preserve"><value>Lijstnaam</value></data>
   <data name="Shopping.ListNotFound" xml:space="preserve"><value>Lijst niet gevonden</value></data>
   <data name="Shopping.ListNotFoundDescription" xml:space="preserve"><value>De geselecteerde lijst bestaat niet.</value></data>
