@@ -5,6 +5,59 @@
              x:Class="Boodschap.Mobile.Presentation.Views.ShoppingListDetailView"
              x:Name="DetailRoot"
              IsVisible="{Binding IsVisible}">
+	<ContentView.Resources>
+		<DataTemplate x:Key="ShoppingItemTemplate">
+			<Border BackgroundColor="#171717"
+					Stroke="#1AFFFFFF"
+					StrokeThickness="1"
+					Padding="12">
+				<Border.GestureRecognizers>
+					<DragGestureRecognizer CanDrag="True"
+									   DragStarting="HandleItemDragStarting" />
+					<DropGestureRecognizer AllowDrop="True"
+									   Drop="HandleItemDropped" />
+				</Border.GestureRecognizers>
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="24" />
+				</Border.StrokeShape>
+				<Grid ColumnDefinitions="40,*,40,40" ColumnSpacing="8">
+						<CheckBox IsChecked="{Binding IsDone, Mode=OneWay}"
+							  HeightRequest="32"
+							  WidthRequest="32"
+							  MinimumHeightRequest="32"
+							  MinimumWidthRequest="32"
+							  HorizontalOptions="Center"
+							  VerticalOptions="Center"
+							  Color="#34D399"
+							  CheckedChanged="HandleItemCheckedChanged" />
+						<Label Grid.Column="1"
+							   Text="{Binding Name}"
+							   VerticalOptions="Center"
+							   TextColor="#F5F5F5"
+							   FontSize="14"
+							   FontFamily="InterSemiBold"
+							   LineBreakMode="TailTruncation">
+							<Label.Triggers>
+								<DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+									<Setter Property="TextColor" Value="#737373" />
+									<Setter Property="TextDecorations" Value="Strikethrough" />
+								</DataTrigger>
+							</Label.Triggers>
+						</Label>
+						<ImageButton Grid.Column="2"
+								Source="edit.svg"
+								Style="{StaticResource ItemIconButtonStyle}"
+								Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RenameItemCommand}"
+								CommandParameter="{Binding .}" />
+						<ImageButton Grid.Column="3"
+								Source="trash.svg"
+								Style="{StaticResource DangerIconButtonStyle}"
+								Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RemoveItemCommand}"
+								CommandParameter="{Binding .}" />
+				</Grid>
+			</Border>
+		</DataTemplate>
+	</ContentView.Resources>
 	<VerticalStackLayout Spacing="18">
 		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
 			<ImageButton Source="chevron_left.svg"
@@ -36,61 +89,39 @@
 		</Grid>
 
 		<VerticalStackLayout Spacing="8"
-						 BindableLayout.ItemsSource="{Binding Items}">
-			<BindableLayout.ItemTemplate>
-				<DataTemplate>
-					<Border BackgroundColor="#171717"
-							Stroke="#1AFFFFFF"
-							StrokeThickness="1"
-							Padding="12">
-						<Border.GestureRecognizers>
-							<DragGestureRecognizer CanDrag="True"
-											   DragStarting="HandleItemDragStarting" />
-							<DropGestureRecognizer AllowDrop="True"
-											   Drop="HandleItemDropped" />
-						</Border.GestureRecognizers>
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="24" />
-						</Border.StrokeShape>
-						<Grid ColumnDefinitions="40,*,40,40" ColumnSpacing="8">
-								<CheckBox IsChecked="{Binding IsDone, Mode=OneWay}"
-									  HeightRequest="32"
-									  WidthRequest="32"
-									  MinimumHeightRequest="32"
-									  MinimumWidthRequest="32"
-									  HorizontalOptions="Center"
-									  VerticalOptions="Center"
-									  Color="#34D399"
-									  CheckedChanged="HandleItemCheckedChanged" />
-								<Label Grid.Column="1"
-									   Text="{Binding Name}"
-									   VerticalOptions="Center"
-									   TextColor="#F5F5F5"
-									   FontSize="14"
-									   FontFamily="InterSemiBold"
-									   LineBreakMode="TailTruncation">
-									<Label.Triggers>
-										<DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
-											<Setter Property="TextColor" Value="#737373" />
-											<Setter Property="TextDecorations" Value="Strikethrough" />
-										</DataTrigger>
-									</Label.Triggers>
-								</Label>
-								<ImageButton Grid.Column="2"
-										Source="edit.svg"
-										Style="{StaticResource ItemIconButtonStyle}"
-										Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RenameItemCommand}"
-										CommandParameter="{Binding .}" />
-								<ImageButton Grid.Column="3"
-										Source="trash.svg"
-										Style="{StaticResource DangerIconButtonStyle}"
-										Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RemoveItemCommand}"
-										CommandParameter="{Binding .}" />
-						</Grid>
-					</Border>
-				</DataTemplate>
-			</BindableLayout.ItemTemplate>
-		</VerticalStackLayout>
+						 BindableLayout.ItemsSource="{Binding OpenItems}"
+						 BindableLayout.ItemTemplate="{StaticResource ShoppingItemTemplate}" />
+
+		<!-- Matches web border-white/10. Transparent background overrides the implicit BoxView style. -->
+		<BoxView HeightRequest="1"
+				 BackgroundColor="Transparent"
+				 Color="#1AFFFFFF"
+				 Margin="0,6,0,0"
+				 IsVisible="{Binding IsDoneSectionVisible}" />
+		<Grid ColumnDefinitions="*,Auto"
+			  ColumnSpacing="12"
+			  Margin="0,10,0,0"
+			  AutomationId="DoneSectionToggle"
+			  IsVisible="{Binding IsDoneSectionVisible}"
+			  SemanticProperties.Description="{Binding DoneHeadingText}">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding ToggleDoneSectionCommand}" />
+			</Grid.GestureRecognizers>
+			<Label Text="{Binding DoneHeadingText}"
+				   Style="{StaticResource ArchiveHeadingStyle}"
+				   VerticalOptions="Center" />
+			<Image Grid.Column="1"
+				   Source="chevron_down.svg"
+				   WidthRequest="20"
+				   HeightRequest="20"
+				   VerticalOptions="Center"
+				   Rotation="{Binding DoneChevronRotation}" />
+		</Grid>
+		<VerticalStackLayout Spacing="8"
+						 Margin="0,-6,0,0"
+						 IsVisible="{Binding IsDoneListVisible}"
+						 BindableLayout.ItemsSource="{Binding DoneItems}"
+						 BindableLayout.ItemTemplate="{StaticResource ShoppingItemTemplate}" />
 		<Label Text="{Binding EmptyText}"
 			   Style="{StaticResource BodyStyle}"
 			   IsVisible="{Binding IsEmptyVisible}" />

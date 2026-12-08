@@ -89,6 +89,7 @@ The app shell should only compose this feature through `sources/Boodschap/Progra
 - Lists within each overview section are ordered by their most recent successful list or item update.
 - Item names are user-provided and can be renamed inline from the list page without leaving the current list.
 - Marking an item as purchased moves it to the end of the list.
+- The list page shows needed items first and purchased items in a collapsible "Afgevinkt (n)" section below them, collapsed by default and hidden when nothing is purchased.
 - Drag-and-drop reordering is available when no item is being renamed inline.
 - Drag-and-drop stays implemented in Blazor C# event handlers; do not add JavaScript for it.
 - Realtime updates are published through `StoreChangeNotifier` from the application layer, not from Razor pages.

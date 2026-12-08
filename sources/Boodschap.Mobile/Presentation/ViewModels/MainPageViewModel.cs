@@ -737,6 +737,7 @@ public sealed class MainPageViewModel : ObservableObject
 		{
 			var listId = currentList.Id;
 			Detail.Items.Remove(item);
+			Detail.RefreshSections();
 			try
 			{
 				await ApplyUpdatedListAsync(await shoppingListService.RemoveItemAsync(listId, item.Item.Id));
@@ -838,6 +839,7 @@ public sealed class MainPageViewModel : ObservableObject
 			localizer["Shopping.ListSummary"].Value,
 			currentList!.Items.Count(item => item.IsDone),
 			currentList.Items.Count);
+		Detail.RefreshSections();
 	}
 
 	private async Task EditListAsync(ShoppingList? list)

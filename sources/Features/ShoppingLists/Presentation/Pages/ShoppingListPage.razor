@@ -75,8 +75,32 @@ else
 			}
 
 			<ul class="space-y-2">
+				@{ var doneHeadingRendered = false; }
 				@foreach (var item in VisibleItems)
 				{
+					@if (item.IsDone && !doneHeadingRendered)
+					{
+						doneHeadingRendered = true;
+						<li class="!mt-6 border-t border-white/10 pt-6" @key="DoneSectionKey">
+							<h2>
+								<button type="button"
+										class="flex w-full items-center justify-between gap-3 rounded-2xl px-1 py-1 text-left text-sm font-semibold uppercase tracking-[0.18em] text-neutral-400 transition hover:text-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+										aria-expanded="@(isDoneSectionExpanded ? "true" : "false")"
+										@onclick="ToggleDoneSection">
+									<span>@Localizer["Shopping.CheckedItems"] (@DoneItemCount)</span>
+									<svg class="h-5 w-5 transition-transform @(isDoneSectionExpanded ? "rotate-180" : string.Empty)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+										<path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+									</svg>
+								</button>
+							</h2>
+						</li>
+					}
+
+					@if (item.IsDone && !isDoneSectionExpanded)
+					{
+						continue;
+					}
+
 					<li class="rounded-[1.5rem] border px-3 py-3 shadow-lg shadow-black/10 transition-all duration-150 @(dragOverItem == item ? "border-emerald-400 bg-emerald-400/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-neutral-900/90") @(dragItem == item ? "opacity-50" : "")"
 						draggable="@(CanReorderItems ? "true" : "false")"
 						@ondragstart="() => HandleDragStart(item)"
@@ -168,11 +192,18 @@ else
 	private ShoppingListItem? dragOverItem;
 	private int? editingItemId;
 	private bool isQuickAddOpen;
+	private bool isDoneSectionExpanded;
 	private string editableItemName = string.Empty;
 	private string newItemName = string.Empty;
+	private const string DoneSectionKey = "done-section";
 	private bool CanReorderItems => editingItemId is null;
 	private string PageTitleText => shoppingList?.Name ?? Localizer["Shopping.ListNotFound"].Value;
-	private List<ShoppingListItem> VisibleItems => shoppingList?.Items ?? [];
+	private IEnumerable<ShoppingListItem> VisibleItems => shoppingList is null
+		? []
+		: shoppingList.Items.Where(item => !item.IsDone).Concat(shoppingList.Items.Where(item => item.IsDone));
+	private int DoneItemCount => shoppingList?.Items.Count(item => item.IsDone) ?? 0;
+
+	private void ToggleDoneSection() => isDoneSectionExpanded = !isDoneSectionExpanded;
 
 	private string FormatText(string key, params object[] arguments)
 	{

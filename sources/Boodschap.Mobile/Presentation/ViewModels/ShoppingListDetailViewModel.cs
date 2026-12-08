@@ -15,6 +15,9 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 	private string description = string.Empty;
 	private string summary = string.Empty;
 	private bool isEmptyVisible;
+	private bool isDoneSectionVisible;
+	private bool isDoneSectionExpanded;
+	private string doneHeadingText = string.Empty;
 
 	public ShoppingListDetailViewModel(
 		IStringLocalizer<AppStrings> localizer,
@@ -36,6 +39,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		EmptyText = localizer["Shopping.EmptyState"].Value;
 		RemoveText = localizer["Common.Remove"].Value;
 		RenameText = localizer["Common.Edit"].Value;
+		DoneHeading = localizer["Shopping.CheckedItems"].Value;
 
 		BackCommand = new Command(async () => await goBackAsync());
 		EditCurrentListCommand = new Command(async () => await editCurrentListAsync());
@@ -43,9 +47,53 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		AddItemCommand = new Command(async () => await addItemAsync());
 		RenameItemCommand = new Command<ShoppingItemViewModel?>(async item => await renameItemAsync(item));
 		RemoveItemCommand = new Command<ShoppingItemViewModel?>(async item => await removeItemAsync(item));
+		ToggleDoneSectionCommand = new Command(() => IsDoneSectionExpanded = !IsDoneSectionExpanded);
 	}
 
 	public ObservableCollection<ShoppingItemViewModel> Items { get; } = [];
+
+	public ObservableCollection<ShoppingItemViewModel> OpenItems { get; } = [];
+
+	public ObservableCollection<ShoppingItemViewModel> DoneItems { get; } = [];
+
+	public bool IsDoneSectionVisible
+	{
+		get => isDoneSectionVisible;
+		set
+		{
+			if (SetProperty(ref isDoneSectionVisible, value))
+			{
+				OnPropertyChanged(nameof(IsDoneListVisible));
+			}
+		}
+	}
+
+	public bool IsDoneSectionExpanded
+	{
+		get => isDoneSectionExpanded;
+		set
+		{
+			if (SetProperty(ref isDoneSectionExpanded, value))
+			{
+				OnPropertyChanged(nameof(DoneChevronRotation));
+				OnPropertyChanged(nameof(IsDoneListVisible));
+			}
+		}
+	}
+
+	public bool IsDoneListVisible => IsDoneSectionVisible && IsDoneSectionExpanded;
+
+	public double DoneChevronRotation => IsDoneSectionExpanded ? 180 : 0;
+
+	public string DoneHeadingText
+	{
+		get => doneHeadingText;
+		set => SetProperty(ref doneHeadingText, value);
+	}
+
+	public string DoneHeading { get; }
+
+	public ICommand ToggleDoneSectionCommand { get; }
 
 	public bool IsVisible
 	{
@@ -121,6 +169,15 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		Summary = summaryText;
 		ReplaceCollection(Items, items);
 		IsEmptyVisible = items.Count == 0;
+		RefreshSections();
+	}
+
+	public void RefreshSections()
+	{
+		SyncCollection(OpenItems, [.. Items.Where(item => !item.IsDone)]);
+		SyncCollection(DoneItems, [.. Items.Where(item => item.IsDone)]);
+		IsDoneSectionVisible = DoneItems.Count > 0;
+		DoneHeadingText = $"{DoneHeading} ({DoneItems.Count})";
 	}
 
 	public void ClearList()
@@ -130,6 +187,32 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		Summary = string.Empty;
 		Items.Clear();
 		IsEmptyVisible = false;
+		RefreshSections();
+	}
+
+	// Moves and inserts in place so unchanged rows keep their rendered views.
+	private static void SyncCollection<T>(ObservableCollection<T> target, IReadOnlyList<T> desired)
+	{
+		for (var index = target.Count - 1; index >= 0; index--)
+		{
+			if (!desired.Contains(target[index]))
+			{
+				target.RemoveAt(index);
+			}
+		}
+
+		for (var index = 0; index < desired.Count; index++)
+		{
+			var currentIndex = target.IndexOf(desired[index]);
+			if (currentIndex < 0)
+			{
+				target.Insert(index, desired[index]);
+			}
+			else if (currentIndex != index)
+			{
+				target.Move(currentIndex, index);
+			}
+		}
 	}
 
 	private static void ReplaceCollection<T>(ObservableCollection<T> target, IEnumerable<T> items)

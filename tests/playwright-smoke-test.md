@@ -133,6 +133,7 @@ mcp_playwright_browser_click → checkbox "Eieren"
 Expected:
 - Melk and Eieren are both marked as purchased
 - The row click toggles the same done state change as clicking the checkbox
+- Melk and Eieren move out of the open items into the collapsed "Afgevinkt (n)" section; expanding it shows them struck through
 
 ## 7. Test "New item" quick-add
 

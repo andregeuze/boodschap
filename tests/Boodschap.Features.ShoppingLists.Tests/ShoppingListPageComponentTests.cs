@@ -15,7 +15,7 @@ namespace Boodschap.Features.ShoppingLists.Tests;
 public sealed class ShoppingListPageComponentTests
 {
 	[Fact]
-	public void Render_ShowsAllItemsAndNoItemFilters()
+	public void Render_ShowsOpenItemsAndCollapsesCheckedItems()
 	{
 		var service = new FakeShoppingListService([CreateActiveList()]);
 
@@ -31,10 +31,11 @@ public sealed class ShoppingListPageComponentTests
 			Assert.Contains("Fresh produce, dairy, and pantry basics.", pageHeader.TextContent);
 			Assert.NotNull(backButton.QuerySelector("svg"));
 			Assert.Contains("bg-emerald-400", backButton.ClassList);
-			Assert.Empty(cut.FindAll("h2"));
+			Assert.Equal("Afgevinkt (1)", cut.Find("h2 button").TextContent.Trim());
+			Assert.Equal("false", cut.Find("h2 button").GetAttribute("aria-expanded"));
 			Assert.Contains("Milk", cut.Markup);
 			Assert.Contains("Coffee", cut.Markup);
-			Assert.Contains("Eggs", cut.Markup);
+			Assert.DoesNotContain("Eggs", cut.Markup);
 			Assert.DoesNotContain(">Archiveren</button>", cut.Markup);
 			Assert.DoesNotContain(">Hernoemen</button>", cut.Markup);
 			Assert.DoesNotContain("Boodschappen filteren", cut.Markup);
@@ -42,6 +43,31 @@ public sealed class ShoppingListPageComponentTests
 
 		Assert.DoesNotContain(cut.FindAll("button"), button =>
 			button.TextContent.Trim() is "Alles" or "Nodig" or "Gekocht");
+
+		cut.Find("h2 button").Click();
+
+		cut.WaitForAssertion(() =>
+		{
+			Assert.Equal("true", cut.Find("h2 button").GetAttribute("aria-expanded"));
+			Assert.Contains("Eggs", cut.Markup);
+		});
+	}
+
+	[Fact]
+	public void CheckedItems_HideSectionWhenNoItemsAreChecked()
+	{
+		var list = CreateActiveList();
+		list.Items.RemoveAll(item => item.IsDone);
+		var service = new FakeShoppingListService([list]);
+
+		using var context = CreateContext(service, new StoreChangeNotifier());
+		var cut = context.Render<ShoppingListPage>(parameters => parameters.Add(page => page.Id, 1));
+
+		cut.WaitForAssertion(() =>
+		{
+			Assert.Contains("Milk", cut.Markup);
+			Assert.Empty(cut.FindAll("h2"));
+		});
 	}
 
 	[Fact]
@@ -61,7 +87,7 @@ public sealed class ShoppingListPageComponentTests
 			Assert.Equal((1, "Bananas"), service.LastAddedItem);
 			Assert.Contains("Bananas", cut.Markup);
 			Assert.Contains("Milk", cut.Markup);
-			Assert.Contains("Eggs", cut.Markup);
+			Assert.Contains("Afgevinkt (1)", cut.Markup);
 		});
 	}
 

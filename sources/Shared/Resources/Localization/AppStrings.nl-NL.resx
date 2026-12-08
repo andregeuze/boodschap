@@ -208,6 +208,7 @@
   <data name="Shopping.AddNewList" xml:space="preserve"><value>Nieuwe lijst toevoegen</value></data>
   <data name="Shopping.AddGroceryItemPlaceholder" xml:space="preserve"><value>Boodschap toevoegen</value></data>
   <data name="Shopping.ArchiveList" xml:space="preserve"><value>Lijst archiveren</value></data>
+  <data name="Shopping.CheckedItems" xml:space="preserve"><value>Afgevinkt</value></data>
   <data name="Shopping.BackToOverview" xml:space="preserve"><value>Terug naar overzicht</value></data>
   <data name="Shopping.CancelItemRename" xml:space="preserve"><value>Naam wijzigen annuleren</value></data>
   <data name="Shopping.CreateList" xml:space="preserve"><value>Lijst aanmaken</value></data>
