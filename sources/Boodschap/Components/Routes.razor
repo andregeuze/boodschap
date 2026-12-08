@@ -1,10 +1,9 @@
-﻿@using Boodschap.Features.Authentication
+@using Boodschap.Features.Authentication
 @using Boodschap.Features.Nutrition
 @using Boodschap.Features.Nutrition.Presentation.Pages
 @using Boodschap.Features.Recipes
 @using Boodschap.Features.Recipes.Presentation.Pages
 @using Boodschap.Features.ShoppingLists
-@using Boodschap.Features.Updates
 @using Microsoft.Extensions.Options
 @inject IStringLocalizer<AppStrings> Localizer
 @inject IOptions<NutritionFeatureOptions> NutritionFeatureOptions
@@ -40,8 +39,7 @@
         typeof(AuthenticationModule).Assembly,
         typeof(ShoppingListsModule).Assembly,
         typeof(NutritionModule).Assembly,
-        typeof(RecipesModule).Assembly,
-        typeof(UpdatesModule).Assembly
+        typeof(RecipesModule).Assembly
     ];
 
     private bool IsDisabledFeatureRoute(RouteData routeData)

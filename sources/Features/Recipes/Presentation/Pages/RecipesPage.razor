@@ -2,7 +2,6 @@
 @attribute [Authorize]
 @using System.Net.Http
 @using Boodschap.Features.Nutrition.Application
-@using Boodschap.Features.Nutrition.Domain
 @using Boodschap.Features.Recipes.Application
 @inject IFoodService FoodCatalog
 @inject IRecipeSearchService RecipeSearchService
@@ -27,13 +26,13 @@
 					</svg>
 				</button>
 
-				@foreach (var category in CategoryOptions)
+				@foreach (var template in RecipeDraft.Templates)
 				{
-					var isSelected = selectedCategory == category.Value && !isCreatingRecipe;
+					var isSelected = draft.Template == template && !draft.IsNew;
 					<button type="button"
 							class="border-l border-neutral-200 px-3 py-3 text-sm font-semibold transition @(isSelected ? "bg-neutral-950 text-white dark:bg-emerald-400 dark:text-neutral-950" : "text-neutral-700 hover:bg-white/70 dark:border-white/10 dark:text-neutral-200 dark:hover:bg-white/10")"
-							@onclick="() => SelectCategory(category.Value)">
-						@Text(category.TabLabelKey)
+							@onclick="() => SelectCategory(template)">
+						@Text(template.TabLabelKey)
 					</button>
 				}
 			</div>
@@ -42,11 +41,11 @@
 		<div class="px-5 py-6 sm:px-6 sm:py-7">
 			<div class="flex items-start justify-between gap-4">
 				<div class="min-w-0">
-					<p class="text-xs font-semibold uppercase tracking-[0.26em] text-neutral-500 dark:text-neutral-400">@Text(CurrentTabLabelKey)</p>
-					<h2 class="mt-3 text-3xl font-black tracking-tight text-neutral-950 dark:text-white">@CurrentTitle</h2>
+					<p class="text-xs font-semibold uppercase tracking-[0.26em] text-neutral-500 dark:text-neutral-400">@Text(draft.Template.TabLabelKey)</p>
+					<h2 class="mt-3 text-3xl font-black tracking-tight text-neutral-950 dark:text-white">@draft.Title</h2>
 				</div>
 
-				@if (isCreatingRecipe)
+				@if (draft.IsNew)
 				{
 					<span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200">@Text("Recipes.CreateRecipe")</span>
 				}
@@ -61,12 +60,12 @@
 							   type="text"
 							   list="recipe-ingredient-suggestions"
 							   placeholder="@Text("Recipes.IngredientInputPlaceholder")"
-							   @bind="ingredientInput"
+							   @bind="draft.Input"
 							   @bind:event="oninput"
 							   @onkeydown="HandleIngredientInputKeyDown" />
 
 						<datalist id="recipe-ingredient-suggestions">
-							@foreach (var suggestion in VisibleFoodSuggestions)
+							@foreach (var suggestion in draft.Suggestions)
 							{
 								<option value="@suggestion"></option>
 							}
@@ -87,7 +86,7 @@
 					<button type="button"
 							class="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100 dark:hover:bg-emerald-400/20"
 							@onclick="SearchWithAiAsync"
-							disabled="@(isSearching || draftIngredients.Count == 0)">
+							disabled="@(isSearching || draft.Ingredients.Count == 0)">
 						@if (isSearching)
 						{
 							<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -106,7 +105,7 @@
 			</div>
 
 			<div class="mt-6">
-				@if (draftIngredients.Count == 0)
+				@if (draft.Ingredients.Count == 0)
 				{
 					<div class="space-y-4">
 						@for (var index = 0; index < 3; index++)
@@ -123,11 +122,11 @@
 				else
 				{
 					<div class="space-y-4">
-						@foreach (var ingredient in draftIngredients)
+						@foreach (var ingredient in draft.Ingredients)
 						{
 							<button type="button"
 									class="flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 dark:hover:bg-white/5"
-									@onclick="() => ToggleIngredient(ingredient.Id)">
+									@onclick="() => draft.Toggle(ingredient.Id)">
 								<span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border text-[10px] font-bold @(ingredient.IsChecked ? "border-emerald-500 bg-emerald-500 text-white" : "border-neutral-300 text-transparent dark:border-white/20")">✓</span>
 								<span class="min-w-0 truncate text-lg font-medium tracking-tight @(ingredient.IsChecked ? "text-neutral-400 line-through dark:text-neutral-500" : "text-neutral-950 dark:text-white")">@ingredient.Name</span>
 							</button>
@@ -195,73 +194,18 @@
 </section>
 
 @code {
-	private static readonly IReadOnlyList<RecipeCategoryOption> CategoryOptions =
-	[
-		new(RecipeCategory.Favorites, "Recipes.Tab.Favorites"),
-		new(RecipeCategory.Dinner, "Recipes.Tab.Dinner"),
-		new(RecipeCategory.Lunch, "Recipes.Tab.Lunch")
-	];
-
-	private static readonly IReadOnlyList<RecipeTemplate> RecipeTemplates =
-	[
-		new(
-			RecipeCategory.Favorites,
-			"Recipes.Sample.TrayBake.Title",
-			[
-				new RecipeIngredientSeed("Recipes.Ingredient.Zalm"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Aardappels"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Broccoli"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Citroen"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Dille")
-			]),
-		new(
-			RecipeCategory.Dinner,
-			"Recipes.Sample.CreamyCoconutChicken.Title",
-			[
-				new RecipeIngredientSeed("Recipes.Ingredient.Mozzarella"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Kokosroom"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Penne"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Kipfilet"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Courgette")
-			]),
-		new(
-			RecipeCategory.Lunch,
-			"Recipes.Sample.QuickNoodleBowl.Title",
-			[
-				new RecipeIngredientSeed("Recipes.Ingredient.Noedels"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Paksoi"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Ei"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Bosui"),
-				new RecipeIngredientSeed("Recipes.Ingredient.Chiliolie")
-			])
-	];
-
-	private IReadOnlyList<Food> knownFoods = [];
-	private List<RecipeIngredientDraft> draftIngredients = [];
-	private string ingredientInput = string.Empty;
+	private RecipeDraft draft = default!;
 	private bool hasSearched;
-	private bool isCreatingRecipe;
 	private bool isSearching;
 	private RecipeSuggestion? recipeSuggestion;
 	private string? searchErrorMessage;
-	private RecipeCategory selectedCategory = RecipeCategory.Dinner;
-
-	private RecipeTemplate CurrentRecipe => RecipeTemplates.First(recipe => recipe.Category == selectedCategory);
-	private string CurrentTabLabelKey => CategoryOptions.First(option => option.Value == selectedCategory).TabLabelKey;
-	private string CurrentTitle => isCreatingRecipe ? Text("Recipes.CreateRecipe") : Text(CurrentRecipe.TitleKey);
-	private IEnumerable<string> VisibleFoodSuggestions => knownFoods
-		.Select(food => food.Name)
-		.Where(name => name is { Length: > 0 }
-			&& (string.IsNullOrWhiteSpace(ingredientInput)
-				|| name.Contains(ingredientInput, StringComparison.CurrentCultureIgnoreCase)))
-		.Cast<string>()
-		.Distinct(StringComparer.CurrentCultureIgnoreCase)
-		.Take(8);
 
 	protected override async Task OnInitializedAsync()
 	{
-		knownFoods = await FoodCatalog.GetFoodsAsync();
-		LoadDraftFromCategory(selectedCategory);
+		draft = new RecipeDraft(Text);
+		var foods = await FoodCatalog.GetFoodsAsync();
+		draft.SetCatalog(foods.Select(food => food.Name));
+		draft.Select(draft.Template);
 	}
 
 	private string Text(string key)
@@ -274,21 +218,16 @@
 		return Localizer[key, arguments].Value;
 	}
 
-	private void SelectCategory(RecipeCategory category)
+	private void SelectCategory(RecipeTemplate template)
 	{
-		selectedCategory = category;
-		isCreatingRecipe = false;
-		ingredientInput = string.Empty;
 		ClearSearchState();
-		LoadDraftFromCategory(category);
+		draft.Select(template);
 	}
 
 	private void StartFreshDraft()
 	{
-		isCreatingRecipe = true;
-		ingredientInput = string.Empty;
 		ClearSearchState();
-		draftIngredients = [];
+		draft.StartNew();
 	}
 
 	private void HandleIngredientInputKeyDown(KeyboardEventArgs args)
@@ -301,50 +240,15 @@
 
 	private void AddIngredient()
 	{
-		var label = ResolveKnownFoodLabel(ingredientInput);
-		if (string.IsNullOrWhiteSpace(label)
-			|| draftIngredients.Any(item => string.Equals(item.Name, label, StringComparison.CurrentCultureIgnoreCase)))
+		if (draft.AddInput())
 		{
-			ingredientInput = string.Empty;
-			return;
+			ClearSearchState();
 		}
-
-		isCreatingRecipe = true;
-		ClearSearchState();
-		draftIngredients.Add(new RecipeIngredientDraft
-		{
-			Id = draftIngredients.Count == 0 ? 1 : draftIngredients.Max(item => item.Id) + 1,
-			Name = label
-		});
-		ingredientInput = string.Empty;
-	}
-
-	private void ToggleIngredient(int ingredientId)
-	{
-		var ingredient = draftIngredients.FirstOrDefault(item => item.Id == ingredientId);
-		if (ingredient is null)
-		{
-			return;
-		}
-
-		ingredient.IsChecked = !ingredient.IsChecked;
-	}
-
-	private void LoadDraftFromCategory(RecipeCategory category)
-	{
-		var template = RecipeTemplates.First(recipe => recipe.Category == category);
-		draftIngredients = template.Ingredients
-			.Select((ingredient, index) => new RecipeIngredientDraft
-			{
-				Id = index + 1,
-				Name = ResolveRecipeIngredientLabel(ingredient.NameKey),
-			})
-			.ToList();
 	}
 
 	private async Task SearchWithAiAsync()
 	{
-		if (draftIngredients.Count == 0)
+		if (draft.Ingredients.Count == 0)
 		{
 			searchErrorMessage = Text("Recipes.SearchNeedsIngredients");
 			return;
@@ -357,17 +261,14 @@
 
 		try
 		{
-			var suggestions = await RecipeSearchService.SearchAsync(new RecipeSearchRequest(
-				draftIngredients.Select(item => item.Name).ToArray(),
-				GetMealType(),
-				1));
+			var suggestions = await RecipeSearchService.SearchAsync(draft.CreateSearchRequest());
 
 			recipeSuggestion = suggestions.FirstOrDefault();
 			hasSearched = true;
 		}
 		catch (TaskCanceledException exception)
 		{
-			Logger.LogWarning(exception, "Recipe AI search timed out for category {Category}.", selectedCategory);
+			Logger.LogWarning(exception, "Recipe AI search timed out for category {Category}.", draft.Template.TabLabelKey);
 			searchErrorMessage = Text("Recipes.SearchTimedOut");
 		}
 		catch (InvalidOperationException exception)
@@ -377,7 +278,7 @@
 		}
 		catch (HttpRequestException exception)
 		{
-			Logger.LogWarning(exception, "Recipe AI search request failed for category {Category}.", selectedCategory);
+			Logger.LogWarning(exception, "Recipe AI search request failed for category {Category}.", draft.Template.TabLabelKey);
 			searchErrorMessage = Text("Recipes.SearchFailed");
 		}
 		catch (Exception exception)
@@ -391,45 +292,6 @@
 		}
 	}
 
-	private string ResolveRecipeIngredientLabel(string ingredientKey)
-	{
-		var preferredLabel = Text(ingredientKey);
-		var match = knownFoods.FirstOrDefault(food =>
-			!string.IsNullOrWhiteSpace(food.Name)
-			&& (string.Equals(food.Name, preferredLabel, StringComparison.CurrentCultureIgnoreCase)
-				|| food.Name.Contains(preferredLabel, StringComparison.CurrentCultureIgnoreCase)
-				|| preferredLabel.Contains(food.Name, StringComparison.CurrentCultureIgnoreCase)));
-
-		return match?.Name ?? preferredLabel;
-	}
-
-	private string ResolveKnownFoodLabel(string value)
-	{
-		var normalizedValue = value.Trim();
-		if (string.IsNullOrWhiteSpace(normalizedValue))
-		{
-			return string.Empty;
-		}
-
-		var match = knownFoods.FirstOrDefault(food =>
-			!string.IsNullOrWhiteSpace(food.Name)
-			&& (string.Equals(food.Name, normalizedValue, StringComparison.CurrentCultureIgnoreCase)
-				|| food.Name.Contains(normalizedValue, StringComparison.CurrentCultureIgnoreCase)
-				|| normalizedValue.Contains(food.Name, StringComparison.CurrentCultureIgnoreCase)));
-
-		return match?.Name ?? normalizedValue;
-	}
-
-	private string? GetMealType()
-	{
-		return selectedCategory switch
-		{
-			RecipeCategory.Dinner => "dinner",
-			RecipeCategory.Lunch => "lunch",
-			_ => null
-		};
-	}
-
 	private void ClearSearchState()
 	{
 		hasSearched = false;
@@ -437,26 +299,4 @@
 		searchErrorMessage = null;
 	}
 
-	private sealed record RecipeCategoryOption(RecipeCategory Value, string TabLabelKey);
-
-	private sealed record RecipeTemplate(
-		RecipeCategory Category,
-		string TitleKey,
-		IReadOnlyList<RecipeIngredientSeed> Ingredients);
-
-	private sealed record RecipeIngredientSeed(string NameKey);
-
-	private sealed class RecipeIngredientDraft
-	{
-		public int Id { get; init; }
-		public string Name { get; init; } = string.Empty;
-		public bool IsChecked { get; set; }
-	}
-
-	private enum RecipeCategory
-	{
-		Favorites,
-		Dinner,
-		Lunch
-	}
 }

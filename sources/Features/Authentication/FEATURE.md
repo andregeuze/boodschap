@@ -81,7 +81,7 @@ This feature follows the same feature-first boundary as the rest of the app:
 ## Invariants
 
 - Shopping list routes require an authenticated local user.
-- Authentication cookies are issued as persistent cookies with a 90-day sliding expiration window, and active use refreshes that window so signed-in sessions survive browser restarts until inactivity exceeds it.
+- Browser sign-in issues persistent cookies with a 90-day sliding expiration window. Android uses bearer tokens to call the API.
 - Passwords are stored as secure password hashes, never as plaintext.
 - The first registered account becomes an administrator.
 - Self-service registration closes after the first account is created.

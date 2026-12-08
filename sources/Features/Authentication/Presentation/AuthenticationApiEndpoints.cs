@@ -91,7 +91,7 @@ public static class AuthenticationApiEndpoints
 		return Results.Ok(new AuthenticationUserResponse(
 			userId,
 			principal.Identity.Name,
-			principal.IsInRole(LocalAuthenticationDefaults.AdminRole)));
+			principal.IsInRole(LocalAuthenticationRoles.Admin)));
 	}
 
 	internal static async Task<IResult> ChangePasswordAsync(
@@ -167,7 +167,7 @@ public static class AuthenticationApiEndpoints
 
 		if (user.IsAdmin)
 		{
-			claims.Add(new Claim(ClaimTypes.Role, LocalAuthenticationDefaults.AdminRole, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer));
+			claims.Add(new Claim(ClaimTypes.Role, LocalAuthenticationRoles.Admin, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer));
 		}
 
 		return new ClaimsPrincipal(new ClaimsIdentity(claims, ApiAuthenticationDefaults.BearerScheme, ClaimTypes.Name, ClaimTypes.Role));

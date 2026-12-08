@@ -25,5 +25,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\sources\Boodschap\Boodschap.csproj" />
+    <ProjectReference Include="..\..\sources\Features\Updates\Boodschap.Features.Updates.csproj" />
   </ItemGroup>
 </Project>

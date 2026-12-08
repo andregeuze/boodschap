@@ -1,6 +1,5 @@
 @using System.Security.Claims
 @using Boodschap.Features.Authentication.Application
-@using Boodschap.Features.Authentication.Infrastructure
 @inject IStringLocalizer<AppStrings> Localizer
 @inject IServiceProvider Services
 @inject NavigationManager Navigation
@@ -10,7 +9,7 @@
 		<div class="flex items-center gap-3">
 			<div class="hidden text-right sm:block">
 				<p class="text-sm font-medium text-neutral-900 dark:text-neutral-100">@ResolveDisplayName(authenticationState.User)</p>
-				@if (authenticationState.User.IsInRole(LocalAuthenticationDefaults.AdminRole))
+				@if (authenticationState.User.IsInRole(LocalAuthenticationRoles.Admin))
 				{
 					<p class="text-xs font-medium uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">@Localizer["Account.AdminRole"]</p>
 				}

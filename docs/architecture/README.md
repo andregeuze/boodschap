@@ -74,7 +74,7 @@ At startup the host:
 1. Normalizes the `ConnectionStrings:Boodschap` value through `SqliteConnectionStringResolver` so the app accepts either a full SQLite connection string or a raw database file path.
 2. Registers the Authentication feature through `AddAuthenticationFeature(sqliteConnectionString)`.
 3. Registers the Shopping Lists feature through `AddShoppingListsFeature(sqliteConnectionString)`.
-4. Registers Nutrition, Recipes, and Updates through their feature module extension methods and applies their configured feature flags.
+4. Registers Nutrition and Recipes through their feature module extension methods and applies their configured feature flags. The Updates feature is Android-only and is not registered by the web host.
 5. Runs the Authentication, Shopping Lists, and enabled Nutrition initializers before serving requests.
 6. Maps cookie authentication endpoints, feature-owned bearer-authenticated JSON APIs, the Shopping Lists store-change SignalR hub, and its access-key-authenticated MCP endpoint.
 7. Maps the Blazor app shell with `InteractiveServer` render mode.
@@ -206,7 +206,7 @@ The authentication store also persists the ASP.NET Core data-protection key ring
 - Authentication uses Data Protection-backed opaque bearer access and refresh tokens stored in platform SecureStorage.
 - Shopping-list operations use the feature-owned `HttpShoppingListService` adapter.
 - Store changes arrive through the authenticated `/hubs/store-changes` SignalR hub and are translated into the process-local `StoreChangeNotifier`.
-- Nutrition and Recipes routes are disabled in the native client. Updates may remain enabled because they do not create the Boodschap database.
+- Nutrition and Recipes routes are disabled in the native client. The Android-only Updates feature (`AddAndroidUpdatesFeature`) is shown on its own native Updates screen; the web app has no update check because Docker deployments update it.
 - The hosted Blazor Server application continues to use cookie authentication as its default scheme.
 
 ## GitHub Copilot MCP

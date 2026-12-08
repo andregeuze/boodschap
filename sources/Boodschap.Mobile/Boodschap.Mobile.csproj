@@ -85,6 +85,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Shared\Boodschap.Shared.csproj" />
 		<ProjectReference Include="..\Features\Authentication\Boodschap.Features.Authentication.csproj" />
+		<ProjectReference Include="..\Features\Nutrition\Boodschap.Features.Nutrition.csproj" />
+		<ProjectReference Include="..\Features\Recipes\Boodschap.Features.Recipes.csproj" />
 		<ProjectReference Include="..\Features\ShoppingLists\Boodschap.Features.ShoppingLists.csproj" />
 		<ProjectReference Include="..\Features\Updates\Boodschap.Features.Updates.csproj" />
 	</ItemGroup>

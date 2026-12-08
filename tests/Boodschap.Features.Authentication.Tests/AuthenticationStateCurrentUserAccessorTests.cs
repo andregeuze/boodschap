@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Boodschap.Features.Authentication.Application;
 using Boodschap.Features.Authentication.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -24,7 +25,7 @@ public sealed class AuthenticationStateCurrentUserAccessorTests
 		[
 			new(ClaimTypes.NameIdentifier, "12345", ClaimValueTypes.String, "boodschap-local"),
 			new(ClaimTypes.Name, "Andre"),
-			new(ClaimTypes.Role, LocalAuthenticationDefaults.AdminRole, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer)
+			new(ClaimTypes.Role, LocalAuthenticationRoles.Admin, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer)
 		],
 		CookieAuthenticationDefaults.AuthenticationScheme);
 		var accessor = new AuthenticationStateCurrentUserAccessor(new StubAuthenticationStateProvider(new ClaimsPrincipal(identity)));

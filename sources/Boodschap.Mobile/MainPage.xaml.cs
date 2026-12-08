@@ -1,4 +1,4 @@
-﻿using Boodschap.Mobile.Presentation.ViewModels;
+using Boodschap.Mobile.Presentation.ViewModels;
 using AndroidView = Android.Views.View;
 using AndroidWindowInsets = Android.Views.WindowInsets;
 
@@ -51,7 +51,6 @@ public partial class MainPage : ContentPage
 		AutomationProperties.SetName(ShoppingListsButton, ViewModel.ShoppingListsAccessibilityName);
 		AutomationProperties.SetName(RecipesTabButton, ViewModel.RecipesTabText);
 		AutomationProperties.SetName(NutritionTabButton, ViewModel.NutritionTabText);
-		AutomationProperties.SetName(UpdatesTabButton, ViewModel.UpdatesTabText);
 		AutomationProperties.SetName(OverflowMenuButton, ViewModel.MoreOptionsAccessibilityName);
 	}
 

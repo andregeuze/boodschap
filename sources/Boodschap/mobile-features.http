@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:5091
+
+### List the NEVO catalog (provide a local mobile bearer token)
+GET {{baseUrl}}/api/nutrition/foods
+Authorization: Bearer {{mobileAccessToken}}
+
+### Unauthenticated requests return 401
+GET {{baseUrl}}/api/nutrition/foods
+
+### Import a CSV; use only against the disposable smoke-test database
+POST {{baseUrl}}/api/nutrition/import
+Authorization: Bearer {{mobileAdminAccessToken}}
+Content-Type: text/csv
+
+NEVO-code|NEVO-versie/NEVO-version|Voedingsmiddelgroep|Food group|Voedingsmiddelnaam/Dutch food name|Engelse naam/Food name|Hoeveelheid/Quantity|Nutrient-code|Gehalte/Value|Voedingsstofgroep|Component group|Voedingsstof|Component|Eenheid/Unit|Spoor / Verrijkt/Trace / Fortified|Broncode/Source code|Referentie/Reference
+MOBILE-DEMO|test|Fruit|Fruit|Testappel|Test apple|100 g|ENERCC|52,0|Energie|Energy|Energie|Energy|kcal|||
+
+### Search for a recipe (503 if the webhook is not configured)
+POST {{baseUrl}}/api/recipes/search
+Authorization: Bearer {{mobileAccessToken}}
+Content-Type: application/json
+
+{
+  "ingredients": ["Penne", "Kipfilet", "Kokosroom"],
+  "mealType": "dinner",
+  "maxResults": 1
+}
+
+### Invalid ingredient lists return 400 without calling the webhook
+POST {{baseUrl}}/api/recipes/search
+Authorization: Bearer {{mobileAccessToken}}
+Content-Type: application/json
+
+{
+  "ingredients": [],
+  "maxResults": 1
+}

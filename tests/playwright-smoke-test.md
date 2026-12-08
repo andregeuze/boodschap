@@ -6,6 +6,8 @@ PowerShell:
 
 ```powershell
 $env:ConnectionStrings__Boodschap='Data Source=App_Data/smoke-test.db'
+$env:Features__Nutrition__Enabled='true'
+$env:Features__Recipes__Enabled='true'
 Remove-Item .\sources\Boodschap\App_Data\smoke-test.db, .\sources\Boodschap\App_Data\smoke-test.db-shm, .\sources\Boodschap\App_Data\smoke-test.db-wal -ErrorAction SilentlyContinue
 dotnet run --project sources/Boodschap/Boodschap.csproj --launch-profile http
 ```
@@ -14,6 +16,8 @@ For Docker/startup configuration regressions, rerun the same smoke flow once wit
 
 ```powershell
 $env:ConnectionStrings__Boodschap='App_Data/docker-path-smoke.db'
+$env:Features__Nutrition__Enabled='true'
+$env:Features__Recipes__Enabled='true'
 Remove-Item .\sources\Boodschap\App_Data\docker-path-smoke.db, .\sources\Boodschap\App_Data\docker-path-smoke.db-shm, .\sources\Boodschap\App_Data\docker-path-smoke.db-wal -ErrorAction SilentlyContinue
 dotnet run --project sources/Boodschap/Boodschap.csproj --launch-profile http
 ```
@@ -33,7 +37,10 @@ mcp_playwright_browser_snapshot
 ```
 
 Expected:
-- Header feature navigation shows icon-only links for "Boodschappenlijsten" and "Voeding"
+- Header feature navigation shows icon-only links for "Boodschappenlijsten", "Recepten", and "Voeding". Open "Recepten" and "Voeding" to verify both pages load, then return to the overview. Recipe search requires a configured `Recipes:N8n:WebhookUrl`.
+- On a signed-in Android Debug app connected to the same smoke host, switch from Boodschappen to Recepten, then directly to Voeding. Verify each native screen replaces the previous screen without a pop-up or a second login. The bottom navigation remains visible with only the current feature highlighted. Use Boodschappen and then Android Back (after reopening a feature) to verify both return to the shopping overview.
+- On Android, switch recipe categories and start a new draft. Add a food from the suggestions, check it off, and try AI search. Without a webhook, expect the same localized unavailable message as on web. Verify the Nutrition screen shows the seeded values and allows CSV imports only for administrators.
+- On Android Dev, open the header menu (⋮) and choose "Updates" (between "Account" and "Uitloggen"); the bottom navigation shows only Boodschappen, Recepten and Voeding. Expect "Dev-versie: Release-APK-updates zijn uitgeschakeld", never a production APK offer. On Release, use the signed lower/higher version installation flow in the [Updates feature documentation](../sources/Features/Updates/FEATURE.md#verification); equal/older APK version codes must not be offered.
 - Eyebrow "Boodschappenlijsten" and the active/archive description are shown without an additional overview heading
 - Icon-only "Nieuwe lijst toevoegen" button appears directly below the page introduction
 - Clicking "Nieuwe lijst toevoegen" opens inputs with placeholders "Titel" and "Beschrijving"

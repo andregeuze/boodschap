@@ -11,6 +11,8 @@ The feature is controlled by `Features:Nutrition:Enabled` and is enabled in the 
 ### Routes
 
 - `/nutrition`
+- `GET /api/nutrition/foods` (mobile bearer authentication)
+- `POST /api/nutrition/import` (mobile bearer authentication; administrator only; `text/csv` body up to 150 MiB)
 
 ### Presentation
 
@@ -75,7 +77,7 @@ The app shell composes this feature through `sources/Boodschap/Program.cs` and `
 - SQLite persistence stays behind feature-level contracts.
 - NEVO data should be imported into the local database by an admin rather than fetched from a live API at runtime.
 - Development startup seeds five basic food articles when the nutrition database is empty.
-- The `/nutrition` page exposes the NEVO details CSV upload only to admin users.
+- Both the web page and the native Android screen expose NEVO details CSV upload only to administrators. Both use the same import service.
 
 ## Test Strategy
 

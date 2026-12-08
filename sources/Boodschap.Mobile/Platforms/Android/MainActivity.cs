@@ -13,7 +13,6 @@ public class MainActivity : MauiAppCompatActivity
 		base.OnCreate(savedInstanceState);
 
 #if DEBUG
-		Android.Webkit.WebView.SetWebContentsDebuggingEnabled(true);
 		Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
 #endif
 

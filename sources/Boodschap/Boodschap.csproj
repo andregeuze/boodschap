@@ -21,7 +21,6 @@
     <ProjectReference Include="..\Features\ShoppingLists\Boodschap.Features.ShoppingLists.csproj" />
     <ProjectReference Include="..\Features\Nutrition\Boodschap.Features.Nutrition.csproj" />
     <ProjectReference Include="..\Features\Recipes\Boodschap.Features.Recipes.csproj" />
-    <ProjectReference Include="..\Features\Updates\Boodschap.Features.Updates.csproj" />
   </ItemGroup>
 
   <Target Name="BuildTailwindCss"

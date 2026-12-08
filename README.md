@@ -31,6 +31,8 @@ That document covers the current repository shape, feature boundaries, shared-co
 - [sources/Features/ShoppingLists/FEATURE.md](sources/Features/ShoppingLists/FEATURE.md)
 - [sources/Features/Updates/FEATURE.md](sources/Features/Updates/FEATURE.md)
 
+The [Android Release workflow](.github/workflows/android-release.yml) publishes signed APKs for `android-v*` tags or a manually supplied version. Signing-secret setup, version-code rules, device update checks, and installation verification are documented in the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases).
+
 ## Local Run
 
 Local username/password authentication is now required before the shopping-list routes render.

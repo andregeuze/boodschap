@@ -109,16 +109,11 @@ else
 					</button>
 				</form>
 			}
-
-			@ChildContent
 		</section>
 	</div>
 }
 
 @code {
-	[Parameter]
-	public RenderFragment? ChildContent { get; set; }
-
 	private CurrentUser? currentUser;
 	private string currentPassword = string.Empty;
 	private string newPassword = string.Empty;

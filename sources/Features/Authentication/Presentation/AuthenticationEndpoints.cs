@@ -95,7 +95,7 @@ public static class AuthenticationEndpoints
 
 		if (user.IsAdmin)
 		{
-			claims.Add(new Claim(ClaimTypes.Role, LocalAuthenticationDefaults.AdminRole, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer));
+			claims.Add(new Claim(ClaimTypes.Role, LocalAuthenticationRoles.Admin, ClaimValueTypes.String, LocalAuthenticationDefaults.Issuer));
 		}
 
 		var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role);

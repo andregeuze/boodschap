@@ -106,6 +106,7 @@
   <data name="Recipes.AiSuggestion" xml:space="preserve"><value>AI-suggestie</value></data>
   <data name="Recipes.BoardDescription" xml:space="preserve"><value>Begin met een simpele opzet: kies een richting, klik ingredienten af en voeg rechts nieuwe bouwstenen toe.</value></data>
   <data name="Recipes.BoardTitle" xml:space="preserve"><value>Receptschets</value></data>
+  <data name="Recipes.CatalogLoadFailed" xml:space="preserve"><value>De ingredientensuggesties konden niet worden geladen. Je kunt nog steeds zelf ingredienten toevoegen.</value></data>
   <data name="Recipes.BuilderReady" xml:space="preserve"><value>{0} staat klaar voor {1} x {2}.</value></data>
   <data name="Recipes.Category.Dinner" xml:space="preserve"><value>Diner</value></data>
   <data name="Recipes.Category.Favorites" xml:space="preserve"><value>Favorieten</value></data>
@@ -235,6 +236,11 @@
   <data name="Shopping.ShoppingListStatus" xml:space="preserve"><value>Status van boodschappenlijst</value></data>
   <data name="Shopping.TitlePlaceholder" xml:space="preserve"><value>Titel</value></data>
   <data name="Updates.Available" xml:space="preserve"><value>Nieuwe versie beschikbaar op GitHub</value></data>
+  <data name="Updates.DownloadApk" xml:space="preserve"><value>Update downloaden</value></data>
+  <data name="Updates.OfferApk" xml:space="preserve"><value>Boodschap {0} is beschikbaar. Je gebruikt {1}. Download de APK en open deze om bij te werken. Android vraagt om toestemming voor de installatie.</value></data>
+  <data name="Updates.DevBuild" xml:space="preserve"><value>Dev-versie: Release-APK-updates zijn uitgeschakeld</value></data>
+  <data name="Updates.DownloadFailed" xml:space="preserve"><value>De update kon niet worden geopend. Probeer het later opnieuw.</value></data>
+  <data name="Updates.CheckAgain" xml:space="preserve"><value>Opnieuw controleren</value></data>
   <data name="Updates.Checking" xml:space="preserve"><value>Controleren op updates...</value></data>
   <data name="Updates.CurrentVersion" xml:space="preserve"><value>Huidige versie</value></data>
   <data name="Updates.RemoteVersion" xml:space="preserve"><value>Versie op GitHub</value></data>

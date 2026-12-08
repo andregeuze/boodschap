@@ -29,7 +29,7 @@ public sealed class AuthenticationStateCurrentUserAccessor(AuthenticationStatePr
 			?? "Unknown user";
 		var email = principal.FindFirst(ClaimTypes.Email)?.Value;
 		var issuer = string.IsNullOrWhiteSpace(userIdClaim.Issuer) ? LocalAuthenticationDefaults.Issuer : userIdClaim.Issuer;
-        var isAdmin = principal.IsInRole(LocalAuthenticationDefaults.AdminRole);
+        var isAdmin = principal.IsInRole(LocalAuthenticationRoles.Admin);
 
 		return new CurrentUser(localUserId, $"{issuer}:{userIdClaim.Value}", displayName, email, isAdmin);
 	}

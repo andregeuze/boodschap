@@ -78,8 +78,6 @@
 </section>
 
 @code {
-	private const long MaxImportFileSize = 150 * 1024 * 1024;
-
 	private CurrentUser? currentUser;
 	private IReadOnlyList<Food>? foods;
 	private string importStatusMessage = string.Empty;
@@ -105,7 +103,7 @@
 
 		try
 		{
-			await using var stream = args.File.OpenReadStream(MaxImportFileSize);
+			await using var stream = args.File.OpenReadStream(NevoImportLimits.MaxFileSize);
 			var result = await Foods.ImportNevoDetailsAsync(stream);
 			foods = await Foods.GetFoodsAsync();
 			importStatusMessage = Localizer["Nutrition.ImportSucceeded", result.ImportedFoods].Value;

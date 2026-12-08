@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
+             x:Class="Boodschap.Mobile.Presentation.Views.UpdatesView"
+             x:DataType="vm:UpdatesViewModel">
+	<ScrollView AutomationId="UpdatesScreen">
+		<VerticalStackLayout Padding="16,16,16,32" Spacing="16">
+			<Border BackgroundColor="#0DFFFFFF" Stroke="#1AFFFFFF" StrokeThickness="1" Padding="20">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="24" />
+				</Border.StrokeShape>
+				<VerticalStackLayout Spacing="14">
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+						<Label Text="{Binding Title}" Style="{StaticResource SectionHeadingStyle}" VerticalOptions="Center" />
+						<Border Grid.Column="1"
+								HorizontalOptions="End"
+								BackgroundColor="{Binding StatusBackgroundColor}"
+								Stroke="{Binding StatusBorderColor}"
+								StrokeThickness="1"
+								Padding="10,5">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="14" />
+							</Border.StrokeShape>
+							<Label Text="{Binding StatusText}" AutomationId="UpdateStatusText" TextColor="{Binding StatusTextColor}" FontSize="12" />
+						</Border>
+					</Grid>
+					<Grid ColumnDefinitions="*,Auto" BackgroundColor="#26000000" Padding="12,9">
+						<Label Text="{Binding CurrentVersionLabel}" TextColor="#A3A3A3" FontSize="12" />
+						<Label Grid.Column="1" Text="{Binding CurrentVersion}" TextColor="#E5E5E5" FontSize="12" />
+					</Grid>
+					<Grid ColumnDefinitions="*,Auto" BackgroundColor="#26000000" Padding="12,9">
+						<Label Text="{Binding RemoteVersionLabel}" TextColor="#A3A3A3" FontSize="12" />
+						<Label Grid.Column="1" Text="{Binding RemoteVersion}" TextColor="#E5E5E5" FontSize="12" />
+					</Grid>
+					<Button Text="{Binding DownloadUpdateText}"
+							AutomationId="DownloadUpdateButton"
+							Command="{Binding OpenLatestVersionCommand}"
+							IsVisible="{Binding HasLatestVersionLink}"
+							Style="{StaticResource PrimaryButtonStyle}" />
+					<Button Text="{Binding CheckAgainText}"
+							AutomationId="CheckUpdatesButton"
+							Command="{Binding CheckCommand}"
+							Style="{StaticResource SecondaryButtonStyle}" />
+				</VerticalStackLayout>
+			</Border>
+		</VerticalStackLayout>
+	</ScrollView>
+</ContentView>

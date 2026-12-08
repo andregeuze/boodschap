@@ -3,6 +3,7 @@ using Boodschap.Mobile.Presentation.Services;
 using Boodschap.Mobile.Presentation.ViewModels;
 using Boodschap.Features.Authentication.Application;
 using Boodschap.Features.Authentication.Infrastructure.Remote;
+using Boodschap.Features.Recipes.Application;
 using Boodschap.Features.ShoppingLists.Application;
 using Boodschap.Features.ShoppingLists.Infrastructure.Remote;
 using Boodschap.Features.Updates;
@@ -53,12 +54,19 @@ public static class MauiProgram
 		builder.Services.AddHttpClient<IRemoteAuthenticationClient, RemoteAuthenticationClient>(client => client.BaseAddress = backendUri);
 		builder.Services.AddScoped<ILocalAuthenticationService>(services => services.GetRequiredService<IRemoteAuthenticationClient>());
 		builder.Services.AddTransient<AuthenticatedHttpMessageHandler>();
+		builder.Services.AddHttpClient<NutritionApiClient>(client => client.BaseAddress = backendUri)
+			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
+		builder.Services.AddHttpClient<IRecipeSearchService, RecipeApiClient>(client => client.BaseAddress = backendUri)
+			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddHttpClient<IShoppingListService, HttpShoppingListService>(client => client.BaseAddress = backendUri)
 			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
-		builder.Services.AddUpdatesFeature(builder.Configuration);
+		builder.Services.AddAndroidUpdatesFeature(builder.Configuration);
 		builder.Services.AddSingleton<StoreChangeNotifier>();
 		builder.Services.AddSingleton<MobileStoreChangeClient>();
 		builder.Services.AddSingleton<AppInitializationService>();
+		builder.Services.AddSingleton<NutritionViewModel>();
+		builder.Services.AddSingleton<RecipesViewModel>();
+		builder.Services.AddSingleton<UpdatesViewModel>();
 		builder.Services.AddSingleton<MainPageViewModel>();
 		builder.Services.AddSingleton<MainPage>();
 

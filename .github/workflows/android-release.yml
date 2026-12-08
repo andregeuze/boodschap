@@ -1,0 +1,182 @@
+name: Publish Android Release APK
+
+on:
+  push:
+    tags:
+      - 'android-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, e.g. 1.0.1 (no v prefix)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Validate release version
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          TAG_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_VERSION } else { $env:TAG_NAME -replace '^android-v', '' }
+          if ($version -cnotmatch '^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$') {
+            throw 'Expected major.minor.patch with major <= 2099 and minor/patch <= 999.'
+          }
+          $major, $minor, $patch = $version.Split('.') | ForEach-Object { [int]$_ }
+          $code = $major * 1000000 + $minor * 1000 + $patch
+          if ($major -gt 2099 -or $code -le 1 -or $code -gt 2100000000) { throw 'Android version code must be > 1 and <= 2100000000.' }
+          $tag = "android-v$version"
+          $releases = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify existing releases.' }
+          foreach ($releasedTag in $releases) {
+            if ($releasedTag -cmatch '^android-v(\d+)\.(\d+)\.(\d+)$') {
+              $releasedCode = [long]$Matches[1] * 1000000 + [long]$Matches[2] * 1000 + [long]$Matches[3]
+              if ($code -le $releasedCode) { throw "Version must be newer than $releasedTag. Published releases must not be overwritten." }
+            }
+          }
+          "name=$version" >> $env:GITHUB_OUTPUT
+          "code=$code" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+
+      - name: Install Android SDK dependencies
+        run: |
+          dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj \
+            -f net10.0-android -t:InstallAndroidDependencies \
+            "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME" \
+            -p:AcceptAndroidSDKLicenses=true
+
+      - name: Test release update checks
+        run: dotnet test tests/Boodschap.Features.Updates.Tests/Boodschap.Features.Updates.Tests.csproj --configuration Release
+
+      - name: Restore signing keystore
+        shell: pwsh
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          CERTIFICATE_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: |
+          foreach ($name in 'KEYSTORE_BASE64', 'KEYSTORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD', 'CERTIFICATE_SHA256') {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "Missing signing configuration: $name" }
+          }
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP/boodschap.keystore", [Convert]::FromBase64String($env:KEYSTORE_BASE64))
+
+      - name: Publish signed Release APK
+        shell: pwsh
+        env:
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_VERSION: ${{ steps.version.outputs.name }}
+          RELEASE_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release `
+            -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true `
+            "-p:AndroidSigningKeyStore=$env:RUNNER_TEMP/boodschap.keystore" `
+            "-p:AndroidSigningKeyAlias=$env:ANDROID_KEY_ALIAS" `
+            -p:AndroidSigningStorePass=env:ANDROID_STORE_PASSWORD `
+            -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD `
+            "-p:ApplicationDisplayVersion=$env:RELEASE_VERSION" "-p:ApplicationVersion=$env:RELEASE_CODE"
+          if ($LASTEXITCODE -ne 0) { throw 'APK publication failed.' }
+
+      - name: Verify APK and create update manifest
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.name }}
+          RELEASE_CODE: ${{ steps.version.outputs.code }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          CERTIFICATE_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: |
+          $apk = Get-Item sources/Boodschap.Mobile/bin/Release/net10.0-android/publish/nl.andregeuze.boodschap-Signed.apk
+          $tools = Get-ChildItem "$env:ANDROID_HOME/build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          $signature = & "$($tools.FullName)/apksigner" verify --verbose --print-certs $apk.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
+          $expected = $env:CERTIFICATE_SHA256.Replace(':', '').ToLowerInvariant()
+          if ($expected -notmatch '^[a-f0-9]{64}$' -or
+              !($signature -contains 'Number of signers: 1') -or
+              !($signature | Where-Object { $_ -match "^(?:Signer #1 |V[0-9.]+ Signer: )certificate SHA-256 digest: $expected$" })) {
+            throw 'APK signer does not match ANDROID_SIGNING_CERT_SHA256.'
+          }
+          $badging = & "$($tools.FullName)/aapt" dump badging $apk.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read packaged Android version.' }
+          $package = $badging | Where-Object { $_ -match '^package:' } | Select-Object -First 1
+          if ($package -notmatch "name='nl\.andregeuze\.boodschap'" -or
+              $package -notmatch "versionCode='$env:RELEASE_CODE'" -or
+              $package -notmatch "versionName='$([regex]::Escape($env:RELEASE_VERSION))'") { throw 'Packaged version does not match manifest.' }
+          New-Item release -ItemType Directory -Force | Out-Null
+          Copy-Item $apk.FullName release/boodschap.apk
+          @{
+            schemaVersion = 1
+            packageId = 'nl.andregeuze.boodschap'
+            versionName = $env:RELEASE_VERSION
+            versionCode = [long]$env:RELEASE_CODE
+            apkUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/boodschap.apk"
+            sha256 = (Get-FileHash release/boodschap.apk -Algorithm SHA256).Hash.ToLowerInvariant()
+          } | ConvertTo-Json | Set-Content release/android-update.json -Encoding utf8NoBOM
+
+      - name: Remove signing material
+        if: always()
+        shell: pwsh
+        run: |
+          $key = "$env:RUNNER_TEMP/boodschap.keystore"
+          if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Force }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: release/
+          if-no-files-found: error
+
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-release
+          path: release
+
+      - name: Publish immutable stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          gh release create "$RELEASE_TAG" release/boodschap.apk release/android-update.json \
+            --target "$RELEASE_COMMIT" --title "Boodschap Android ${RELEASE_TAG#android-v}" \
+            --notes "Signed Android Release APK. Download boodschap.apk to update in place. Android verifies the signing certificate before installation." \
+            --latest

@@ -13,7 +13,6 @@ RUN npm run build:css
 
 # Stage 2: Build and publish .NET application
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG BUILD_COMMIT
 WORKDIR /src
 COPY sources/Directory.Build.props sources/
 COPY sources/Boodschap/Boodschap.csproj sources/Boodschap/
@@ -22,7 +21,6 @@ COPY sources/Features/Authentication/Boodschap.Features.Authentication.csproj so
 COPY sources/Features/ShoppingLists/Boodschap.Features.ShoppingLists.csproj sources/Features/ShoppingLists/
 COPY sources/Features/Nutrition/Boodschap.Features.Nutrition.csproj sources/Features/Nutrition/
 COPY sources/Features/Recipes/Boodschap.Features.Recipes.csproj sources/Features/Recipes/
-COPY sources/Features/Updates/Boodschap.Features.Updates.csproj sources/Features/Updates/
 RUN dotnet restore sources/Boodschap/Boodschap.csproj
 COPY sources/ sources/
 # Overwrite with the Tailwind-compiled CSS

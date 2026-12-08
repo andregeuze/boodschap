@@ -2,7 +2,7 @@
 
 ## Scope
 
-Recipes owns recipe-search requests, suggestions, the n8n integration, and the `/recipes` user interface.
+Recipes owns recipe drafts, recipe-search requests, suggestions, the n8n integration, and the `/recipes` user interface. The native Android screen uses the same draft rules and calls `POST /api/recipes/search` with mobile bearer authentication.
 
 ## Architectural Boundary
 

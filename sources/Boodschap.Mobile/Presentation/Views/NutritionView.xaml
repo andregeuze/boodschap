@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
+             xmlns:nutrition="clr-namespace:Boodschap.Features.Nutrition.Application;assembly=Boodschap.Features.Nutrition"
+             x:Class="Boodschap.Mobile.Presentation.Views.NutritionView"
+             x:DataType="vm:NutritionViewModel">
+	<ContentView.Resources>
+		<Style x:Key="NutritionTableHeader" TargetType="Label" BasedOn="{StaticResource ArchiveHeadingStyle}">
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="CharacterSpacing" Value="1.92" />
+			<Setter Property="Margin" Value="12,0" />
+		</Style>
+		<Style x:Key="NutritionTableCell" TargetType="Label" BasedOn="{StaticResource OverviewIntroStyle}">
+			<Setter Property="Margin" Value="12,0" />
+			<Setter Property="VerticalTextAlignment" Value="Center" />
+		</Style>
+	</ContentView.Resources>
+
+	<Grid Padding="16,24" RowDefinitions="Auto,*" RowSpacing="20" AutomationId="NutritionScreen">
+		<VerticalStackLayout Spacing="12">
+			<Label Text="{Binding Eyebrow}" Style="{StaticResource OverviewEyebrowStyle}" />
+			<Label Text="{Binding Heading}" Style="{StaticResource LoginTitleStyle}"
+				   SemanticProperties.HeadingLevel="Level1" />
+			<Label Text="{Binding Description}" Style="{StaticResource OverviewIntroStyle}" />
+			<Button Text="{Binding ImportText}" Style="{StaticResource PrimaryButtonStyle}"
+					HorizontalOptions="Start" HeightRequest="40" CornerRadius="20"
+					Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}"
+					IsVisible="{Binding IsAdmin}" />
+			<Label Text="{Binding Status}" TextColor="{Binding StatusColor}"
+				   IsVisible="{Binding HasStatus}" Style="{StaticResource BodyStyle}" />
+			<Button Text="{Binding RetryText}" Command="{Binding RetryCommand}"
+					IsVisible="{Binding LoadFailed}" HorizontalOptions="Start" />
+		</VerticalStackLayout>
+
+		<Border Grid.Row="1" Stroke="#1AFFFFFF" StrokeThickness="1" Padding="16"
+				BackgroundColor="#151516" StrokeShape="RoundRectangle 24">
+			<Grid>
+				<Label Text="{Binding LoadingText}" IsVisible="{Binding IsLoading}"
+					   Style="{StaticResource OverviewIntroStyle}" VerticalOptions="Start" />
+				<Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}"
+					   Style="{StaticResource OverviewIntroStyle}" VerticalOptions="Start" />
+				<ScrollView Orientation="Horizontal" IsVisible="{Binding HasFoods}">
+					<CollectionView WidthRequest="708" ItemsSource="{Binding Foods}" SelectionMode="None">
+						<CollectionView.Header>
+							<Grid ColumnDefinitions="94,238,64,70,130,54,58" Padding="0,8">
+								<Label Text="{Binding NevoCode}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="1" Text="{Binding FoodName}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="2" Text="{Binding Energy}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="3" Text="{Binding Protein}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="4" Text="{Binding Carbohydrates}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="5" Text="{Binding Fat}" Style="{StaticResource NutritionTableHeader}" />
+								<Label Grid.Column="6" Text="{Binding Fiber}" Style="{StaticResource NutritionTableHeader}" />
+							</Grid>
+						</CollectionView.Header>
+						<CollectionView.ItemTemplate>
+							<DataTemplate x:DataType="nutrition:FoodSummaryResponse">
+								<Grid ColumnDefinitions="94,238,64,70,130,54,58" RowDefinitions="1,Auto">
+									<BoxView Grid.ColumnSpan="7" BackgroundColor="Transparent" Color="#1AFFFFFF" />
+									<Label Grid.Row="1" Text="{Binding NevoCode}" Style="{StaticResource NutritionTableCell}" />
+									<Label Grid.Row="1" Grid.Column="1" Text="{Binding Name}" Style="{StaticResource NutritionTableCell}"
+										   TextColor="White" FontFamily="InterMedium" Margin="12" />
+									<Label Grid.Row="1" Grid.Column="2" Text="{Binding EnergyKcal}" Style="{StaticResource NutritionTableCell}" />
+									<Label Grid.Row="1" Grid.Column="3" Text="{Binding Protein}" Style="{StaticResource NutritionTableCell}" />
+									<Label Grid.Row="1" Grid.Column="4" Text="{Binding Carbohydrates}" Style="{StaticResource NutritionTableCell}" />
+									<Label Grid.Row="1" Grid.Column="5" Text="{Binding Fat}" Style="{StaticResource NutritionTableCell}" />
+									<Label Grid.Row="1" Grid.Column="6" Text="{Binding Fiber}" Style="{StaticResource NutritionTableCell}" />
+								</Grid>
+							</DataTemplate>
+						</CollectionView.ItemTemplate>
+					</CollectionView>
+				</ScrollView>
+			</Grid>
+		</Border>
+	</Grid>
+</ContentView>

@@ -1,8 +1,6 @@
 using System.Windows.Input;
 using Boodschap.Features.Authentication.Application;
 using Boodschap.Features.Authentication.Domain;
-using Boodschap.Features.Updates.Application.Contracts;
-using Boodschap.Features.Updates.Domain;
 using Boodschap.Shared.Localization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Maui.Graphics;
@@ -21,7 +19,6 @@ public sealed class AccountViewModel : ObservableObject
 	private readonly IStringLocalizer<AppStrings> localizer;
 	private readonly Func<string, string, string, Task<LocalPasswordChangeResult>> changePasswordAsync;
 	private readonly Func<string, string, string, bool, Task<LocalAuthenticationResult>> createUserAsync;
-	private readonly IUpdateCheckService updateCheckService;
 	private bool isVisible;
 	private bool isAdmin;
 	private string displayName = string.Empty;
@@ -40,25 +37,15 @@ public sealed class AccountViewModel : ObservableObject
 	private Color createUserStatusBackgroundColor = SuccessBackgroundColor;
 	private Color createUserStatusBorderColor = SuccessBorderColor;
 	private Color createUserStatusTextColor = SuccessTextColor;
-	private string updateStatusText;
-	private string currentVersion = "-";
-	private string remoteVersion = "-";
-	private Uri? latestCommitUrl;
-	private Color updateStatusBackgroundColor = Color.FromArgb("#0DFFFFFF");
-	private Color updateStatusBorderColor = Color.FromArgb("#1AFFFFFF");
-	private Color updateStatusTextColor = Color.FromArgb("#D4D4D4");
 
 	public AccountViewModel(
 		IStringLocalizer<AppStrings> localizer,
 		Func<string, string, string, Task<LocalPasswordChangeResult>> changePasswordAsync,
-		Func<string, string, string, bool, Task<LocalAuthenticationResult>> createUserAsync,
-		IUpdateCheckService updateCheckService)
+		Func<string, string, string, bool, Task<LocalAuthenticationResult>> createUserAsync)
 	{
 		this.localizer = localizer;
 		this.changePasswordAsync = changePasswordAsync;
 		this.createUserAsync = createUserAsync;
-		this.updateCheckService = updateCheckService;
-		updateStatusText = localizer["Updates.Checking"].Value;
 
 		Title = localizer["Account.Title"].Value;
 		Description = localizer["Account.ManageDescription"].Value;
@@ -72,13 +59,9 @@ public sealed class AccountViewModel : ObservableObject
 		UsernameLabel = localizer["Account.Username"].Value;
 		PasswordLabel = localizer["Account.Password"].Value;
 		CreateAsAdminLabel = localizer["Account.CreateAsAdmin"].Value;
-		UpdateStatusTitle = localizer["Updates.Title"].Value;
-		CurrentVersionLabel = localizer["Updates.CurrentVersion"].Value;
-		RemoteVersionLabel = localizer["Updates.RemoteVersion"].Value;
 
 		ChangePasswordCommand = new Command(async () => await ChangePasswordAsync());
 		CreateUserCommand = new Command(async () => await CreateUserAsync());
-		OpenLatestVersionCommand = new Command(async () => await OpenLatestVersionAsync());
 	}
 
 	public bool IsVisible
@@ -111,12 +94,8 @@ public sealed class AccountViewModel : ObservableObject
 	public string UsernameLabel { get; }
 	public string PasswordLabel { get; }
 	public string CreateAsAdminLabel { get; }
-	public string UpdateStatusTitle { get; }
-	public string CurrentVersionLabel { get; }
-	public string RemoteVersionLabel { get; }
 	public ICommand ChangePasswordCommand { get; }
 	public ICommand CreateUserCommand { get; }
-	public ICommand OpenLatestVersionCommand { get; }
 
 	public string CurrentPassword
 	{
@@ -224,85 +203,11 @@ public sealed class AccountViewModel : ObservableObject
 		private set => SetProperty(ref createUserStatusTextColor, value);
 	}
 
-	public string UpdateStatusText
-	{
-		get => updateStatusText;
-		private set => SetProperty(ref updateStatusText, value);
-	}
-
-	public string CurrentVersion
-	{
-		get => currentVersion;
-		private set => SetProperty(ref currentVersion, value);
-	}
-
-	public string RemoteVersion
-	{
-		get => remoteVersion;
-		private set => SetProperty(ref remoteVersion, value);
-	}
-
-	public bool HasLatestVersionLink => latestCommitUrl is not null;
-
-	public Color UpdateStatusBackgroundColor
-	{
-		get => updateStatusBackgroundColor;
-		private set => SetProperty(ref updateStatusBackgroundColor, value);
-	}
-
-	public Color UpdateStatusBorderColor
-	{
-		get => updateStatusBorderColor;
-		private set => SetProperty(ref updateStatusBorderColor, value);
-	}
-
-	public Color UpdateStatusTextColor
-	{
-		get => updateStatusTextColor;
-		private set => SetProperty(ref updateStatusTextColor, value);
-	}
-
 	public void SetUser(LocalUser user)
 	{
 		DisplayName = user.Username;
 		IsAdmin = user.IsAdmin;
 		ClearForms();
-	}
-
-	public async Task RefreshUpdateStatusAsync()
-	{
-		UpdateStatusText = localizer["Updates.Checking"].Value;
-		var result = await updateCheckService.CheckAsync();
-		CurrentVersion = ShortCommit(result.CurrentCommit);
-		RemoteVersion = ShortCommit(result.LatestCommit);
-		latestCommitUrl = result.LatestCommitUrl;
-		OnPropertyChanged(nameof(HasLatestVersionLink));
-
-		UpdateStatusText = result.Availability switch
-		{
-			UpdateAvailability.UpToDate => localizer["Updates.UpToDate"].Value,
-			UpdateAvailability.UpdateAvailable => localizer["Updates.Available"].Value,
-			_ => localizer["Updates.Unavailable"].Value
-		};
-
-		UpdateStatusBackgroundColor = result.Availability switch
-		{
-			UpdateAvailability.UpToDate => Color.FromArgb("#102A22"),
-			UpdateAvailability.UpdateAvailable => Color.FromArgb("#33250A"),
-			_ => Color.FromArgb("#0DFFFFFF")
-		};
-		UpdateStatusBorderColor = result.Availability switch
-		{
-			UpdateAvailability.UpToDate => Color.FromArgb("#1E4F42"),
-			UpdateAvailability.UpdateAvailable => Color.FromArgb("#785A16"),
-			_ => Color.FromArgb("#1AFFFFFF")
-		};
-		UpdateStatusTextColor = result.Availability switch
-		{
-			UpdateAvailability.UpToDate => Color.FromArgb("#A7F3D0"),
-			UpdateAvailability.UpdateAvailable => Color.FromArgb("#FCD34D"),
-			_ => Color.FromArgb("#A3A3A3")
-		};
 	}
 
 	public void ClearForms()
@@ -382,18 +287,5 @@ public sealed class AccountViewModel : ObservableObject
 			LocalAuthenticationErrorCodes.UsernameTaken => localizer["Account.Error.UsernameTaken"].Value,
 			_ => localizer["Account.Error.RequestFailed"].Value
 		};
-	}
-
-	private async Task OpenLatestVersionAsync()
-	{
-		if (latestCommitUrl is not null)
-		{
-			await Launcher.Default.OpenAsync(latestCommitUrl);
-		}
-	}
-
-	private static string ShortCommit(string? commit)
-	{
-		return string.IsNullOrWhiteSpace(commit) ? "-" : commit[..Math.Min(7, commit.Length)];
 	}
 }

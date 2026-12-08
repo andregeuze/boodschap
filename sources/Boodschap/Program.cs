@@ -2,13 +2,15 @@ using Boodschap.Components;
 using Boodschap.Features.Authentication;
 using Boodschap.Features.Authentication.Infrastructure.Persistence;
 using Boodschap.Features.Nutrition;
+using Boodschap.Features.Nutrition.Application;
 using Boodschap.Features.Nutrition.Infrastructure.Persistence;
+using Boodschap.Features.Nutrition.Presentation;
 using Boodschap.Features.Recipes;
+using Boodschap.Features.Recipes.Presentation;
 using Boodschap.Features.ShoppingLists;
 using Boodschap.Features.ShoppingLists.Infrastructure.Mcp;
 using Boodschap.Features.ShoppingLists.Infrastructure.Persistence;
 using Boodschap.Features.ShoppingLists.Presentation.Mcp;
-using Boodschap.Features.Updates;
 using Boodschap.Shared.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -17,7 +19,6 @@ using ModelContextProtocol;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
-const long maxNevoImportFileSize = 150 * 1024 * 1024;
 var supportedCultures = new[] { new CultureInfo("nl-NL") };
 
 CultureInfo.DefaultThreadCurrentCulture = supportedCultures[0];
@@ -31,7 +32,7 @@ var nutritionFeatureEnabled = builder.Configuration.IsNutritionFeatureEnabled();
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
-    .AddHubOptions(options => options.MaximumReceiveMessageSize = maxNevoImportFileSize);
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = NevoImportLimits.MaxFileSize);
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddOpenApi();
@@ -49,7 +50,6 @@ builder.Services.AddMcpServer()
     .WithTools<ShoppingListMcpTools>();
 builder.Services.AddNutritionFeature(builder.Configuration, sqliteConnectionString);
 builder.Services.AddRecipesFeature(builder.Configuration);
-builder.Services.AddUpdatesFeature(builder.Configuration);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -100,6 +100,15 @@ app.UseWebSockets();
 app.UseAntiforgery();
 app.MapAuthenticationFeature();
 app.MapShoppingListsFeature();
+if (nutritionFeatureEnabled)
+{
+    app.MapNutritionApiEndpoints();
+}
+if (builder.Configuration.IsRecipesFeatureEnabled())
+{
+    app.MapRecipeApiEndpoints();
+}
+
 var mcpPolicy = new AuthorizationPolicyBuilder(ShoppingListsMcpDefaults.AuthenticationScheme)
     .RequireAuthenticatedUser()
     .Build();
@@ -112,7 +121,6 @@ app.MapRazorComponents<App>()
         typeof(AuthenticationModule).Assembly,
         typeof(ShoppingListsModule).Assembly,
         typeof(NutritionModule).Assembly,
-        typeof(RecipesModule).Assembly,
-        typeof(UpdatesModule).Assembly);
+        typeof(RecipesModule).Assembly);
 
 app.Run();

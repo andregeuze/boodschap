@@ -89,6 +89,23 @@ public sealed class RecipesPageComponentTests
 		cut.WaitForAssertion(() => Assert.Contains("Ei gekookt", cut.Markup));
 	}
 
+	[Fact]
+	public void NewDraft_DoesNotAddTheSameResolvedIngredientTwice()
+	{
+		using var context = CreateContext();
+		var cut = context.Render<RecipesPage>();
+		cut.Find("button[aria-label='Nieuw recept']").Click();
+
+		foreach (var name in new[] { "Ei", "ei gekookt" })
+		{
+			cut.Find("#recipe-ingredient-input").Input(name);
+			cut.FindAll("button").Single(button => button.TextContent.Trim() == "Toevoegen").Click();
+		}
+
+		Assert.Single(cut.FindAll("button"), button =>
+			button.TextContent.Contains("Ei gekookt", StringComparison.Ordinal));
+	}
+
 	private static BunitContext CreateContext()
 	{
 		var culture = CultureInfo.GetCultureInfo("nl-NL");
