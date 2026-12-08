@@ -10,6 +10,10 @@ public sealed class NutritionApiClient(HttpClient client)
 		await client.GetFromJsonAsync<FoodSummaryResponse[]>("api/nutrition/foods", cancellationToken)
 			?? throw new InvalidDataException("The nutrition API returned no catalog.");
 
+	public async Task<FoodPageResponse> GetFoodPageAsync(int page, CancellationToken cancellationToken) =>
+		await client.GetFromJsonAsync<FoodPageResponse>($"api/nutrition/foods/page?page={page}", cancellationToken)
+			?? throw new InvalidDataException("The nutrition API returned no food page.");
+
 	public async Task<FoodImportResult> ImportAsync(FileResult file, CancellationToken cancellationToken)
 	{
 		using var request = new HttpRequestMessage(HttpMethod.Post, "api/nutrition/import");

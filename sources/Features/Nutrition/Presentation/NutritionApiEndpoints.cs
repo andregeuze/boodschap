@@ -23,6 +23,12 @@ public static class NutritionApiEndpoints
 			.WithSummary("Lists NEVO foods and their nutrients per 100 grams.")
 			.Produces(StatusCodes.Status401Unauthorized);
 
+		group.MapGet("/foods/page", GetFoodPageAsync)
+			.WithName("GetNutritionFoodPage")
+			.WithSummary("Lists a page of NEVO foods and their nutrients per 100 grams.")
+			.Produces(StatusCodes.Status401Unauthorized)
+			.ProducesProblem(StatusCodes.Status400BadRequest);
+
 		group.MapPost("/import", ImportAsync)
 			.RequireAuthorization(policy => policy.RequireRole(LocalAuthenticationRoles.Admin))
 			.WithMetadata(new RequestSizeLimitAttribute(NevoImportLimits.MaxFileSize))
@@ -41,6 +47,17 @@ public static class NutritionApiEndpoints
 		var catalog = await foods.GetFoodsAsync(cancellationToken);
 		return TypedResults.Ok(catalog.Select(food => new FoodSummaryResponse(
 			food.NevoCode, food.Name, food.EnergyKcal, food.Protein, food.Carbohydrates, food.Fat, food.Fiber)).ToArray());
+	}
+
+	private static async Task<Results<Ok<FoodPageResponse>, ProblemHttpResult>> GetFoodPageAsync(
+		IFoodService foods, CancellationToken cancellationToken, int page = 1)
+	{
+		if (page < 1 || page > FoodPageResponse.MaximumPage)
+		{
+			return TypedResults.Problem(title: "Invalid food page.", statusCode: StatusCodes.Status400BadRequest);
+		}
+
+		return TypedResults.Ok(await foods.GetFoodPageAsync(page, cancellationToken));
 	}
 
 	private static async Task<Results<Ok<FoodImportResult>, ProblemHttpResult>> ImportAsync(

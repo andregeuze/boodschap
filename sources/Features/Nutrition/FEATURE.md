@@ -12,6 +12,7 @@ The feature is controlled by `Features:Nutrition:Enabled` and is enabled in the 
 
 - `/nutrition`
 - `GET /api/nutrition/foods` (mobile bearer authentication)
+- `GET /api/nutrition/foods/page?page=1` (mobile bearer authentication; 50 foods per page, including total page count)
 - `POST /api/nutrition/import` (mobile bearer authentication; administrator only; `text/csv` body up to 150 MiB)
 
 ### Presentation
@@ -78,6 +79,7 @@ The app shell composes this feature through `sources/Boodschap/Program.cs` and `
 - NEVO data should be imported into the local database by an admin rather than fetched from a live API at runtime.
 - Development startup seeds five basic food articles when the nutrition database is empty.
 - Both the web page and the native Android screen expose NEVO details CSV upload only to administrators. Both use the same import service.
+- The web and Android nutrition screens load at most 50 food summaries per page, ordered by name and stable ID. Both use a reusable pager with up to three page numbers and first, previous, next, and last controls. The original full-catalog endpoint remains available for recipe suggestions and older clients.
 
 ## Test Strategy
 

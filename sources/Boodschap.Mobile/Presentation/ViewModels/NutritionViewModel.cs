@@ -19,6 +19,9 @@ public sealed class NutritionViewModel : ObservableObject
 	private readonly ILogger<NutritionViewModel> logger;
 	private CancellationToken screenToken;
 	private FoodSummaryResponse[] foods = [];
+	private int page = 1;
+	private int requestedPage = 1;
+	private int totalPages;
 	private bool isLoading;
 	private bool isImporting;
 	private bool isAdmin;
@@ -31,12 +34,14 @@ public sealed class NutritionViewModel : ObservableObject
 		this.catalog = catalog;
 		this.localizer = localizer;
 		this.logger = logger;
-		RetryCommand = new Command(async () => await LoadAsync(screenToken));
+		RetryCommand = new Command(async () => await LoadAsync(requestedPage, screenToken));
 		ImportCommand = new Command(async () => await ImportAsync());
+		Pagination = new PaginationViewModel(localizer, targetPage => LoadAsync(targetPage, screenToken));
 	}
 
 	public ICommand RetryCommand { get; }
 	public ICommand ImportCommand { get; }
+	public PaginationViewModel Pagination { get; }
 
 	public string Eyebrow => Text("Nutrition.Eyebrow");
 	public string Heading => Text("Nutrition.Heading");
@@ -55,6 +60,8 @@ public sealed class NutritionViewModel : ObservableObject
 
 	public FoodSummaryResponse[] Foods => foods;
 	public bool HasFoods => Foods.Length > 0;
+	public bool ShowFoods => HasFoods && !isLoading;
+	public bool ShowPagination => HasFoods || page > 1;
 	public bool IsEmpty => !HasFoods && !isLoading && !loadFailed;
 	public bool IsLoading => isLoading;
 	public bool CanImport => IsAdmin && !isImporting && !isLoading;
@@ -71,27 +78,33 @@ public sealed class NutritionViewModel : ObservableObject
 		isLoading = false;
 		isImporting = false;
 		foods = [];
+		page = 1;
+		requestedPage = 1;
+		totalPages = 0;
 		OnPropertyChanged(nameof(IsAdmin));
 		SetStatus(null);
-		return LoadAsync(cancellationToken);
+		return LoadAsync(1, cancellationToken);
 	}
 
-	private async Task LoadAsync(CancellationToken cancellationToken)
+	private async Task LoadAsync(int targetPage, CancellationToken cancellationToken)
 	{
-		if (isLoading)
+		if (isLoading || targetPage < 1 || targetPage > FoodPageResponse.MaximumPage)
 		{
 			return;
 		}
 
 		isLoading = true;
+		requestedPage = targetPage;
 		loadFailed = false;
 		SetStatus(null);
 		NotifyStateChanged();
 		try
 		{
-			var result = await catalog.GetFoodsAsync(cancellationToken);
+			var result = await catalog.GetFoodPageAsync(targetPage, cancellationToken);
 			cancellationToken.ThrowIfCancellationRequested();
-			foods = result;
+			foods = result.Items.ToArray();
+			page = result.Page;
+			totalPages = result.TotalPages;
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -146,7 +159,7 @@ public sealed class NutritionViewModel : ObservableObject
 
 			var result = await catalog.ImportAsync(file, cancellationToken);
 			cancellationToken.ThrowIfCancellationRequested();
-			await LoadAsync(cancellationToken);
+			await LoadAsync(1, cancellationToken);
 			if (!cancellationToken.IsCancellationRequested && !loadFailed)
 			{
 				SetStatus(localizer["Nutrition.ImportSucceeded", result.ImportedFoods].Value);
@@ -187,6 +200,9 @@ public sealed class NutritionViewModel : ObservableObject
 	{
 		OnPropertyChanged(nameof(Foods));
 		OnPropertyChanged(nameof(HasFoods));
+		OnPropertyChanged(nameof(ShowFoods));
+		OnPropertyChanged(nameof(ShowPagination));
+		Pagination.Update(page, totalPages, isLoading || isImporting);
 		OnPropertyChanged(nameof(IsEmpty));
 		OnPropertyChanged(nameof(IsLoading));
 		OnPropertyChanged(nameof(LoadFailed));

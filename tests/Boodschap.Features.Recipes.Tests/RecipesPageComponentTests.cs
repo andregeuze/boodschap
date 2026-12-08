@@ -137,6 +137,11 @@ public sealed class RecipesPageComponentTests
 			return Task.FromResult(Foods);
 		}
 
+		public Task<FoodPageResponse> GetFoodPageAsync(int page, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult(new FoodPageResponse(page, [], false, 0));
+		}
+
 		public Task<IReadOnlyList<Food>> SearchFoodsAsync(string query, CancellationToken cancellationToken = default)
 		{
 			return Task.FromResult(Foods);

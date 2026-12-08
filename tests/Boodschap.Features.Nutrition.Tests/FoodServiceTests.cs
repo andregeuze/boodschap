@@ -66,6 +66,11 @@ public sealed class FoodServiceTests
 			return Task.FromResult<IReadOnlyList<Food>>([]);
 		}
 
+		public Task<FoodPageResponse> GetFoodPageAsync(int page, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult(new FoodPageResponse(page, [], false, 0));
+		}
+
 		public Task<IReadOnlyList<Food>> SearchFoodsAsync(string query, CancellationToken cancellationToken = default)
 		{
 			return Task.FromResult<IReadOnlyList<Food>>([]);

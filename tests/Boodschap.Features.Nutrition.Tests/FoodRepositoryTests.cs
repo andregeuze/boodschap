@@ -1,4 +1,5 @@
 using Boodschap.Features.Nutrition.Domain;
+using Boodschap.Features.Nutrition.Application;
 using Boodschap.Features.Nutrition.Infrastructure.Import;
 using Boodschap.Features.Nutrition.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
@@ -8,6 +9,65 @@ namespace Boodschap.Features.Nutrition.Tests;
 
 public sealed class FoodRepositoryTests
 {
+	[Fact]
+	public async Task GetFoodPageAsync_ReturnsStableBoundedPages()
+	{
+		await using var harness = await NutritionSqliteTestHarness.CreateAsync();
+		await harness.AddFoodsAsync(Enumerable.Range(0, 105)
+			.Select(index => new Food { NevoCode = index.ToString(), Name = "Same name" }).ToArray());
+		var repository = new FoodRepository(harness.DbContextFactory);
+
+		var first = await repository.GetFoodPageAsync(1);
+		var second = await repository.GetFoodPageAsync(2);
+		var last = await repository.GetFoodPageAsync(3);
+		var beyond = await repository.GetFoodPageAsync(4);
+
+		Assert.Equal(50, first.Items.Count);
+		Assert.Equal(50, second.Items.Count);
+		Assert.Equal(5, last.Items.Count);
+		Assert.True(first.HasNextPage);
+		Assert.True(second.HasNextPage);
+		Assert.False(last.HasNextPage);
+		Assert.Equal(3, first.TotalPages);
+		Assert.Equal(3, last.TotalPages);
+		Assert.Empty(beyond.Items);
+		Assert.False(beyond.HasNextPage);
+		Assert.Equal(3, beyond.TotalPages);
+		Assert.Equal(Enumerable.Range(0, 105).Select(index => index.ToString()),
+			first.Items.Concat(second.Items).Concat(last.Items).Select(food => food.NevoCode));
+	}
+
+	[Theory]
+	[InlineData(0, 0)]
+	[InlineData(1, 1)]
+	[InlineData(50, 1)]
+	[InlineData(51, 2)]
+	[InlineData(100, 2)]
+	[InlineData(101, 3)]
+	public async Task GetFoodPageAsync_CountsTotalPages(int foodCount, int expectedPages)
+	{
+		await using var harness = await NutritionSqliteTestHarness.CreateAsync();
+		await harness.AddFoodsAsync(Enumerable.Range(0, foodCount)
+			.Select(index => new Food { NevoCode = index.ToString(), Name = index.ToString() }).ToArray());
+		var repository = new FoodRepository(harness.DbContextFactory);
+
+		var page = await repository.GetFoodPageAsync(1);
+
+		Assert.Equal(expectedPages, page.TotalPages);
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	[InlineData(int.MaxValue)]
+	public async Task GetFoodPageAsync_RejectsInvalidPage(int page)
+	{
+		await using var harness = await NutritionSqliteTestHarness.CreateAsync();
+		var repository = new FoodRepository(harness.DbContextFactory);
+
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repository.GetFoodPageAsync(page));
+	}
+
 	[Fact]
 	public async Task GetFoodsAsync_ReturnsFoodsOrderedByName()
 	{

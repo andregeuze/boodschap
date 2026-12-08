@@ -99,6 +99,12 @@
   <data name="Nutrition.NevoCode" xml:space="preserve"><value>NEVO-code</value></data>
   <data name="Nutrition.PageTitle" xml:space="preserve"><value>Voeding</value></data>
   <data name="Nutrition.Protein" xml:space="preserve"><value>Eiwit</value></data>
+  <data name="Pagination.Navigation" xml:space="preserve"><value>Pagina's</value></data>
+  <data name="Pagination.First" xml:space="preserve"><value>Eerste pagina</value></data>
+  <data name="Pagination.Previous" xml:space="preserve"><value>Vorige pagina</value></data>
+  <data name="Pagination.Page" xml:space="preserve"><value>Pagina {0}</value></data>
+  <data name="Pagination.Next" xml:space="preserve"><value>Volgende pagina</value></data>
+  <data name="Pagination.Last" xml:space="preserve"><value>Laatste pagina</value></data>
   <data name="Recipes.AddIngredientDescription" xml:space="preserve"><value>Voeg losse ingredienten toe alsof je een kaartje op de snijplank legt. De echte opslag en suggestielogica kan later volgen.</value></data>
   <data name="Recipes.AddIngredientTitle" xml:space="preserve"><value>Snelle toevoeging</value></data>
   <data name="Recipes.AddToRecipe" xml:space="preserve"><value>Aan recept toevoegen</value></data>

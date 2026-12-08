@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
+             x:Class="Boodschap.Mobile.Presentation.Views.PaginationView"
+             x:DataType="vm:PaginationViewModel">
+	<ContentView.Resources>
+		<Style x:Key="PagingIconButton" TargetType="ImageButton" BasedOn="{StaticResource NavigationIconButtonStyle}">
+			<Setter Property="BackgroundColor" Value="#171717" />
+			<Setter Property="BorderColor" Value="#262626" />
+			<Setter Property="Padding" Value="11" />
+		</Style>
+		<Style x:Key="PagingNumberButton" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+			<Setter Property="HeightRequest" Value="40" />
+			<Setter Property="MinimumHeightRequest" Value="40" />
+			<Setter Property="MinimumWidthRequest" Value="40" />
+			<Setter Property="CornerRadius" Value="20" />
+			<Setter Property="Padding" Value="8,0" />
+		</Style>
+	</ContentView.Resources>
+	<ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+		<HorizontalStackLayout Spacing="2" HorizontalOptions="Center">
+			<ImageButton Source="pagination_first.svg" Style="{StaticResource PagingIconButton}"
+						 Command="{Binding SelectPageCommand}" CommandParameter="{Binding FirstPage}"
+						 IsEnabled="{Binding CanGoPrevious}" SemanticProperties.Description="{Binding FirstText}" />
+			<ImageButton Source="pagination_previous.svg" Style="{StaticResource PagingIconButton}"
+						 Command="{Binding SelectPageCommand}" CommandParameter="{Binding PreviousPage}"
+						 IsEnabled="{Binding CanGoPrevious}" SemanticProperties.Description="{Binding PreviousText}" />
+			<HorizontalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Pages}">
+				<BindableLayout.ItemTemplate>
+					<DataTemplate x:DataType="vm:PaginationViewModel+PageButton">
+						<Button Text="{Binding Number}" Style="{StaticResource PagingNumberButton}"
+								Command="{Binding SelectPageCommand, Source={RelativeSource AncestorType={x:Type vm:PaginationViewModel}}, x:DataType=vm:PaginationViewModel}"
+								CommandParameter="{Binding Number}"
+								IsEnabled="{Binding CanSelectPage, Source={RelativeSource AncestorType={x:Type vm:PaginationViewModel}}, x:DataType=vm:PaginationViewModel}"
+								SemanticProperties.Description="{Binding Description}">
+							<Button.Triggers>
+								<DataTrigger TargetType="Button" Binding="{Binding IsCurrent}" Value="True">
+									<Setter Property="BackgroundColor" Value="#10B981" />
+									<Setter Property="BorderColor" Value="#10B981" />
+									<Setter Property="TextColor" Value="#0A0A0A" />
+								</DataTrigger>
+							</Button.Triggers>
+						</Button>
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+			</HorizontalStackLayout>
+			<ImageButton Source="pagination_previous.svg" Rotation="180" Style="{StaticResource PagingIconButton}"
+						 Command="{Binding SelectPageCommand}" CommandParameter="{Binding NextPage}"
+						 IsEnabled="{Binding CanGoNext}" SemanticProperties.Description="{Binding NextText}" />
+			<ImageButton Source="pagination_first.svg" Rotation="180" Style="{StaticResource PagingIconButton}"
+						 Command="{Binding SelectPageCommand}" CommandParameter="{Binding LastPage}"
+						 IsEnabled="{Binding CanGoNext}" SemanticProperties.Description="{Binding LastText}" />
+		</HorizontalStackLayout>
+	</ScrollView>
+</ContentView>

@@ -9,6 +9,13 @@ public sealed class FoodService(IFoodRepository foodRepository, INevoFoodImporte
 		return foodRepository.GetFoodsAsync(cancellationToken);
 	}
 
+	public Task<FoodPageResponse> GetFoodPageAsync(int page, CancellationToken cancellationToken = default)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(page, FoodPageResponse.MaximumPage);
+		return foodRepository.GetFoodPageAsync(page, cancellationToken);
+	}
+
 	public Task<IReadOnlyList<Food>> SearchFoodsAsync(string query, CancellationToken cancellationToken = default)
 	{
 		return foodRepository.SearchFoodsAsync(query, cancellationToken);

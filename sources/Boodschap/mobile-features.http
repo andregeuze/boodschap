@@ -4,6 +4,14 @@
 GET {{baseUrl}}/api/nutrition/foods
 Authorization: Bearer {{mobileAccessToken}}
 
+### List a page of up to 50 NEVO foods, with totalPages (zero for an empty catalog)
+GET {{baseUrl}}/api/nutrition/foods/page?page=1
+Authorization: Bearer {{mobileAccessToken}}
+
+### Reject invalid page numbers
+GET {{baseUrl}}/api/nutrition/foods/page?page=0
+Authorization: Bearer {{mobileAccessToken}}
+
 ### Unauthenticated requests return 401
 GET {{baseUrl}}/api/nutrition/foods
 

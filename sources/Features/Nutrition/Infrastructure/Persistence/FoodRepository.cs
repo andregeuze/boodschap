@@ -15,6 +15,32 @@ public sealed class FoodRepository(IDbContextFactory<NutritionDbContext> dbConte
 			.ToListAsync(cancellationToken);
 	}
 
+	public async Task<FoodPageResponse> GetFoodPageAsync(int page, CancellationToken cancellationToken = default)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(page, FoodPageResponse.MaximumPage);
+		await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+		var totalFoods = await dbContext.Foods.CountAsync(cancellationToken);
+		var totalPages = totalFoods / FoodPageResponse.PageSize + (totalFoods % FoodPageResponse.PageSize == 0 ? 0 : 1);
+		var items = await dbContext.Foods
+			.AsNoTracking()
+			.OrderBy(food => food.Name)
+			.ThenBy(food => food.Id)
+			.Skip((page - 1) * FoodPageResponse.PageSize)
+			.Take(FoodPageResponse.PageSize + 1)
+			.Select(food => new FoodSummaryResponse(
+				food.NevoCode, food.Name, food.EnergyKcal, food.Protein, food.Carbohydrates, food.Fat, food.Fiber))
+			.ToListAsync(cancellationToken);
+
+		var hasNextPage = items.Count > FoodPageResponse.PageSize;
+		if (hasNextPage)
+		{
+			items.RemoveAt(items.Count - 1);
+		}
+
+		return new FoodPageResponse(page, items, hasNextPage, totalPages);
+	}
+
 	public async Task<IReadOnlyList<Food>> SearchFoodsAsync(string query, CancellationToken cancellationToken = default)
 	{
 		var normalizedQuery = query.Trim();

@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
+             xmlns:views="clr-namespace:Boodschap.Mobile.Presentation.Views"
              xmlns:nutrition="clr-namespace:Boodschap.Features.Nutrition.Application;assembly=Boodschap.Features.Nutrition"
              x:Class="Boodschap.Mobile.Presentation.Views.NutritionView"
              x:DataType="vm:NutritionViewModel">
@@ -35,12 +36,12 @@
 
 		<Border Grid.Row="1" Stroke="#1AFFFFFF" StrokeThickness="1" Padding="16"
 				BackgroundColor="#151516" StrokeShape="RoundRectangle 24">
-			<Grid>
+			<Grid RowDefinitions="*,Auto" RowSpacing="16">
 				<Label Text="{Binding LoadingText}" IsVisible="{Binding IsLoading}"
 					   Style="{StaticResource OverviewIntroStyle}" VerticalOptions="Start" />
 				<Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}"
 					   Style="{StaticResource OverviewIntroStyle}" VerticalOptions="Start" />
-				<ScrollView Orientation="Horizontal" IsVisible="{Binding HasFoods}">
+				<ScrollView Orientation="Horizontal" IsVisible="{Binding ShowFoods}">
 					<CollectionView WidthRequest="708" ItemsSource="{Binding Foods}" SelectionMode="None">
 						<CollectionView.Header>
 							<Grid ColumnDefinitions="94,238,64,70,130,54,58" Padding="0,8">
@@ -70,6 +71,9 @@
 						</CollectionView.ItemTemplate>
 					</CollectionView>
 				</ScrollView>
+				<Grid Grid.Row="1" Margin="-8,0" IsVisible="{Binding ShowPagination}">
+					<views:PaginationView BindingContext="{Binding Pagination}" />
+				</Grid>
 			</Grid>
 		</Border>
 	</Grid>
