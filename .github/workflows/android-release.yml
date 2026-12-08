@@ -2,8 +2,14 @@ name: Publish Android Release APK
 
 on:
   push:
+    branches:
+      - main
     tags:
+      - 'v*'
       - 'android-v*'
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       version:
@@ -15,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-release
+  group: ${{ github.event_name == 'pull_request' && format('android-pr-{0}', github.event.pull_request.number) || 'android-release' }}
   cancel-in-progress: false
 
 jobs:
@@ -29,15 +35,44 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Validate release version
+        if: github.event_name != 'pull_request'
         id: version
         shell: pwsh
         env:
           INPUT_VERSION: ${{ inputs.version }}
           TAG_NAME: ${{ github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
+          AUTO_VERSION: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/android-v') }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_VERSION } else { $env:TAG_NAME -replace '^android-v', '' }
+          $releases = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify existing releases.' }
+          if ($env:AUTO_VERSION -eq 'true') {
+            $mainCommit = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current main commit.' }
+            if ($mainCommit -cne $env:GITHUB_SHA) { throw 'Automatic Android releases must target the current main commit.' }
+            $allReleaseTags = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not verify all release versions.' }
+            $tags = gh api --paginate "repos/$env:GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not verify existing tags.' }
+            $highestCode = 999999
+            foreach ($existingTag in @($allReleaseTags) + @($tags)) {
+              if ($existingTag -cmatch '^android-v(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$') {
+                $existingCode = [long]$Matches[1] * 1000000 + [long]$Matches[2] * 1000 + [long]$Matches[3]
+                if ($existingCode -gt $highestCode) { $highestCode = $existingCode }
+              }
+            }
+            if ($highestCode -ge 2099999999) { throw 'No higher Android version is available.' }
+            $nextCode = $highestCode + 1
+            $major = [math]::Floor($nextCode / 1000000)
+            $minor = [math]::Floor(($nextCode % 1000000) / 1000)
+            $patch = $nextCode % 1000
+            $version = "$major.$minor.$patch"
+          } elseif ($env:EVENT_NAME -eq 'workflow_dispatch') {
+            $version = $env:INPUT_VERSION
+          } else {
+            $version = $env:TAG_NAME -replace '^android-v', ''
+          }
           if ($version -cnotmatch '^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$') {
             throw 'Expected major.minor.patch with major <= 2099 and minor/patch <= 999.'
           }
@@ -45,8 +80,6 @@ jobs:
           $code = $major * 1000000 + $minor * 1000 + $patch
           if ($major -gt 2099 -or $code -le 1 -or $code -gt 2100000000) { throw 'Android version code must be > 1 and <= 2100000000.' }
           $tag = "android-v$version"
-          $releases = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not verify existing releases.' }
           foreach ($releasedTag in $releases) {
             if ($releasedTag -cmatch '^android-v(\d+)\.(\d+)\.(\d+)$') {
               $releasedCode = [long]$Matches[1] * 1000000 + [long]$Matches[2] * 1000 + [long]$Matches[3]
@@ -76,6 +109,7 @@ jobs:
         run: dotnet test tests/Boodschap.Features.Updates.Tests/Boodschap.Features.Updates.Tests.csproj --configuration Release
 
       - name: Restore signing keystore
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -90,6 +124,7 @@ jobs:
           [IO.File]::WriteAllBytes("$env:RUNNER_TEMP/boodschap.keystore", [Convert]::FromBase64String($env:KEYSTORE_BASE64))
 
       - name: Publish signed Release APK
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -107,7 +142,12 @@ jobs:
             "-p:ApplicationDisplayVersion=$env:RELEASE_VERSION" "-p:ApplicationVersion=$env:RELEASE_CODE"
           if ($LASTEXITCODE -ne 0) { throw 'APK publication failed.' }
 
+      - name: Build pull request APK
+        if: github.event_name == 'pull_request'
+        run: dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release -p:AndroidPackageFormats=apk
+
       - name: Verify APK and create update manifest
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.name }}
@@ -143,13 +183,14 @@ jobs:
           } | ConvertTo-Json | Set-Content release/android-update.json -Encoding utf8NoBOM
 
       - name: Remove signing material
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         shell: pwsh
         run: |
           $key = "$env:RUNNER_TEMP/boodschap.keystore"
           if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Force }
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: android-release
           path: release/
@@ -159,6 +200,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
 
   release:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -169,14 +211,45 @@ jobs:
           name: android-release
           path: release
 
-      - name: Publish immutable stable release
+      - name: Verify automatic release still targets main
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          main_commit=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')
+          if [ "$main_commit" != "$RELEASE_COMMIT" ]; then
+            echo "Automatic Android releases must target the current main commit." >&2
+            exit 1
+          fi
+
+      - name: Create or verify release tag
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
           RELEASE_COMMIT: ${{ github.sha }}
         run: |
+          tag_commit=$(gh api --paginate "repos/$GH_REPO/tags?per_page=100" \
+            --jq ".[] | select(.name == \"$RELEASE_TAG\") | .commit.sha")
+          if [ -n "$tag_commit" ]; then
+            if [ "$tag_commit" != "$RELEASE_COMMIT" ]; then
+              echo "Release tag already points to a different commit." >&2
+              exit 1
+            fi
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" \
+              -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$RELEASE_COMMIT" > /dev/null
+          fi
+
+      - name: Publish immutable stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: |
           gh release create "$RELEASE_TAG" release/boodschap.apk release/android-update.json \
-            --target "$RELEASE_COMMIT" --title "Boodschap Android ${RELEASE_TAG#android-v}" \
+            --verify-tag --title "Boodschap Android ${RELEASE_TAG#android-v}" \
             --notes "Signed Android Release APK. Download boodschap.apk to update in place. Android verifies the signing certificate before installation." \
             --latest

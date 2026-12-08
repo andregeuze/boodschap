@@ -14,7 +14,9 @@ The Android client registers the feature with `AddAndroidUpdatesFeature`. Config
 - `CacheDurationMinutes` controls how long a successful manifest result is cached. The minimum effective duration is one minute.
 ## Android APK releases
 
-The [Android release workflow](../../../.github/workflows/android-release.yml) publishes `boodschap.apk` and `android-update.json` together in a stable GitHub Release. Trigger it with a tag such as `android-v1.0.1`, or run **Publish Android Release APK** manually with version `1.0.1`. The workflow never overwrites an existing published version and refuses a version older than any published Android release.
+The [Android release workflow](../../../.github/workflows/android-release.yml) publishes `boodschap.apk` and `android-update.json` together in a stable GitHub Release. Like the Docker workflow, it runs on pushes to `main`, `v*` tags, and pull requests targeting `main`. Pull requests build an APK without release signing secrets or publication. Pushes to `main` and `v*` tags automatically publish a signed release, provided the commit is still the current `main` tip when the build starts and when publication begins. A `v*` tag on the current tip triggers its own new Android release, even if that commit was already released.
+
+Automatic releases start at `1.0.0`, or increment the highest existing Android release or `android-v*` tag by one patch, carrying into the minor and major components as needed. This avoids reusing a tag even if its release was deleted or is not stable. You can also trigger a release with a tag such as `android-v1.0.1`, or run **Publish Android Release APK** manually with version `1.0.1`. The workflow never overwrites an existing published version, refuses a version older than any published Android release, and requires the release tag to point to the commit that was built. Release runs are serialized; a newer pending run can replace an older pending run.
 
 CI installs .NET 10, the Android MAUI workload, Microsoft OpenJDK 21, and the project's required Android SDK components rather than relying on the runner's default Java/SDK versions.
 
