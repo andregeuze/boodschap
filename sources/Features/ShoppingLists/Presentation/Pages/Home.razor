@@ -91,8 +91,23 @@
 						{
 							archivedHeadingRendered = true;
 							<div class="border-t border-neutral-200 pt-6 dark:border-white/10">
-								<h2 class="text-sm font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">@Localizer["Common.Archived"]</h2>
+								<h2>
+									<button type="button"
+											class="flex w-full items-center justify-between gap-3 rounded-2xl px-1 py-1 text-left text-sm font-semibold uppercase tracking-[0.18em] text-neutral-500 transition hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-neutral-400 dark:hover:text-neutral-200"
+											aria-expanded="@(isArchiveExpanded ? "true" : "false")"
+											@onclick="ToggleArchive">
+										<span>@Localizer["Common.Archived"] (@ArchivedLists.Count)</span>
+										<svg class="h-5 w-5 transition-transform @(isArchiveExpanded ? "rotate-180" : string.Empty)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+											<path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+										</svg>
+									</button>
+								</h2>
 							</div>
+						}
+
+						@if (list.Archived && !isArchiveExpanded)
+						{
+							continue;
 						}
 
 						<article class="rounded-[1.5rem] border border-neutral-200 bg-white p-3 shadow-sm transition hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/90 dark:text-neutral-100 dark:hover:bg-neutral-900">
@@ -161,9 +176,14 @@
 									}
 									else
 									{
-										<button class="rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
+										<button type="button"
+												class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10 dark:focus-visible:ring-offset-neutral-900"
+												aria-label="@FormatText("Shopping.ArchiveNamedList", list.Name)"
+												title="@Localizer["Common.Archive"]"
 												@onclick="() => ArchiveList(list.Id)">
-											@Localizer["Common.Archive"]
+											<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+												<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h16.5a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75H3.75A.75.75 0 0 1 3 7.5V5.25a.75.75 0 0 1 .75-.75ZM4.5 8.25v10.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.25M9.75 12h4.5" />
+											</svg>
 										</button>
 									}
 								</div>
@@ -186,10 +206,13 @@
 	private bool _isAddComposerOpen;
 	private bool _isAddComposerEntering;
 	private bool _isAddButtonExiting;
+	private bool isArchiveExpanded;
 
 	private List<ShoppingList> ActiveLists => shoppingLists.Where(list => !list.Archived).ToList();
 	private List<ShoppingList> ArchivedLists => shoppingLists.Where(list => list.Archived).ToList();
 	private List<ShoppingList> VisibleLists => [.. ActiveLists, .. ArchivedLists];
+
+	private void ToggleArchive() => isArchiveExpanded = !isArchiveExpanded;
 
 	protected override async Task OnInitializedAsync()
 	{

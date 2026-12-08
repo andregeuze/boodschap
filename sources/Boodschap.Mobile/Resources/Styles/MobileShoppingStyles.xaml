@@ -37,6 +37,16 @@
 		<Setter Property="TextTransform" Value="Uppercase" />
 	</Style>
 
+	<!-- Matches web archive heading: text-sm font-semibold uppercase tracking-[0.18em] dark:text-neutral-400. -->
+	<Style x:Key="ArchiveHeadingStyle" TargetType="Label">
+		<Setter Property="TextColor" Value="#A3A3A3" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontFamily" Value="InterSemiBold" />
+		<Setter Property="CharacterSpacing" Value="2.52" />
+		<Setter Property="LineHeight" Value="1.4286" />
+		<Setter Property="TextTransform" Value="Uppercase" />
+	</Style>
+
 	<Style x:Key="OverviewIntroStyle" TargetType="Label">
 		<Setter Property="TextColor" Value="#D4D4D4" />
 		<Setter Property="FontSize" Value="14" />

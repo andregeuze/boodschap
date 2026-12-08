@@ -39,14 +39,16 @@ Expected:
 - Clicking "Nieuwe lijst toevoegen" opens inputs with placeholders "Titel" and "Beschrijving"
 - No Nieuw or Archief status tabs are shown
 - Active list cards Etentje and Weekboodschappen are shown first, with the most recently updated list first
-- Active list cards show an edit icon button with tooltip "Bewerken" and an Archiveren button
-- The "ARCHIEF" heading and archived list card Kampeerweekend are shown below the active cards
+- Active list cards show an edit icon button with tooltip "Bewerken" and an archive icon button with tooltip "Archiveren"
+- The collapsed "ARCHIEF (1)" toggle is shown below the active cards; archived cards are hidden until it is clicked
+- After expanding, archived list card Kampeerweekend is shown and the chevron points up
 - Archived list cards show an edit icon button with tooltip "Bewerken", plus Uit archief halen and Verwijderen buttons
 
 ## 3. Test archived section
 
 Expected:
-- Archived list card "Kampeerweekend" remains visible below all active cards
+- Archived list card "Kampeerweekend" remains visible below all active cards while the archive is expanded
+- Clicking the "ARCHIEF (1)" toggle again collapses the archived cards
 - Archived list cards show an edit icon button with tooltip "Bewerken", plus Uit archief halen and Verwijderen buttons
 
 ## 3a. Test list details editing

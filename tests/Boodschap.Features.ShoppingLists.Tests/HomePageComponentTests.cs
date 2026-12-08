@@ -29,6 +29,18 @@ public sealed class HomePageComponentTests
 
 		cut.WaitForAssertion(() =>
 		{
+			var toggle = cut.Find("button[aria-expanded]");
+			Assert.Equal("false", toggle.GetAttribute("aria-expanded"));
+			Assert.Equal("Archief (1)", toggle.TextContent.Trim());
+			Assert.Equal(2, cut.FindAll("article").Count);
+			Assert.DoesNotContain("Camping weekend", cut.Markup);
+		});
+
+		cut.Find("button[aria-expanded]").Click();
+
+		cut.WaitForAssertion(() =>
+		{
+			Assert.Equal("true", cut.Find("button[aria-expanded]").GetAttribute("aria-expanded"));
 			Assert.Contains("Weekly groceries", cut.Markup);
 			Assert.Contains("Dinner party", cut.Markup);
 			Assert.Contains("Camping weekend", cut.Markup);
@@ -36,7 +48,9 @@ public sealed class HomePageComponentTests
 			Assert.Single(cut.FindAll("button[aria-label='Weekly groceries bewerken'][title='Bewerken']"));
 			Assert.Single(cut.FindAll("button[aria-label='Dinner party bewerken'][title='Bewerken']"));
 			Assert.Single(cut.FindAll("button[aria-label='Camping weekend bewerken'][title='Bewerken']"));
-			Assert.Equal(2, cut.FindAll("button").Count(button => button.TextContent.Trim() == "Archiveren"));
+			Assert.Single(cut.FindAll("button[aria-label='Weekly groceries archiveren'][title='Archiveren']"));
+			Assert.Single(cut.FindAll("button[aria-label='Dinner party archiveren'][title='Archiveren']"));
+			Assert.DoesNotContain(cut.FindAll("button"), button => button.TextContent.Trim() == "Archiveren");
 			Assert.Single(cut.FindAll("button"), button => button.TextContent.Trim() == "Uit archief halen");
 			Assert.Single(cut.FindAll("button"), button => button.TextContent.Trim() == "Verwijderen");
 			Assert.DoesNotContain(cut.FindAll("button"), button => button.TextContent.Trim() is "Nieuw" or "Archief");
@@ -81,7 +95,9 @@ public sealed class HomePageComponentTests
 		using var context = CreateContext(service, new StoreChangeNotifier());
 		var cut = context.Render<Home>();
 
-		FindButton(cut, "Archiveren").Click();
+		FindButtonByLabel(cut, "Weekly groceries archiveren").Click();
+		cut.WaitForAssertion(() => Assert.Equal(1, service.LastArchivedListId));
+		cut.Find("button[aria-expanded]").Click();
 
 		cut.WaitForAssertion(() =>
 		{
@@ -100,13 +116,14 @@ public sealed class HomePageComponentTests
 		using var context = CreateContext(service, new StoreChangeNotifier());
 		var cut = context.Render<Home>();
 
+		cut.Find("button[aria-expanded]").Click();
 		FindButton(cut, "Uit archief halen").Click();
 
 		cut.WaitForAssertion(() =>
 		{
 			Assert.Equal(1, service.LastUnarchivedListId);
 			Assert.Contains("Camping weekend", cut.Markup);
-			Assert.Single(cut.FindAll("button"), button => button.TextContent.Trim() == "Archiveren");
+			Assert.Single(cut.FindAll("button[aria-label='Camping weekend archiveren']"));
 			Assert.DoesNotContain(cut.FindAll("button"), button => button.TextContent.Trim() == "Uit archief halen");
 		});
 	}
@@ -143,6 +160,7 @@ public sealed class HomePageComponentTests
 		using var context = CreateContext(service, new StoreChangeNotifier());
 		var cut = context.Render<Home>();
 
+		cut.Find("button[aria-expanded]").Click();
 		cut.WaitForAssertion(() => Assert.Contains("Camping weekend", cut.Markup));
 
 		FindButton(cut, "Verwijderen").Click();

@@ -42,6 +42,14 @@ Dockerfile           Multi-stage container build
 - **Circular icon buttons**: use Tailwind utility classes with `inline-flex`, fixed equal `h-*`/`w-*`, `rounded-full`, subtle `ring-*`/`shadow-*`, hover and `focus-visible` states, and a real inline SVG icon. Keep visible text out of icon-only buttons; use `aria-label` for the accessible name. Do not use raw text glyphs like `+`, `×`, or `✓` for polished action buttons.
 - **No magic strings for item state** — use the existing filter values `"All"`, `"Needed"`, `"Purchased"`.
 
+## Web And Mobile Parity
+
+The web app (`sources/Boodschap/` + feature Presentation) and the mobile app (`sources/Boodschap.Mobile/`) must keep **feature parity** and an **identical design**.
+
+- Every user-facing feature, behavior, or UI change on one platform must be implemented on the other in the same task, unless the user explicitly scopes it to one platform.
+- Layout, shapes, spacing, icons, and colors must match. Map Tailwind classes to the exact same values in XAML (for example `white/10` → white at 10% opacity, `neutral-400` → `#A3A3A3`), and verify both visually rather than approximating.
+- The implicit `BoxView` style in `Resources/Styles/Styles.xaml` sets a light `BackgroundColor`; translucent divider lines must set `BackgroundColor="Transparent"` together with `Color="#1AFFFFFF"` (web `white/10`), otherwise they render solid white.
+
 ## Running Locally
 
 ```bash
@@ -72,7 +80,7 @@ When a task changes files under `sources/Boodschap.Mobile/`, treat Android deplo
 - If a USB device is connected and the Debug mobile app targets `http://127.0.0.1:5091/`, make sure the local Boodschap host is running on this dev PC before install. Reuse an existing listener on port `5091` when present; otherwise start it with `dotnet run --project sources/Boodschap/Boodschap.csproj --launch-profile http`.
 - Before installing the Debug app to a connected device, create the Android reverse tunnel with `& $adb -s $deviceId reverse tcp:5091 tcp:5091` so the device can reach the local API at `http://127.0.0.1:5091/`.
 - For mobile project changes, the required final validation step is `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -t:Install`.
-- For Release (prod) installs (`-c Release`), always delete the stale Release outputs first to get a stable build: `Remove-Item -Recurse -Force sources\Boodschap.Mobile\bin\Release, sources\Boodschap.Mobile\obj\Release -ErrorAction SilentlyContinue`, then run `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release -t:Install`. A stale Release build once crashed at startup with `MissingMethodException: Maui_Material3_Theme_NoActionBar` in `MainActivity.OnCreate`.
+- For Release (prod) installs (`-c Release`), always delete the stale Release outputs first to get a stable build: `Remove-Item -Recurse -Force sources\Boodschap.Mobile\bin\Release, sources\Boodschap.Mobile\obj\Release -ErrorAction SilentlyContinue`, then run `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release -t:Install`. A stale Release build once crashed at startup with `MissingMethodException: Maui_Material3_Theme_NoActionBar` in `MainActivity.OnCreate`. Release is packaged as `.apk` (`AndroidPackageFormat`) so `-t:Install` upgrades in place with `adb install -r`; the `.aab` deploy path uninstalls first and wipes the user's login session.
 - After a Release install, launch the app and confirm it stays running (no `FATAL EXCEPTION` in `adb logcat -d`) before reporting success.
 - After a successful install, immediately launch the Debug app on that same device with `adb`, for example: `& $adb -s $deviceId shell monkey -p nl.andregeuze.boodschap.debug -c android.intent.category.LAUNCHER 1`.
 - If `adb` is unavailable, no authorized USB device is connected, the local host cannot be started or reached on port `5091`, the reverse tunnel fails, or install/launch fails, report that blocker explicitly instead of silently skipping deployment.

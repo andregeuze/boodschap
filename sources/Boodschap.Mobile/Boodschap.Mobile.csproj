@@ -30,6 +30,8 @@
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
 		<RunAOTCompilation>false</RunAOTCompilation>
+		<!-- Deploying an .aab uninstalls the app first, which wipes SecureStorage (login tokens). APK installs upgrade in place. -->
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">

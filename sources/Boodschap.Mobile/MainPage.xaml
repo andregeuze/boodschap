@@ -91,7 +91,7 @@
                                                                              ImageSource="account.svg"
                                                                              Style="{StaticResource OverflowMenuItemButtonStyle}"
                                                                              Command="{Binding AccountCommand}" />
-                                                               <BoxView HeightRequest="1" Color="#1AFFFFFF" Margin="8,2" />
+                                                               <BoxView HeightRequest="1" BackgroundColor="Transparent" Color="#1AFFFFFF" Margin="8,2" />
                                                                <Button Text="{Binding SignOutText}"
                                                                              ImageSource="sign_out.svg"
                                                                              TextColor="#FCA5A5"

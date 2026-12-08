@@ -11,6 +11,8 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	private bool isVisible;
 	private bool isActiveEmptyVisible;
 	private bool isArchivedHeadingVisible;
+	private bool isArchiveExpanded;
+	private string archivedHeadingText = string.Empty;
 	private readonly string listSummaryFormat;
 
 	public ShoppingOverviewViewModel(
@@ -39,6 +41,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		ArchiveListCommand = new Command<ShoppingListCardViewModel?>(async list => await archiveListAsync(list));
 		UnarchiveListCommand = new Command<ShoppingListCardViewModel?>(async list => await unarchiveListAsync(list));
 		RemoveArchivedListCommand = new Command<ShoppingListCardViewModel?>(async list => await removeArchivedListAsync(list));
+		ToggleArchiveCommand = new Command(() => IsArchiveExpanded = !IsArchiveExpanded);
 	}
 
 	public ObservableCollection<ShoppingListCardViewModel> ActiveLists { get; } = [];
@@ -61,6 +64,26 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	{
 		get => isArchivedHeadingVisible;
 		set => SetProperty(ref isArchivedHeadingVisible, value);
+	}
+
+	public bool IsArchiveExpanded
+	{
+		get => isArchiveExpanded;
+		set
+		{
+			if (SetProperty(ref isArchiveExpanded, value))
+			{
+				OnPropertyChanged(nameof(ArchiveChevronRotation));
+			}
+		}
+	}
+
+	public double ArchiveChevronRotation => IsArchiveExpanded ? 180 : 0;
+
+	public string ArchivedHeadingText
+	{
+		get => archivedHeadingText;
+		private set => SetProperty(ref archivedHeadingText, value);
 	}
 
 	public string Eyebrow { get; }
@@ -93,6 +116,8 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 	public ICommand RemoveArchivedListCommand { get; }
 
+	public ICommand ToggleArchiveCommand { get; }
+
 	public void SetLists(IReadOnlyList<ShoppingList> lists)
 	{
 		var cards = lists.Select(list => new ShoppingListCardViewModel(list, listSummaryFormat)).ToList();
@@ -101,6 +126,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 		IsActiveEmptyVisible = ActiveLists.Count == 0;
 		IsArchivedHeadingVisible = ArchivedLists.Count > 0;
+		ArchivedHeadingText = $"{ArchivedHeading} ({ArchivedLists.Count})";
 	}
 
 	private static void ReplaceCollection<T>(ObservableCollection<T> target, IEnumerable<T> items)
