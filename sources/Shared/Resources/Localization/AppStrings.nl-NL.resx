@@ -225,7 +225,7 @@
   <data name="Shopping.ListNamePlaceholder" xml:space="preserve"><value>Lijstnaam</value></data>
   <data name="Shopping.ListNotFound" xml:space="preserve"><value>Lijst niet gevonden</value></data>
   <data name="Shopping.ListNotFoundDescription" xml:space="preserve"><value>De geselecteerde lijst bestaat niet.</value></data>
-  <data name="Shopping.ListSummary" xml:space="preserve"><value>{0}/{1} gekocht</value></data>
+  <data name="Shopping.ListSummary" xml:space="preserve"><value>{0}/{1}</value></data>
   <data name="Shopping.NewItem" xml:space="preserve"><value>Nieuwe boodschap</value></data>
   <data name="Shopping.PageTitle" xml:space="preserve"><value>Boodschap</value></data>
   <data name="Shopping.RemoveItem" xml:space="preserve"><value>{0} verwijderen</value></data>

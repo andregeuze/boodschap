@@ -101,7 +101,7 @@ Expected in Copilot Chat:
 Expected in the already-open browser:
 
 - `MCP smoketest` appears without a manual refresh.
-- Its card shows `0/3 gekocht`.
+- Its card shows `0/3`.
 - Opening the list shows Bananen, Sinaasappels, and Koffiebonen in that order.
 
 ## 7. Add an item to the existing list through MCP
