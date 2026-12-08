@@ -12,7 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Account.AccessEyebrow" xml:space="preserve"><value>Accounttoegang</value></data>
   <data name="Account.AccountLink" xml:space="preserve"><value>Account</value></data>
   <data name="Account.AdminRole" xml:space="preserve"><value>Beheerder</value></data>
   <data name="Account.CreateAsAdmin" xml:space="preserve"><value>Aanmaken als beheerder</value></data>
@@ -23,8 +22,7 @@
   <data name="Account.CreateUserDescription" xml:space="preserve"><value>Zelf registreren sluit na het eerste account, dus beheerders maken hier extra gebruikers aan.</value></data>
   <data name="Account.CurrentPassword" xml:space="preserve"><value>Huidig wachtwoord</value></data>
   <data name="Account.ConfirmPassword" xml:space="preserve"><value>Wachtwoord bevestigen</value></data>
-  <data name="Account.DefaultDescription" xml:space="preserve"><value>Boodschap vereist nu een lokaal account voordat de gedeelde boodschappenlijsten gebruikt kunnen worden.</value></data>
-  <data name="Account.DefaultTitle" xml:space="preserve"><value>Log in om verder te gaan.</value></data>
+  <data name="Account.DefaultTitle" xml:space="preserve"><value>Log in</value></data>
   <data name="Account.Error.AdminRequired" xml:space="preserve"><value>Alleen een beheerder kan nieuwe accounts aanmaken.</value></data>
   <data name="Account.Error.BootstrapRegistrationClosed" xml:space="preserve"><value>Zelf registreren is gesloten. Vraag een beheerder om een account voor je aan te maken.</value></data>
   <data name="Account.Error.CurrentPasswordInvalid" xml:space="preserve"><value>Het huidige wachtwoord is onjuist.</value></data>
@@ -43,15 +41,13 @@
   <data name="Account.Password" xml:space="preserve"><value>Wachtwoord</value></data>
   <data name="Account.PasswordHelp" xml:space="preserve"><value>Gebruik minimaal 8 tekens voor het wachtwoord.</value></data>
   <data name="Account.PasswordUpdated" xml:space="preserve"><value>Wachtwoord bijgewerkt.</value></data>
-  <data name="Account.RegisterClosed" xml:space="preserve"><value>Zelf registreren is gesloten. Vraag een beheerder om een account voor je aan te maken.</value></data>
   <data name="Account.SignIn" xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Account.SignInDescription" xml:space="preserve"><value>Gebruik je Boodschap-gebruikersnaam en wachtwoord.</value></data>
   <data name="Account.SignOut" xml:space="preserve"><value>Uitloggen</value></data>
   <data name="Account.SignedIn" xml:space="preserve"><value>Ingelogd</value></data>
   <data name="Account.SignedOutDescription" xml:space="preserve"><value>Je lokale Boodschap-sessie is beeindigd. Log opnieuw in met je gebruikersnaam en wachtwoord wanneer je met de gedeelde lijsten wilt werken.</value></data>
   <data name="Account.SignedOutPageTitle" xml:space="preserve"><value>Uitgelogd</value></data>
   <data name="Account.SignedOutTitle" xml:space="preserve"><value>Je bent uitgelogd.</value></data>
-  <data name="Account.SignInPageTitle" xml:space="preserve"><value>Inloggen</value></data>
+  <data name="Account.SignInPageTitle" xml:space="preserve"><value>Log in</value></data>
   <data name="Account.Title" xml:space="preserve"><value>Account</value></data>
   <data name="Account.UpdatePassword" xml:space="preserve"><value>Wachtwoord bijwerken</value></data>
   <data name="Account.UpdatePasswordDescription" xml:space="preserve"><value>Werk je wachtwoord bij zonder de rest van de gedeelde appstatus te raken.</value></data>

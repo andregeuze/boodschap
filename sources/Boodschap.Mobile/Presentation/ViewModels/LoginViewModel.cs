@@ -14,12 +14,7 @@ public sealed class LoginViewModel : ObservableObject
 	public LoginViewModel(IStringLocalizer<AppStrings> localizer, Func<string, string, Task> signInAsync)
 	{
 		this.signInAsync = signInAsync;
-		Eyebrow = localizer["Account.AccessEyebrow"].Value;
 		Title = localizer["Account.DefaultTitle"].Value;
-		Description = localizer["Account.DefaultDescription"].Value;
-		FormTitle = localizer["Account.SignIn"].Value;
-		FormDescription = localizer["Account.SignInDescription"].Value;
-		RegisterClosedMessage = localizer["Account.RegisterClosed"].Value;
 		UsernameLabel = localizer["Account.Username"].Value;
 		PasswordLabel = localizer["Account.Password"].Value;
 		LoginText = localizer["Account.SignIn"].Value;
@@ -32,17 +27,7 @@ public sealed class LoginViewModel : ObservableObject
 		set => SetProperty(ref isVisible, value);
 	}
 
-	public string Eyebrow { get; }
-
 	public string Title { get; }
-
-	public string Description { get; }
-
-	public string FormTitle { get; }
-
-	public string FormDescription { get; }
-
-	public string RegisterClosedMessage { get; }
 
 	public string UsernameLabel { get; }
 

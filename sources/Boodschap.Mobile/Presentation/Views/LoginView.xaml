@@ -7,64 +7,40 @@
 		<Border BackgroundColor="#0D0D0E"
 				Stroke="#1AFFFFFF"
 				StrokeThickness="1"
-				Padding="20">
+				Padding="32">
 			<Border.StrokeShape>
 				<RoundRectangle CornerRadius="32" />
 			</Border.StrokeShape>
 			<VerticalStackLayout Spacing="20">
-				<VerticalStackLayout Spacing="8">
-					<Label Text="{Binding Eyebrow}" Style="{StaticResource LoginEyebrowStyle}" />
-					<Label Text="{Binding Title}" Style="{StaticResource LoginTitleStyle}" />
-					<Label Text="{Binding Description}" Style="{StaticResource LoginIntroStyle}" />
-				</VerticalStackLayout>
+				<Label Text="{Binding Title}" Style="{StaticResource LoginTitleStyle}" />
 
-				<Border BackgroundColor="#0DFFFFFF"
-						Stroke="#1AFFFFFF"
-						StrokeThickness="1"
-						Padding="20">
-					<Border.StrokeShape>
-						<RoundRectangle CornerRadius="16" />
-					</Border.StrokeShape>
-					<VerticalStackLayout Spacing="14">
-						<VerticalStackLayout Spacing="4">
-							<Label Text="{Binding FormTitle}" Style="{StaticResource SectionHeadingStyle}" />
-							<Label Text="{Binding FormDescription}" Style="{StaticResource BodyStyle}" />
-						</VerticalStackLayout>
-
-						<VerticalStackLayout Spacing="2">
-							<Label Text="{Binding UsernameLabel}" Style="{StaticResource FormLabelStyle}" />
-							<Entry Text="{Binding Username}"
-								   AutomationId="LoginUsernameEntry"
-								   Placeholder="{Binding UsernameLabel}"
-								   Style="{StaticResource InputStyle}" />
-						</VerticalStackLayout>
-
-						<VerticalStackLayout Spacing="2">
-							<Label Text="{Binding PasswordLabel}" Style="{StaticResource FormLabelStyle}" />
-							<Entry Text="{Binding Password}"
-								   AutomationId="LoginPasswordEntry"
-								   Placeholder="{Binding PasswordLabel}"
-								   Style="{StaticResource InputStyle}"
-								   IsPassword="True" />
-						</VerticalStackLayout>
-
-						<Button Text="{Binding LoginText}"
-								AutomationId="LoginButton"
-								HorizontalOptions="Start"
-								Style="{StaticResource PrimaryButtonStyle}"
-								Command="{Binding SignInCommand}" />
+				<VerticalStackLayout Spacing="16">
+					<VerticalStackLayout Spacing="0">
+						<Label Text="{Binding UsernameLabel}" Style="{StaticResource FormLabelStyle}" />
+						<Entry Text="{Binding Username}"
+							   AutomationId="LoginUsernameEntry"
+							   SemanticProperties.Description="{Binding UsernameLabel}"
+							   Margin="0,4,0,0"
+							   Style="{StaticResource InputStyle}" />
 					</VerticalStackLayout>
-				</Border>
 
-				<Border BackgroundColor="#0DFFFFFF"
-						Stroke="#1AFFFFFF"
-						StrokeThickness="1"
-						Padding="20">
-					<Border.StrokeShape>
-						<RoundRectangle CornerRadius="16" />
-					</Border.StrokeShape>
-					<Label Text="{Binding RegisterClosedMessage}" Style="{StaticResource LoginIntroStyle}" />
-				</Border>
+					<VerticalStackLayout Spacing="0">
+						<Label Text="{Binding PasswordLabel}" Style="{StaticResource FormLabelStyle}" />
+						<Entry Text="{Binding Password}"
+							   AutomationId="LoginPasswordEntry"
+							   SemanticProperties.Description="{Binding PasswordLabel}"
+							   Margin="0,4,0,0"
+							   Style="{StaticResource InputStyle}"
+							   IsPassword="True" />
+					</VerticalStackLayout>
+
+					<Button Text="{Binding LoginText}"
+							AutomationId="LoginButton"
+							HorizontalOptions="Start"
+							Margin="0,4,0,0"
+							Style="{StaticResource PrimaryButtonStyle}"
+							Command="{Binding SignInCommand}" />
+				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</Border>
 	</VerticalStackLayout>
