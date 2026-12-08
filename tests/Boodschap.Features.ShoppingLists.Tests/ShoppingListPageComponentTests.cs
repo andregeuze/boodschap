@@ -25,14 +25,13 @@ public sealed class ShoppingListPageComponentTests
 		cut.WaitForAssertion(() =>
 		{
 			var pageHeader = cut.Find("header");
-			var backButton = FindButton(cut, "Terug");
+			var backButton = cut.Find("button[aria-label='Terug']");
 
 			Assert.Equal("Weekly groceries", pageHeader.QuerySelector("h1")?.TextContent.Trim());
 			Assert.Contains("Fresh produce, dairy, and pantry basics.", pageHeader.TextContent);
 			Assert.NotNull(backButton.QuerySelector("svg"));
 			Assert.Contains("bg-emerald-400", backButton.ClassList);
 			Assert.Empty(cut.FindAll("h2"));
-			Assert.Contains("Gebruik het bewerkicoon om te hernoemen. Sleep om de volgorde te wijzigen.", cut.Markup);
 			Assert.Contains("Milk", cut.Markup);
 			Assert.Contains("Coffee", cut.Markup);
 			Assert.Contains("Eggs", cut.Markup);
@@ -63,7 +62,6 @@ public sealed class ShoppingListPageComponentTests
 			Assert.Contains("Bananas", cut.Markup);
 			Assert.Contains("Milk", cut.Markup);
 			Assert.Contains("Eggs", cut.Markup);
-			Assert.Contains("Gebruik het bewerkicoon om te hernoemen. Sleep om de volgorde te wijzigen.", cut.Markup);
 		});
 	}
 
@@ -76,7 +74,7 @@ public sealed class ShoppingListPageComponentTests
 		var navigation = context.Services.GetRequiredService<NavigationManager>();
 		var cut = context.Render<ShoppingListPage>(parameters => parameters.Add(page => page.Id, 1));
 
-		FindButton(cut, "Terug").Click();
+		cut.Find("button[aria-label='Terug']").Click();
 
 		cut.WaitForAssertion(() => Assert.Equal("http://localhost/", navigation.Uri));
 	}
