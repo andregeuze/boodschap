@@ -1,0 +1,52 @@
+name: Publish Style Guide
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'docs/style-guide.html'
+      - 'sources/Boodschap/wwwroot/favicon.png'
+      - 'sources/Boodschap/wwwroot/fonts/Inter-*.woff2'
+      - 'sources/Boodschap/wwwroot/fonts/Inter-LICENSE.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble style guide
+        run: |
+          mkdir -p _site/sources/Boodschap/wwwroot/fonts
+          sed 's|\.\./sources/Boodschap/wwwroot/|sources/Boodschap/wwwroot/|g' docs/style-guide.html > _site/index.html
+          cp sources/Boodschap/wwwroot/favicon.png _site/sources/Boodschap/wwwroot/
+          cp sources/Boodschap/wwwroot/fonts/Inter-{Regular,Medium,SemiBold,Black}.woff2 \
+             sources/Boodschap/wwwroot/fonts/Inter-LICENSE.txt _site/sources/Boodschap/wwwroot/fonts/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
