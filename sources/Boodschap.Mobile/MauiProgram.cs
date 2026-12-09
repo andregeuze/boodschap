@@ -61,6 +61,7 @@ public static class MauiProgram
 		builder.Services.AddHttpClient<IShoppingListService, HttpShoppingListService>(client => client.BaseAddress = backendUri)
 			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddAndroidUpdatesFeature(builder.Configuration);
+		builder.Services.AddSingleton<AndroidPackageInstaller>();
 		builder.Services.AddSingleton<StoreChangeNotifier>();
 		builder.Services.AddSingleton<MobileStoreChangeClient>();
 		builder.Services.AddSingleton<AppInitializationService>();

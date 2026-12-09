@@ -35,12 +35,14 @@
 					</Grid>
 					<Button Text="{Binding DownloadUpdateText}"
 							AutomationId="DownloadUpdateButton"
-							Command="{Binding OpenLatestVersionCommand}"
+							Command="{Binding InstallUpdateCommand}"
 							IsVisible="{Binding HasLatestVersionLink}"
+							IsEnabled="{Binding CanInteract}"
 							Style="{StaticResource PrimaryButtonStyle}" />
 					<Button Text="{Binding CheckAgainText}"
 							AutomationId="CheckUpdatesButton"
 							Command="{Binding CheckCommand}"
+							IsEnabled="{Binding CanInteract}"
 							Style="{StaticResource SecondaryButtonStyle}" />
 				</VerticalStackLayout>
 			</Border>

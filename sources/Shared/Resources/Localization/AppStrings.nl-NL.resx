@@ -120,7 +120,7 @@
   <data name="Recipes.Conflict.NoCheese" xml:space="preserve"><value>Botst met geen-kaas voorkeur</value></data>
   <data name="Recipes.Description" xml:space="preserve"><value>Maak eerst het gevoel van recepten bouwen goed: losse ideeen, profielvoorkeuren en ingredienten die je direct in een gerecht kunt trekken.</value></data>
   <data name="Recipes.DraftReset" xml:space="preserve"><value>Leeg concept gestart. Voeg rechts nieuwe ingredienten toe.</value></data>
-  <data name="Recipes.EmptyDraft" xml:space="preserve"><value>Nog geen ingredienten.</value></data>
+  <data name="Recipes.EmptyDraft" xml:space="preserve"><value>Nog geen ingrediënten.</value></data>
   <data name="Recipes.Eyebrow" xml:space="preserve"><value>Recepten</value></data>
   <data name="Recipes.FeatureName" xml:space="preserve"><value>Recepten</value></data>
   <data name="Recipes.Heading" xml:space="preserve"><value>Bouw je volgende gerecht</value></data>
@@ -133,8 +133,8 @@
   <data name="Recipes.Ingredient.Courgette" xml:space="preserve"><value>Courgette</value></data>
   <data name="Recipes.Ingredient.Dille" xml:space="preserve"><value>Dille</value></data>
   <data name="Recipes.Ingredient.Ei" xml:space="preserve"><value>Ei</value></data>
-  <data name="Recipes.IngredientInputLabel" xml:space="preserve"><value>Ingredient invoeren</value></data>
-  <data name="Recipes.IngredientInputPlaceholder" xml:space="preserve"><value>Typ een ingredient uit je voedingsdatabase</value></data>
+  <data name="Recipes.IngredientInputLabel" xml:space="preserve"><value>Ingrediënt invoeren</value></data>
+  <data name="Recipes.IngredientInputPlaceholder" xml:space="preserve"><value>Bijvoorbeeld 2 tomaten</value></data>
   <data name="Recipes.Ingredient.Kipfilet" xml:space="preserve"><value>Kipfilet</value></data>
   <data name="Recipes.Ingredient.Kokosroom" xml:space="preserve"><value>Kokosroom</value></data>
   <data name="Recipes.Ingredient.Mozzarella" xml:space="preserve"><value>Mozzarella</value></data>
@@ -144,7 +144,20 @@
   <data name="Recipes.Ingredient.Zalm" xml:space="preserve"><value>Zalm</value></data>
   <data name="Recipes.Ingredient.Aardappels" xml:space="preserve"><value>Aardappels</value></data>
   <data name="Recipes.IngredientsCount" xml:space="preserve"><value>{0} ingredienten</value></data>
-  <data name="Recipes.IngredientsTitle" xml:space="preserve"><value>Ingredienten</value></data>
+  <data name="Recipes.IngredientsTitle" xml:space="preserve"><value>Ingrediënten</value></data>
+  <data name="Recipes.TemporaryNotice" xml:space="preserve"><value>Dit is een tijdelijk concept en wordt nog niet opgeslagen.</value></data>
+  <data name="Recipes.TitleLabel" xml:space="preserve"><value>Naam van het recept</value></data>
+  <data name="Recipes.TitlePlaceholder" xml:space="preserve"><value>Naam van je recept</value></data>
+  <data name="Recipes.AddPhoto" xml:space="preserve"><value>Foto toevoegen</value></data>
+  <data name="Recipes.ChangePhoto" xml:space="preserve"><value>Foto wijzigen</value></data>
+  <data name="Recipes.RemovePhoto" xml:space="preserve"><value>Foto verwijderen</value></data>
+  <data name="Recipes.InvalidPhoto" xml:space="preserve"><value>Kies een JPG-, PNG- of WebP-foto van maximaal 5 MB.</value></data>
+  <data name="Recipes.PhotoReadFailed" xml:space="preserve"><value>De foto kon niet worden geopend. Probeer het opnieuw.</value></data>
+  <data name="Recipes.AddIngredient" xml:space="preserve"><value>Ingrediënt toevoegen</value></data>
+  <data name="Recipes.CheckIngredient" xml:space="preserve"><value>{0} afvinken</value></data>
+  <data name="Recipes.RemoveIngredient" xml:space="preserve"><value>{0} verwijderen</value></data>
+  <data name="Recipes.IngredientRequired" xml:space="preserve"><value>Vul eerst een ingrediënt in.</value></data>
+  <data name="Recipes.IngredientDuplicate" xml:space="preserve"><value>Dit ingrediënt staat al in het recept.</value></data>
   <data name="Recipes.CreateRecipe" xml:space="preserve"><value>Nieuw recept</value></data>
   <data name="Recipes.MethodTitle" xml:space="preserve"><value>Bereiding</value></data>
   <data name="Recipes.NewDraft" xml:space="preserve"><value>Nieuw concept</value></data>
@@ -242,10 +255,18 @@
   <data name="Shopping.ShoppingListStatus" xml:space="preserve"><value>Status van boodschappenlijst</value></data>
   <data name="Shopping.TitlePlaceholder" xml:space="preserve"><value>Titel</value></data>
   <data name="Updates.Available" xml:space="preserve"><value>Nieuwe versie beschikbaar op GitHub</value></data>
-  <data name="Updates.DownloadApk" xml:space="preserve"><value>Update downloaden</value></data>
-  <data name="Updates.OfferApk" xml:space="preserve"><value>Boodschap {0} is beschikbaar. Je gebruikt {1}. Download de APK en open deze om bij te werken. Android vraagt om toestemming voor de installatie.</value></data>
+  <data name="Updates.DownloadApk" xml:space="preserve"><value>Update downloaden en installeren</value></data>
+  <data name="Updates.OfferApk" xml:space="preserve"><value>Boodschap {0} is beschikbaar. Je gebruikt {1}. Download en installeer de update. Android vraagt je de installatie te bevestigen.</value></data>
   <data name="Updates.DevBuild" xml:space="preserve"><value>Dev-versie: Release-APK-updates zijn uitgeschakeld</value></data>
-  <data name="Updates.DownloadFailed" xml:space="preserve"><value>De update kon niet worden geopend. Probeer het later opnieuw.</value></data>
+  <data name="Updates.DownloadFailed" xml:space="preserve"><value>De update kon niet worden gedownload. Probeer het opnieuw.</value></data>
+  <data name="Updates.Downloading" xml:space="preserve"><value>Update downloaden...</value></data>
+  <data name="Updates.InstallPermissionExplanation" xml:space="preserve"><value>Geef Boodschap toestemming om apps te installeren. Zet op het volgende scherm ‘Toestaan uit deze bron’ aan en ga daarna terug naar Boodschap.</value></data>
+  <data name="Updates.OpenSettings" xml:space="preserve"><value>Instellingen openen</value></data>
+  <data name="Updates.InstallPermissionDenied" xml:space="preserve"><value>Installatietoestemming nodig. Probeer het opnieuw.</value></data>
+  <data name="Updates.PermissionSettingsFailed" xml:space="preserve"><value>De installatie-instellingen konden niet worden geopend. Probeer het opnieuw.</value></data>
+  <data name="Updates.VerificationFailed" xml:space="preserve"><value>De update kon niet worden gecontroleerd en is niet geïnstalleerd.</value></data>
+  <data name="Updates.InstallFailed" xml:space="preserve"><value>De Android-installatie kon niet worden geopend. Probeer het opnieuw.</value></data>
+  <data name="Updates.ConfirmInstallation" xml:space="preserve"><value>Bevestig de installatie in Android.</value></data>
   <data name="Updates.CheckAgain" xml:space="preserve"><value>Opnieuw controleren</value></data>
   <data name="Updates.Checking" xml:space="preserve"><value>Controleren op updates...</value></data>
   <data name="Updates.CurrentVersion" xml:space="preserve"><value>Huidige versie</value></data>

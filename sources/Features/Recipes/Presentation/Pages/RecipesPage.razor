@@ -1,302 +1,162 @@
 @page "/recipes"
 @attribute [Authorize]
-@using System.Net.Http
-@using Boodschap.Features.Nutrition.Application
 @using Boodschap.Features.Recipes.Application
-@inject IFoodService FoodCatalog
-@inject IRecipeSearchService RecipeSearchService
+@using Microsoft.AspNetCore.Components.Forms
 @inject ILogger<RecipesPage> Logger
 @inject IStringLocalizer<AppStrings> Localizer
 
 <PageTitle>@Text("Recipes.PageTitle")</PageTitle>
 
 <section class="mx-auto w-full max-w-xl px-4 py-6 sm:px-6 sm:py-8">
-	<h1 class="sr-only">@Text("Recipes.PageTitle")</h1>
+	<h1 class="text-sm font-semibold uppercase tracking-[0.28em] text-emerald-500 dark:text-emerald-400">@Text("Recipes.PageTitle")</h1>
+	<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.TemporaryNotice")</p>
 
-	<div class="overflow-hidden rounded-[2.25rem] border border-neutral-200 bg-[#fbf7ef] shadow-[0_24px_80px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-neutral-900/85 dark:shadow-black/20">
-		<div class="border-b border-black/10 bg-white/80 p-3 backdrop-blur dark:border-white/10 dark:bg-white/5">
-			<div class="grid grid-cols-[auto_1fr_1fr_1fr] overflow-hidden rounded-[1.35rem] border border-neutral-200 bg-[#f4efe6] dark:border-white/10 dark:bg-neutral-950/70">
-				<button type="button"
-						class="inline-flex h-12 w-12 items-center justify-center border-r border-neutral-200 text-emerald-600 transition hover:bg-white/70 hover:text-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-400 dark:border-white/10 dark:text-emerald-300 dark:hover:bg-white/10"
-						aria-label="@Text("Recipes.CreateRecipe")"
-						title="@Text("Recipes.CreateRecipe")"
-						@onclick="StartFreshDraft">
+	<div class="mt-5 rounded-3xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-neutral-900">
+		<label for="recipe-title" class="sr-only">@Text("Recipes.TitleLabel")</label>
+		<input id="recipe-title" type="text" maxlength="120" placeholder="@Text("Recipes.TitlePlaceholder")"
+			   class="h-14 w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 text-2xl font-bold text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 dark:border-white/10 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+			   @bind="draft.Title" @bind:event="oninput" />
+
+		<div class="mt-6 flex flex-col items-center">
+			<label class="relative flex h-44 w-44 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-100 text-neutral-500 focus-within:ring-2 focus-within:ring-emerald-400 dark:border-white/10 dark:bg-neutral-950 dark:text-neutral-400">
+				@if (photoUrl is not null)
+				{
+					<img src="@photoUrl" alt="" class="h-full w-full object-cover" />
+				}
+				else
+				{
+					<svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+						<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" stroke-linejoin="round" />
+						<circle cx="12" cy="13" r="3" />
+					</svg>
+				}
+				<InputFile @key="photoInputVersion" OnChange="SelectPhotoAsync" accept="image/jpeg,image/png,image/webp"
+						   aria-label="@Text(photoUrl is null ? "Recipes.AddPhoto" : "Recipes.ChangePhoto")"
+						   disabled="@isLoadingPhoto" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+			</label>
+			<p class="mt-3 text-sm font-medium text-neutral-500 dark:text-neutral-400">@Text(photoUrl is null ? "Recipes.AddPhoto" : "Recipes.ChangePhoto")</p>
+			@if (photoUrl is not null)
+			{
+				<button type="button" class="mt-2 text-sm font-medium text-rose-600 hover:underline dark:text-rose-300"
+						disabled="@isLoadingPhoto" @onclick="RemovePhoto">@Text("Recipes.RemovePhoto")</button>
+			}
+			@if (photoError is not null)
+			{
+				<p role="alert" class="mt-3 text-center text-sm text-rose-600 dark:text-rose-300">@photoError</p>
+			}
+		</div>
+
+		<div class="mt-8 border-t border-neutral-200 pt-6 dark:border-white/10">
+			<h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">@Text("Recipes.IngredientsTitle")</h2>
+			@if (draft.Ingredients.Count == 0)
+			{
+				<p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.EmptyDraft")</p>
+			}
+			else
+			{
+				<ul class="mt-3 divide-y divide-neutral-200 dark:divide-white/10">
+					@foreach (var ingredient in draft.Ingredients)
+					{
+						<li @key="ingredient.Id" class="flex min-h-12 items-center gap-3">
+							<input type="checkbox" checked="@ingredient.IsChecked"
+								   aria-label="@Localizer["Recipes.CheckIngredient", ingredient.Name]"
+								   class="h-5 w-5 shrink-0 rounded border-neutral-400 accent-emerald-400"
+								   @onchange="() => draft.ToggleIngredient(ingredient.Id)" />
+							<span class="min-w-0 flex-1 break-words text-sm @(ingredient.IsChecked ? "text-neutral-400 line-through dark:text-neutral-500" : "text-neutral-800 dark:text-neutral-100")">@ingredient.Name</span>
+							<button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-neutral-500 ring-1 ring-neutral-200 transition hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 dark:text-neutral-400 dark:ring-white/10 dark:hover:bg-white/10"
+									aria-label="@Localizer["Recipes.RemoveIngredient", ingredient.Name]"
+									title="@Localizer["Recipes.RemoveIngredient", ingredient.Name]"
+									@onclick="() => draft.RemoveIngredient(ingredient.Id)">
+								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+									<path d="M6 7h12M10 7V5h4v2m-7 0 1 12h8l1-12M10 10v6m4-6v6" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</button>
+						</li>
+					}
+				</ul>
+			}
+
+			<form class="mt-4 flex gap-2" @onsubmit="AddIngredient" @onsubmit:preventDefault>
+				<label for="recipe-ingredient-input" class="sr-only">@Text("Recipes.IngredientInputLabel")</label>
+				<input id="recipe-ingredient-input" type="text" maxlength="160" placeholder="@Text("Recipes.IngredientInputPlaceholder")"
+					   class="h-11 min-w-0 flex-1 rounded-2xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 dark:border-white/10 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+					   @bind="ingredientInput" @bind:event="oninput" />
+				<button type="submit" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-neutral-950 shadow-sm ring-1 ring-emerald-300 transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+						aria-label="@Text("Recipes.AddIngredient")" title="@Text("Recipes.AddIngredient")">
 					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 						<path d="M12 5v14M5 12h14" stroke-linecap="round" />
 					</svg>
 				</button>
-
-				@foreach (var template in RecipeDraft.Templates)
-				{
-					var isSelected = draft.Template == template && !draft.IsNew;
-					<button type="button"
-							class="border-l border-neutral-200 px-3 py-3 text-sm font-semibold transition @(isSelected ? "bg-neutral-950 text-white dark:bg-emerald-400 dark:text-neutral-950" : "text-neutral-700 hover:bg-white/70 dark:border-white/10 dark:text-neutral-200 dark:hover:bg-white/10")"
-							@onclick="() => SelectCategory(template)">
-						@Text(template.TabLabelKey)
-					</button>
-				}
-			</div>
-		</div>
-
-		<div class="px-5 py-6 sm:px-6 sm:py-7">
-			<div class="flex items-start justify-between gap-4">
-				<div class="min-w-0">
-					<p class="text-xs font-semibold uppercase tracking-[0.26em] text-neutral-500 dark:text-neutral-400">@Text(draft.Template.TabLabelKey)</p>
-					<h2 class="mt-3 text-3xl font-black tracking-tight text-neutral-950 dark:text-white">@draft.Title</h2>
-				</div>
-
-				@if (draft.IsNew)
-				{
-					<span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200">@Text("Recipes.CreateRecipe")</span>
-				}
-			</div>
-
-			<div class="mt-6 rounded-[1.6rem] border border-neutral-200/80 bg-white/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5">
-				<div class="flex flex-col gap-3 sm:flex-row">
-					<div class="min-w-0 flex-1">
-						<label class="sr-only" for="recipe-ingredient-input">@Text("Recipes.IngredientInputLabel")</label>
-						<input id="recipe-ingredient-input"
-							   class="h-11 w-full rounded-2xl border border-neutral-200 bg-[#fcfaf5] px-4 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-200 dark:border-white/10 dark:bg-neutral-950/70 dark:text-white dark:placeholder:text-neutral-500 dark:focus:ring-emerald-400/20"
-							   type="text"
-							   list="recipe-ingredient-suggestions"
-							   placeholder="@Text("Recipes.IngredientInputPlaceholder")"
-							   @bind="draft.Input"
-							   @bind:event="oninput"
-							   @onkeydown="HandleIngredientInputKeyDown" />
-
-						<datalist id="recipe-ingredient-suggestions">
-							@foreach (var suggestion in draft.Suggestions)
-							{
-								<option value="@suggestion"></option>
-							}
-						</datalist>
-					</div>
-
-					<button type="button"
-							class="inline-flex h-11 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-950 px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-							@onclick="AddIngredient"
-							disabled="@isSearching">
-						@Text("Common.Add")
-					</button>
-				</div>
-
-				<div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">@Text("Recipes.SearchHint")</p>
-
-					<button type="button"
-							class="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100 dark:hover:bg-emerald-400/20"
-							@onclick="SearchWithAiAsync"
-							disabled="@(isSearching || draft.Ingredients.Count == 0)">
-						@if (isSearching)
-						{
-							<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-								<path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round" stroke-linejoin="round" />
-							</svg>
-						}
-
-						<span>@(isSearching ? Text("Recipes.SearchWithAiLoading") : Text("Recipes.SearchWithAi"))</span>
-					</button>
-				</div>
-
-				@if (!string.IsNullOrWhiteSpace(searchErrorMessage))
-				{
-					<p class="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200" role="alert">@searchErrorMessage</p>
-				}
-			</div>
-
-			<div class="mt-6">
-				@if (draft.Ingredients.Count == 0)
-				{
-					<div class="space-y-4">
-						@for (var index = 0; index < 3; index++)
-						{
-							<div class="flex items-center gap-3">
-								<span class="inline-flex h-5 w-5 shrink-0 rounded-sm border border-neutral-300 dark:border-white/20"></span>
-								<span class="h-px flex-1 bg-neutral-300/80 dark:bg-white/15"></span>
-							</div>
-						}
-
-						<p class="pl-8 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.EmptyDraft")</p>
-					</div>
-				}
-				else
-				{
-					<div class="space-y-4">
-						@foreach (var ingredient in draft.Ingredients)
-						{
-							<button type="button"
-									class="flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 dark:hover:bg-white/5"
-									@onclick="() => draft.Toggle(ingredient.Id)">
-								<span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border text-[10px] font-bold @(ingredient.IsChecked ? "border-emerald-500 bg-emerald-500 text-white" : "border-neutral-300 text-transparent dark:border-white/20")">✓</span>
-								<span class="min-w-0 truncate text-lg font-medium tracking-tight @(ingredient.IsChecked ? "text-neutral-400 line-through dark:text-neutral-500" : "text-neutral-950 dark:text-white")">@ingredient.Name</span>
-							</button>
-						}
-
-						<div class="ml-8 h-px w-24 bg-neutral-300/80 dark:bg-white/20"></div>
-					</div>
-				}
-			</div>
-
-			@if (recipeSuggestion is not null)
+			</form>
+			@if (ingredientError is not null)
 			{
-				<div class="mt-6 rounded-[1.8rem] border border-neutral-200 bg-white/80 p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
-					<div class="flex flex-wrap items-start justify-between gap-3">
-						<div class="min-w-0">
-							<p class="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700 dark:text-emerald-200">@Text("Recipes.AiSuggestion")</p>
-							<h3 class="mt-2 text-2xl font-black tracking-tight text-neutral-950 dark:text-white">@recipeSuggestion.Title</h3>
-
-							@if (!string.IsNullOrWhiteSpace(recipeSuggestion.Why))
-							{
-								<p class="mt-3 max-w-xl text-sm leading-6 text-neutral-600 dark:text-neutral-300">@recipeSuggestion.Why</p>
-							}
-						</div>
-
-						<span class="rounded-full border border-neutral-200 bg-[#f5efe2] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-600 dark:border-white/10 dark:bg-neutral-950/70 dark:text-neutral-300">@Text("Recipes.IngredientsCount", recipeSuggestion.Ingredients.Count)</span>
-					</div>
-
-					<div class="mt-5 grid gap-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-						<div>
-							<p class="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500 dark:text-neutral-400">@Text("Recipes.IngredientsTitle")</p>
-							<ul class="mt-3 space-y-2">
-								@foreach (var ingredient in recipeSuggestion.Ingredients)
-								{
-									<li class="text-sm font-medium text-neutral-800 dark:text-neutral-100">@ingredient</li>
-								}
-							</ul>
-						</div>
-
-						@if (recipeSuggestion.Steps.Count > 0)
-						{
-							<div>
-								<p class="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500 dark:text-neutral-400">@Text("Recipes.MethodTitle")</p>
-								<ol class="mt-3 space-y-3">
-									@for (var index = 0; index < recipeSuggestion.Steps.Count; index++)
-									{
-										<li class="flex items-start gap-3">
-											<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-xs font-bold text-white dark:bg-emerald-400 dark:text-neutral-950">@(index + 1)</span>
-											<span class="text-sm leading-6 text-neutral-700 dark:text-neutral-200">@recipeSuggestion.Steps[index]</span>
-										</li>
-									}
-								</ol>
-							</div>
-						}
-					</div>
-				</div>
-			}
-			else if (hasSearched && string.IsNullOrWhiteSpace(searchErrorMessage))
-			{
-				<div class="mt-6 rounded-[1.6rem] border border-dashed border-neutral-300 bg-white/40 px-4 py-5 text-sm text-neutral-600 dark:border-white/15 dark:bg-white/5 dark:text-neutral-300">
-					@Text("Recipes.AiNoSuggestion")
-				</div>
+				<p role="alert" class="mt-2 text-sm text-rose-600 dark:text-rose-300">@ingredientError</p>
 			}
 		</div>
 	</div>
 </section>
 
 @code {
-	private RecipeDraft draft = default!;
-	private bool hasSearched;
-	private bool isSearching;
-	private RecipeSuggestion? recipeSuggestion;
-	private string? searchErrorMessage;
+	private readonly RecipeDraft draft = new();
+	private string ingredientInput = string.Empty;
+	private string? ingredientError;
+	private string? photoUrl;
+	private string? photoError;
+	private bool isLoadingPhoto;
+	private int photoInputVersion;
 
-	protected override async Task OnInitializedAsync()
-	{
-		draft = new RecipeDraft(Text);
-		var foods = await FoodCatalog.GetFoodsAsync();
-		draft.SetCatalog(foods.Select(food => food.Name));
-		draft.Select(draft.Template);
-	}
-
-	private string Text(string key)
-	{
-		return Localizer[key].Value;
-	}
-
-	private string Text(string key, params object[] arguments)
-	{
-		return Localizer[key, arguments].Value;
-	}
-
-	private void SelectCategory(RecipeTemplate template)
-	{
-		ClearSearchState();
-		draft.Select(template);
-	}
-
-	private void StartFreshDraft()
-	{
-		ClearSearchState();
-		draft.StartNew();
-	}
-
-	private void HandleIngredientInputKeyDown(KeyboardEventArgs args)
-	{
-		if (args.Key == "Enter")
-		{
-			AddIngredient();
-		}
-	}
+	private string Text(string key) => Localizer[key].Value;
 
 	private void AddIngredient()
 	{
-		if (draft.AddInput())
+		var result = draft.AddIngredient(ingredientInput);
+		ingredientError = result switch
 		{
-			ClearSearchState();
+			AddIngredientResult.Empty => Text("Recipes.IngredientRequired"),
+			AddIngredientResult.Duplicate => Text("Recipes.IngredientDuplicate"),
+			_ => null
+		};
+		if (result == AddIngredientResult.Added)
+		{
+			ingredientInput = string.Empty;
 		}
 	}
 
-	private async Task SearchWithAiAsync()
+	private async Task SelectPhotoAsync(InputFileChangeEventArgs args)
 	{
-		if (draft.Ingredients.Count == 0)
-		{
-			searchErrorMessage = Text("Recipes.SearchNeedsIngredients");
-			return;
-		}
-
-		isSearching = true;
-		searchErrorMessage = null;
-		recipeSuggestion = null;
-		hasSearched = false;
-
+		isLoadingPhoto = true;
+		photoError = null;
 		try
 		{
-			var suggestions = await RecipeSearchService.SearchAsync(draft.CreateSearchRequest());
+			var file = args.File;
+			if (file.Size > RecipePhoto.MaxBytes)
+			{
+				throw new InvalidDataException("The selected photo is too large.");
+			}
 
-			recipeSuggestion = suggestions.FirstOrDefault();
-			hasSearched = true;
+			await using var stream = file.OpenReadStream(RecipePhoto.MaxBytes);
+			var photo = await RecipePhoto.ReadAsync(stream, file.ContentType);
+			photoUrl = $"data:{photo.ContentType};base64,{Convert.ToBase64String(photo.Bytes)}";
 		}
-		catch (TaskCanceledException exception)
+		catch (InvalidDataException)
 		{
-			Logger.LogWarning(exception, "Recipe AI search timed out for category {Category}.", draft.Template.TabLabelKey);
-			searchErrorMessage = Text("Recipes.SearchTimedOut");
+			photoError = Text("Recipes.InvalidPhoto");
 		}
-		catch (InvalidOperationException exception)
+		catch (IOException exception)
 		{
-			Logger.LogWarning(exception, "Recipe AI search is unavailable because the webhook is not configured.");
-			searchErrorMessage = Text("Recipes.SearchUnavailable");
-		}
-		catch (HttpRequestException exception)
-		{
-			Logger.LogWarning(exception, "Recipe AI search request failed for category {Category}.", draft.Template.TabLabelKey);
-			searchErrorMessage = Text("Recipes.SearchFailed");
-		}
-		catch (Exception exception)
-		{
-			Logger.LogWarning(exception, "Recipe AI search failed unexpectedly.");
-			searchErrorMessage = Text("Recipes.SearchFailed");
+			Logger.LogWarning(exception, "Could not read recipe photo.");
+			photoError = Text("Recipes.PhotoReadFailed");
 		}
 		finally
 		{
-			isSearching = false;
+			isLoadingPhoto = false;
 		}
 	}
 
-	private void ClearSearchState()
+	private void RemovePhoto()
 	{
-		hasSearched = false;
-		recipeSuggestion = null;
-		searchErrorMessage = null;
+		photoUrl = null;
+		photoError = null;
+		photoInputVersion++;
 	}
-
 }

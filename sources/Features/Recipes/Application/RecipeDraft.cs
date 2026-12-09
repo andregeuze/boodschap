@@ -1,74 +1,31 @@
 namespace Boodschap.Features.Recipes.Application;
 
-public sealed class RecipeDraft(Func<string, string> translate)
+public sealed class RecipeDraft
 {
-	public static IReadOnlyList<RecipeTemplate> Templates { get; } =
-	[
-		new("Recipes.Tab.Favorites", "Recipes.Sample.TrayBake.Title", null,
-			["Zalm", "Aardappels", "Broccoli", "Citroen", "Dille"]),
-		new("Recipes.Tab.Dinner", "Recipes.Sample.CreamyCoconutChicken.Title", "dinner",
-			["Mozzarella", "Kokosroom", "Penne", "Kipfilet", "Courgette"]),
-		new("Recipes.Tab.Lunch", "Recipes.Sample.QuickNoodleBowl.Title", "lunch",
-			["Noedels", "Paksoi", "Ei", "Bosui", "Chiliolie"])
-	];
-
 	private readonly List<RecipeIngredient> ingredients = [];
-	private IReadOnlyList<string> knownNames = [];
+	private int nextIngredientId = 1;
 
-	public RecipeTemplate Template { get; private set; } = Templates[1];
+	public string Title { get; set; } = string.Empty;
 	public IReadOnlyList<RecipeIngredient> Ingredients => ingredients;
-	public string Input { get; set; } = string.Empty;
-	public bool IsNew { get; private set; }
-	public string Title => translate(IsNew ? "Recipes.CreateRecipe" : Template.TitleKey);
-	public IEnumerable<string> Suggestions => knownNames
-		.Where(name => string.IsNullOrWhiteSpace(Input) || name.Contains(Input, StringComparison.CurrentCultureIgnoreCase))
-		.Distinct(StringComparer.CurrentCultureIgnoreCase)
-		.Take(8);
 
-	public void SetCatalog(IEnumerable<string> names)
+	public AddIngredientResult AddIngredient(string? value)
 	{
-		knownNames = names.Where(name => !string.IsNullOrWhiteSpace(name)).ToArray();
-	}
-
-	public void Select(RecipeTemplate template)
-	{
-		Template = template;
-		IsNew = false;
-		Input = string.Empty;
-		ingredients.Clear();
-		foreach (var name in template.Ingredients)
+		var name = value?.Trim();
+		if (string.IsNullOrEmpty(name))
 		{
-			Add(ResolveFoodLabel(translate($"Recipes.Ingredient.{name}")));
+			return AddIngredientResult.Empty;
 		}
-	}
 
-	public void StartNew()
-	{
-		IsNew = true;
-		Input = string.Empty;
-		ingredients.Clear();
-	}
-
-	public bool AddInput()
-	{
-		var input = Input.Trim();
-		Input = string.Empty;
-		if (input.Length == 0)
-		{
-			return false;
-		}
-		var name = ResolveFoodLabel(input);
 		if (ingredients.Any(ingredient => string.Equals(ingredient.Name, name, StringComparison.CurrentCultureIgnoreCase)))
 		{
-			return false;
+			return AddIngredientResult.Duplicate;
 		}
 
-		IsNew = true;
-		Add(name);
-		return true;
+		ingredients.Add(new RecipeIngredient(nextIngredientId++, name));
+		return AddIngredientResult.Added;
 	}
 
-	public void Toggle(int id)
+	public void ToggleIngredient(int id)
 	{
 		var index = ingredients.FindIndex(ingredient => ingredient.Id == id);
 		if (index >= 0)
@@ -77,16 +34,14 @@ public sealed class RecipeDraft(Func<string, string> translate)
 		}
 	}
 
-	public RecipeSearchRequest CreateSearchRequest() =>
-		new(ingredients.Select(ingredient => ingredient.Name).ToArray(), Template.MealType);
-
-	private void Add(string name) => ingredients.Add(new RecipeIngredient(ingredients.Count + 1, name));
-
-	private string ResolveFoodLabel(string name) => knownNames.FirstOrDefault(candidate =>
-		candidate.Contains(name, StringComparison.CurrentCultureIgnoreCase)
-		|| name.Contains(candidate, StringComparison.CurrentCultureIgnoreCase)) ?? name;
+	public void RemoveIngredient(int id) => ingredients.RemoveAll(ingredient => ingredient.Id == id);
 }
 
-public sealed record RecipeTemplate(string TabLabelKey, string TitleKey, string? MealType, IReadOnlyList<string> Ingredients);
+public enum AddIngredientResult
+{
+	Added,
+	Empty,
+	Duplicate
+}
 
 public sealed record RecipeIngredient(int Id, string Name, bool IsChecked = false);

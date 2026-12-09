@@ -14,13 +14,17 @@ public sealed class UpdatesViewModel : ObservableObject
 {
 	private readonly IStringLocalizer<AppStrings> localizer;
 	private readonly IAndroidUpdateCheckService updateCheckService;
+	private readonly IAndroidApkDownloader downloader;
+	private readonly AndroidPackageInstaller installer;
 	private readonly IMobileDialogService dialogService;
 	private readonly ILogger<UpdatesViewModel> logger;
 	private readonly SemaphoreSlim updateLock = new(1, 1);
 	private string statusText;
 	private string currentVersion = "-";
 	private string remoteVersion = "-";
-	private Uri? latestApkUrl;
+	private AndroidReleaseManifest? latestRelease;
+	private bool isChecking;
+	private bool isInstalling;
 	private Color statusBackgroundColor = Color.FromArgb("#0DFFFFFF");
 	private Color statusBorderColor = Color.FromArgb("#1AFFFFFF");
 	private Color statusTextColor = Color.FromArgb("#D4D4D4");
@@ -28,11 +32,15 @@ public sealed class UpdatesViewModel : ObservableObject
 	public UpdatesViewModel(
 		IStringLocalizer<AppStrings> localizer,
 		IAndroidUpdateCheckService updateCheckService,
+		IAndroidApkDownloader downloader,
+		AndroidPackageInstaller installer,
 		IMobileDialogService dialogService,
 		ILogger<UpdatesViewModel> logger)
 	{
 		this.localizer = localizer;
 		this.updateCheckService = updateCheckService;
+		this.downloader = downloader;
+		this.installer = installer;
 		this.dialogService = dialogService;
 		this.logger = logger;
 		statusText = localizer["Updates.Checking"].Value;
@@ -44,7 +52,7 @@ public sealed class UpdatesViewModel : ObservableObject
 		CheckAgainText = localizer["Updates.CheckAgain"].Value;
 
 		CheckCommand = new Command(async () => await RefreshAsync());
-		OpenLatestVersionCommand = new Command(async () => await OpenLatestVersionAsync());
+		InstallUpdateCommand = new Command(async () => await InstallLatestVersionAsync());
 	}
 
 	public string Title { get; }
@@ -53,7 +61,9 @@ public sealed class UpdatesViewModel : ObservableObject
 	public string DownloadUpdateText { get; }
 	public string CheckAgainText { get; }
 	public ICommand CheckCommand { get; }
-	public ICommand OpenLatestVersionCommand { get; }
+	public ICommand InstallUpdateCommand { get; }
+	public bool HasLatestVersionLink => latestRelease is not null;
+	public bool CanInteract => !isChecking && !isInstalling;
 
 	public string StatusText
 	{
@@ -72,8 +82,6 @@ public sealed class UpdatesViewModel : ObservableObject
 		get => remoteVersion;
 		private set => SetProperty(ref remoteVersion, value);
 	}
-
-	public bool HasLatestVersionLink => latestApkUrl is not null;
 
 	public Color StatusBackgroundColor
 	{
@@ -95,23 +103,32 @@ public sealed class UpdatesViewModel : ObservableObject
 
 	public async Task RefreshAsync(bool offerUpdate = false)
 	{
+		AndroidReleaseManifest? offeredRelease = null;
 		await updateLock.WaitAsync();
 		try
 		{
+			if (isInstalling)
+			{
+				return;
+			}
+
+			isChecking = true;
+			OnPropertyChanged(nameof(CanInteract));
 			StatusText = localizer["Updates.Checking"].Value;
 			var app = AppInfo.Current;
 			CurrentVersion = $"{app.VersionString} ({app.BuildString})";
 			if (!long.TryParse(app.BuildString, NumberStyles.None, CultureInfo.InvariantCulture, out var installedCode))
 			{
 				logger.LogError("The installed Android version code is invalid: {BuildString}.", app.BuildString);
-				SetLatestApkUrl(null);
+				RemoteVersion = "-";
+				SetLatestRelease(null);
 				ApplyStatus(UpdateAvailability.Unavailable, localizer["Updates.Unavailable"].Value);
 				return;
 			}
 
 			var result = await updateCheckService.CheckAsync(new AndroidAppVersion(app.PackageName, app.VersionString, installedCode));
 			RemoteVersion = result.Release is { } release ? $"{release.VersionName} ({release.VersionCode})" : "-";
-			SetLatestApkUrl(result.Availability == UpdateAvailability.UpdateAvailable ? result.Release?.ApkUrl : null);
+			SetLatestRelease(result.Availability == UpdateAvailability.UpdateAvailable ? result.Release : null);
 			ApplyStatus(result.Availability, app.PackageName.EndsWith(".debug", StringComparison.Ordinal)
 				? localizer["Updates.DevBuild"].Value
 				: result.Availability switch
@@ -120,25 +137,28 @@ public sealed class UpdatesViewModel : ObservableObject
 					UpdateAvailability.UpdateAvailable => localizer["Updates.Available"].Value,
 					_ => localizer["Updates.Unavailable"].Value
 				});
-
-			if (offerUpdate && latestApkUrl is not null && result.Release is { } offeredRelease && await dialogService.ConfirmAsync(
-				Title,
-				localizer["Updates.OfferApk", offeredRelease.VersionName, app.VersionString],
-				DownloadUpdateText,
-				localizer["Common.Cancel"]))
-			{
-				await OpenLatestVersionAsync();
-			}
+			offeredRelease = offerUpdate ? latestRelease : null;
 		}
 		finally
 		{
+			isChecking = false;
+			OnPropertyChanged(nameof(CanInteract));
 			updateLock.Release();
+		}
+
+		if (offeredRelease is not null && await dialogService.ConfirmAsync(
+			Title,
+			localizer["Updates.OfferApk", offeredRelease.VersionName, AppInfo.Current.VersionString],
+			DownloadUpdateText,
+			localizer["Common.Cancel"]))
+		{
+			await InstallLatestVersionAsync();
 		}
 	}
 
-	private void SetLatestApkUrl(Uri? url)
+	private void SetLatestRelease(AndroidReleaseManifest? release)
 	{
-		latestApkUrl = url;
+		latestRelease = release;
 		OnPropertyChanged(nameof(HasLatestVersionLink));
 	}
 
@@ -153,25 +173,66 @@ public sealed class UpdatesViewModel : ObservableObject
 		};
 	}
 
-	private async Task OpenLatestVersionAsync()
+	private async Task InstallLatestVersionAsync()
 	{
-		if (latestApkUrl is null)
-		{
-			return;
-		}
-
+		AndroidReleaseManifest? release;
+		await updateLock.WaitAsync();
 		try
 		{
-			if (!await Launcher.Default.OpenAsync(latestApkUrl))
+			release = latestRelease;
+			if (release is null || isInstalling)
 			{
-				logger.LogWarning("No browser could open the Android APK download.");
-				StatusText = localizer["Updates.DownloadFailed"].Value;
+				return;
 			}
+
+			isInstalling = true;
+			OnPropertyChanged(nameof(CanInteract));
 		}
-		catch (Exception exception) when (exception is FeatureNotSupportedException or global::Android.Content.ActivityNotFoundException)
+		finally
 		{
-			logger.LogWarning(exception, "Opening the Android APK download failed.");
-			StatusText = localizer["Updates.DownloadFailed"].Value;
+			updateLock.Release();
+		}
+
+		var failureKey = "Updates.PermissionSettingsFailed";
+		try
+		{
+			if (!installer.HasInstallPermission())
+			{
+				if (!await dialogService.ConfirmAsync(
+					Title,
+					localizer["Updates.InstallPermissionExplanation"],
+					localizer["Updates.OpenSettings"],
+					localizer["Common.Cancel"]) ||
+					!await installer.RequestInstallPermissionAsync())
+				{
+					ApplyStatus(UpdateAvailability.Unavailable, localizer["Updates.InstallPermissionDenied"].Value);
+					return;
+				}
+			}
+
+			StatusText = localizer["Updates.Downloading"].Value;
+			failureKey = "Updates.DownloadFailed";
+			var path = await downloader.DownloadAsync(release, Path.Combine(FileSystem.CacheDirectory, "updates"));
+			failureKey = "Updates.InstallFailed";
+			await installer.OpenInstallerAsync(path, release);
+			ApplyStatus(UpdateAvailability.UpdateAvailable, localizer["Updates.ConfirmInstallation"].Value);
+		}
+		catch (InvalidDataException exception)
+		{
+			logger.LogWarning(exception, "The downloaded Android update could not be verified.");
+			ApplyStatus(UpdateAvailability.Unavailable, localizer["Updates.VerificationFailed"].Value);
+		}
+		catch (Exception exception) when (exception is HttpRequestException or IOException or UnauthorizedAccessException
+			or OperationCanceledException or InvalidOperationException or global::Android.Content.ActivityNotFoundException
+			or Java.Lang.SecurityException)
+		{
+			logger.LogWarning(exception, "Downloading or opening the Android update failed.");
+			ApplyStatus(UpdateAvailability.Unavailable, localizer[failureKey].Value);
+		}
+		finally
+		{
+			isInstalling = false;
+			OnPropertyChanged(nameof(CanInteract));
 		}
 	}
 }

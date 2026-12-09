@@ -2,126 +2,61 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
-             xmlns:recipes="clr-namespace:Boodschap.Features.Recipes.Application;assembly=Boodschap.Features.Recipes"
              x:Class="Boodschap.Mobile.Presentation.Views.RecipesView"
              x:DataType="vm:RecipesViewModel">
-	<ContentView.Resources>
-		<Style x:Key="RecipeCaption" TargetType="Label" BasedOn="{StaticResource ArchiveHeadingStyle}">
-			<Setter Property="FontSize" Value="12" />
-			<Setter Property="CharacterSpacing" Value="2.64" />
-		</Style>
-		<Style x:Key="RecipePanel" TargetType="Border">
-			<Setter Property="BackgroundColor" Value="#0DFFFFFF" />
-			<Setter Property="Stroke" Value="#1AFFFFFF" />
-			<Setter Property="StrokeThickness" Value="1" />
-			<Setter Property="Padding" Value="12" />
-			<Setter Property="StrokeShape" Value="RoundRectangle 26" />
-		</Style>
-	</ContentView.Resources>
-
 	<ScrollView AutomationId="RecipesScreen">
-		<Border Margin="16,24,16,24" BackgroundColor="#141415" Stroke="#1AFFFFFF"
-				StrokeThickness="1" StrokeShape="RoundRectangle 36">
-			<VerticalStackLayout>
-				<Border Margin="12" StrokeShape="RoundRectangle 22" Stroke="#1AFFFFFF"
-						StrokeThickness="1" BackgroundColor="#0D0D0E">
-					<Grid ColumnDefinitions="48,*" IsEnabled="{Binding IsEditorEnabled}">
-						<ImageButton Source="plus.svg" Style="{StaticResource OverviewAddButtonStyle}"
-									 AutomationId="NewRecipeButton" HeightRequest="48"
-									 Command="{Binding NewRecipeCommand}"
-									 SemanticProperties.Description="{Binding CreateRecipeText}" />
-						<FlexLayout Grid.Column="1" BindableLayout.ItemsSource="{Binding Tabs}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="vm:RecipesViewModel+RecipeTab">
-									<Button Text="{Binding Label}" FlexLayout.Grow="1" FlexLayout.Basis="0"
-											FontSize="14" FontFamily="InterSemiBold" Padding="0"
-											HeightRequest="48" CornerRadius="0" BackgroundColor="Transparent"
-											TextColor="#E5E5E5" CommandParameter="{Binding Template}"
-											Command="{Binding SelectTemplateCommand, Source={RelativeSource AncestorType={x:Type vm:RecipesViewModel}}, x:DataType=vm:RecipesViewModel}">
-										<Button.Triggers>
-											<DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-												<Setter Property="BackgroundColor" Value="#34D399" />
-												<Setter Property="TextColor" Value="#0A0A0A" />
-											</DataTrigger>
-										</Button.Triggers>
-									</Button>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</FlexLayout>
-					</Grid>
-				</Border>
-				<BoxView HeightRequest="1" BackgroundColor="Transparent" Color="#1AFFFFFF" />
+		<VerticalStackLayout Margin="16,24,16,24">
+			<Label Text="{Binding Heading}" Style="{StaticResource OverviewEyebrowStyle}"
+				   SemanticProperties.HeadingLevel="Level1" />
+			<Label Text="{Binding TemporaryNotice}" Style="{StaticResource BodyStyle}" Margin="0,8,0,0" />
 
-				<VerticalStackLayout Padding="20,24" Spacing="24">
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-						<VerticalStackLayout Spacing="12">
-							<Label Text="{Binding Eyebrow}" Style="{StaticResource RecipeCaption}" />
-							<Label Text="{Binding Title}" Style="{StaticResource LoginTitleStyle}"
-								   SemanticProperties.HeadingLevel="Level1" />
-						</VerticalStackLayout>
-						<Border Grid.Column="1" Style="{StaticResource ListSummaryBadgeStyle}"
-								BackgroundColor="#1A34D399" Stroke="#3334D399" StrokeThickness="1"
-								VerticalOptions="Start" IsVisible="{Binding IsNewDraft}">
-							<Label Text="{Binding CreateRecipeText}" Style="{StaticResource RecipeCaption}"
-								   TextColor="#A7F3D0" />
-						</Border>
-					</Grid>
-
-					<Border Style="{StaticResource RecipePanel}">
-						<VerticalStackLayout Spacing="12">
-							<ActivityIndicator IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}"
-											   Color="#34D399" HeightRequest="24" />
-							<VerticalStackLayout IsVisible="{Binding HasCatalogError}" Spacing="8">
-								<Label Text="{Binding CatalogError}" Style="{StaticResource BodyStyle}" TextColor="#FDA4AF" />
-								<Button Text="{Binding RetryText}" Command="{Binding RetryCatalogCommand}"
-										IsEnabled="{Binding IsEditorEnabled}" />
-							</VerticalStackLayout>
-							<Border BackgroundColor="#B30A0A0A" Stroke="#1AFFFFFF"
-									StrokeThickness="1" StrokeShape="RoundRectangle 16">
-								<Entry Text="{Binding IngredientInput}" Placeholder="{Binding IngredientPlaceholder}"
-									   SemanticProperties.Description="{Binding IngredientInputLabel}"
-									   Style="{StaticResource InputStyle}" BackgroundColor="Transparent" Margin="0"
-									   FontSize="14" MinimumHeightRequest="44" ReturnType="Done"
-									   ReturnCommand="{Binding AddIngredientCommand}" IsEnabled="{Binding IsEditorEnabled}" />
-							</Border>
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding FoodSuggestions}"
-												 IsEnabled="{Binding IsEditorEnabled}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="x:String">
-										<Button Text="{Binding .}" CommandParameter="{Binding .}"
-												FontFamily="InterMedium" FontSize="14" BackgroundColor="#0DFFFFFF"
-												TextColor="#F5F5F5" CornerRadius="12"
-												Command="{Binding SelectSuggestionCommand, Source={RelativeSource AncestorType={x:Type vm:RecipesViewModel}}, x:DataType=vm:RecipesViewModel}" />
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-							<Button Text="{Binding AddText}" Command="{Binding AddIngredientCommand}"
-									IsEnabled="{Binding IsEditorEnabled}" HeightRequest="44" CornerRadius="16"
-									FontSize="14" FontFamily="InterSemiBold" BackgroundColor="White" TextColor="#0A0A0A" />
-							<Label Text="{Binding SearchHint}" Style="{StaticResource BodyStyle}" FontSize="12" />
-							<Button Text="{Binding SearchText}" Command="{Binding SearchCommand}"
-									IsEnabled="{Binding CanSearch}" HeightRequest="44" CornerRadius="16"
-									FontSize="14" FontFamily="InterSemiBold" BackgroundColor="#1A34D399"
-									BorderColor="#3334D399" BorderWidth="1" TextColor="#D1FAE5" />
-							<Label Text="{Binding SearchMessage}" IsVisible="{Binding HasSearchMessage}"
-								   Style="{StaticResource BodyStyle}" TextColor="#FDA4AF" />
-						</VerticalStackLayout>
+			<Border Margin="0,20,0,0" Padding="20" BackgroundColor="#171717"
+					Stroke="#1AFFFFFF" StrokeThickness="1" StrokeShape="RoundRectangle 24">
+				<VerticalStackLayout>
+					<Border BackgroundColor="#0A0A0A" Stroke="#1AFFFFFF" StrokeThickness="1"
+							StrokeShape="RoundRectangle 16" Padding="12,0">
+						<Entry Text="{Binding Title}" Placeholder="{Binding TitlePlaceholder}"
+							   SemanticProperties.Description="{Binding TitleLabel}"
+							   AutomationId="RecipeTitle" MaxLength="120" HeightRequest="56"
+							   BackgroundColor="Transparent" Margin="0" TextColor="White"
+							   PlaceholderColor="#737373" FontSize="24" FontFamily="InterSemiBold" />
 					</Border>
 
-					<Label Text="{Binding EmptyText}" Style="{StaticResource BodyStyle}"
-						   Margin="32,0,0,0" IsVisible="{Binding IsEmpty}" />
-					<VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Ingredients}">
+					<VerticalStackLayout Margin="0,24,0,0" Spacing="0" HorizontalOptions="Center">
+						<Border HeightRequest="176" WidthRequest="176" BackgroundColor="#0A0A0A"
+								Stroke="#1AFFFFFF" StrokeThickness="1" StrokeShape="RoundRectangle 88">
+							<Grid>
+								<Image Source="{Binding PhotoSource}" IsVisible="{Binding HasPhoto}" Aspect="AspectFill" InputTransparent="True" />
+								<Image Source="recipe_photo.svg" IsVisible="{Binding HasNoPhoto}" WidthRequest="40" HeightRequest="40"
+									   HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+								<Button AutomationId="RecipePhotoButton" BackgroundColor="Transparent" BorderWidth="0"
+										CornerRadius="88" Padding="0" Command="{Binding SelectPhotoCommand}"
+										IsEnabled="{Binding CanSelectPhoto}" SemanticProperties.Description="{Binding PhotoText}" />
+							</Grid>
+						</Border>
+						<Label Text="{Binding PhotoText}" Margin="0,12,0,0" FontSize="14" FontFamily="InterMedium"
+							   TextColor="#A3A3A3" HorizontalTextAlignment="Center" />
+						<Button Text="{Binding RemovePhotoText}" Margin="0,8,0,0" FontSize="14" FontFamily="InterMedium"
+								TextColor="#FDA4AF" BackgroundColor="Transparent" Padding="0" BorderWidth="0"
+								IsVisible="{Binding HasPhoto}" IsEnabled="{Binding CanSelectPhoto}"
+								Command="{Binding RemovePhotoCommand}" />
+						<Label Text="{Binding PhotoError}" IsVisible="{Binding HasPhotoError}" Margin="0,12,0,0"
+							   FontSize="14" TextColor="#FDA4AF" HorizontalTextAlignment="Center" />
+					</VerticalStackLayout>
+
+					<BoxView Margin="0,32,0,0" HeightRequest="1" BackgroundColor="Transparent" Color="#1AFFFFFF" />
+					<Label Text="{Binding IngredientsLabel}" Style="{StaticResource SectionHeadingStyle}" Margin="0,24,0,0" />
+					<Label Text="{Binding EmptyText}" Style="{StaticResource BodyStyle}" Margin="0,16,0,0"
+						   IsVisible="{Binding IsEmpty}" />
+					<VerticalStackLayout Margin="0,12,0,0" BindableLayout.ItemsSource="{Binding Ingredients}">
 						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="recipes:RecipeIngredient">
-								<Grid ColumnDefinitions="32,*" ColumnSpacing="8">
-									<Grid.GestureRecognizers>
-										<TapGestureRecognizer CommandParameter="{Binding .}"
-															  Command="{Binding ToggleIngredientCommand, Source={RelativeSource AncestorType={x:Type vm:RecipesViewModel}}, x:DataType=vm:RecipesViewModel}" />
-									</Grid.GestureRecognizers>
-									<CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Color="#10B981"
-											  InputTransparent="True" HorizontalOptions="Center" />
-									<Label Grid.Column="1" Text="{Binding Name}" TextColor="White" FontSize="18"
-										   FontFamily="InterMedium" VerticalTextAlignment="Center">
+							<DataTemplate x:DataType="vm:RecipesViewModel+IngredientRow">
+								<Grid ColumnDefinitions="32,*,36" ColumnSpacing="12" MinimumHeightRequest="48">
+									<CheckBox IsChecked="{Binding IsChecked}" Color="#34D399"
+											  SemanticProperties.Description="{Binding CheckLabel}"
+											  VerticalOptions="Center" />
+									<Label Grid.Column="1" Text="{Binding Name}" FontSize="14" TextColor="#F5F5F5"
+										   VerticalOptions="Center" LineBreakMode="WordWrap">
 										<Label.Triggers>
 											<DataTrigger TargetType="Label" Binding="{Binding IsChecked}" Value="True">
 												<Setter Property="TextColor" Value="#737373" />
@@ -129,38 +64,35 @@
 											</DataTrigger>
 										</Label.Triggers>
 									</Label>
+									<ImageButton Grid.Column="2" Source="recipe_remove.svg" HeightRequest="36" WidthRequest="36"
+												 MinimumHeightRequest="36" MinimumWidthRequest="36" CornerRadius="18" Padding="10"
+												 BackgroundColor="Transparent" BorderColor="#1AFFFFFF" BorderWidth="1"
+												 SemanticProperties.Description="{Binding RemoveLabel}" CommandParameter="{Binding .}"
+												 Command="{Binding RemoveIngredientCommand, Source={RelativeSource AncestorType={x:Type vm:RecipesViewModel}}, x:DataType=vm:RecipesViewModel}" />
 								</Grid>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
 
-					<Border Style="{StaticResource RecipePanel}" Padding="20"
-							StrokeShape="RoundRectangle 29" IsVisible="{Binding HasSuggestion}">
-						<VerticalStackLayout Spacing="12">
-							<Label Text="{Binding SuggestionLabel}" Style="{StaticResource RecipeCaption}" TextColor="#A7F3D0" />
-							<Label Text="{Binding Suggestion.Title}" Style="{StaticResource LoginTitleStyle}" FontSize="24" />
-							<Label Text="{Binding Suggestion.Why}" Style="{StaticResource OverviewIntroStyle}" />
-							<Label Text="{Binding IngredientCountText}" Style="{StaticResource RecipeCaption}" />
-							<Label Text="{Binding IngredientsLabel}" Style="{StaticResource RecipeCaption}" />
-							<VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Suggestion.Ingredients}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="x:String">
-										<Label Text="{Binding .}" Style="{StaticResource OverviewIntroStyle}" />
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-							<Label Text="{Binding MethodLabel}" Style="{StaticResource RecipeCaption}" />
-							<VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Steps}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="x:String">
-										<Label Text="{Binding .}" Style="{StaticResource OverviewIntroStyle}" />
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-						</VerticalStackLayout>
-					</Border>
+					<Grid Margin="0,16,0,0" ColumnDefinitions="*,44" ColumnSpacing="8">
+						<Border BackgroundColor="#0A0A0A" Stroke="#1AFFFFFF" StrokeThickness="1"
+								StrokeShape="RoundRectangle 16" Padding="12,0">
+							<Entry Text="{Binding IngredientInput}" Placeholder="{Binding IngredientPlaceholder}"
+								   SemanticProperties.Description="{Binding IngredientInputLabel}"
+								   AutomationId="RecipeIngredientInput" MaxLength="160" HeightRequest="44"
+								   FontSize="14" BackgroundColor="Transparent" Margin="0"
+								   TextColor="White" PlaceholderColor="#737373" ReturnType="Done"
+								   ReturnCommand="{Binding AddIngredientCommand}" />
+						</Border>
+						<ImageButton Grid.Column="1" Source="recipe_add.svg" AutomationId="RecipeAddIngredient"
+									 HeightRequest="44" WidthRequest="44" MinimumHeightRequest="44" MinimumWidthRequest="44"
+									 CornerRadius="22" Padding="12" BackgroundColor="#34D399" BorderColor="#6EE7B7" BorderWidth="1"
+									 SemanticProperties.Description="{Binding AddIngredientText}" Command="{Binding AddIngredientCommand}" />
+					</Grid>
+					<Label Text="{Binding IngredientError}" IsVisible="{Binding HasIngredientError}" Margin="0,8,0,0"
+						   FontSize="14" TextColor="#FDA4AF" />
 				</VerticalStackLayout>
-			</VerticalStackLayout>
-		</Border>
+			</Border>
+		</VerticalStackLayout>
 	</ScrollView>
 </ContentView>
