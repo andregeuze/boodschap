@@ -31,7 +31,7 @@ That document covers the current repository shape, feature boundaries, shared-co
 - [sources/Features/ShoppingLists/FEATURE.md](sources/Features/ShoppingLists/FEATURE.md)
 - [sources/Features/Updates/FEATURE.md](sources/Features/Updates/FEATURE.md)
 
-The [Android Release workflow](.github/workflows/android-release.yml) automatically publishes signed APKs on pushes to `main` and `v*` tags, and builds pull requests to `main` without publishing. It also supports `android-v*` tags and manually supplied versions. Signing-secret setup, version-code rules, device update checks, and installation verification are documented in the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases).
+The [Android Release workflow](.github/workflows/android-release.yml) automatically publishes signed APKs on `main` for changes under `sources/` outside the web host, and builds pull requests without publishing. It also supports explicit `android-v*` tags and manually supplied versions. See the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases) for release and update behavior.
 
 ## Local Run
 
