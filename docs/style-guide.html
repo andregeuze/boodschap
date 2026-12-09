@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boodschap | Style guide</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    @font-face {
+      font-family: BoodschapInter;
+      src: url("../sources/Boodschap/wwwroot/fonts/Inter-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: BoodschapInter;
+      src: url("../sources/Boodschap/wwwroot/fonts/Inter-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: BoodschapInter;
+      src: url("../sources/Boodschap/wwwroot/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: BoodschapInter;
+      src: url("../sources/Boodschap/wwwroot/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+      font-display: swap;
+    }
+
+    :root {
+      --app-dark-bg: #070708;
+      --app-dark-header: #0a0a0a;
+      --app-dark-card: #171717;
+      --app-dark-text: #f5f5f5;
+      --app-dark-muted: #a3a3a3;
+      --app-dark-body: #d4d4d4;
+      --app-white: #ffffff;
+      --app-white-5: rgba(255, 255, 255, 0.05);
+      --app-white-10: rgba(255, 255, 255, 0.1);
+      --app-white-15: rgba(255, 255, 255, 0.15);
+      --app-dark-card-90: rgba(23, 23, 23, 0.9);
+      --app-light-bg: #f4efe6;
+      --app-light-header: #f8f3ea;
+      --app-light-border: #e5e5e5;
+      --app-light-text: #0a0a0a;
+      --app-light-body: #525252;
+      --app-light-hover: #fafafa;
+      --app-emerald: #34d399;
+      --app-emerald-300: #6ee7b7;
+      --app-emerald-600: #059669;
+      --app-rose-300: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: var(--cp-link); }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--cp-link);
+      outline-offset: 3px;
+    }
+    code { font-family: Consolas, "Courier New", Courier, monospace; font-size: 0.9em; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 5; padding: 8px; background: var(--cp-surface); }
+    .skip:focus { left: 8px; }
+    .shell { width: min(100% - 32px, 1120px); margin: 0 auto; }
+    .guide-header { border-bottom: 1px solid var(--cp-border); background: var(--cp-bg-elevated); }
+    .guide-header .shell { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--cp-text); font-weight: 700; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; }
+    .brand small { display: block; color: var(--cp-text-muted); font-weight: 400; }
+    .guide-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .guide-nav a { color: var(--cp-text-muted); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+    .guide-nav a:hover { color: var(--cp-accent); }
+    main { padding: 48px 0 72px; }
+    .hero { max-width: 720px; margin-bottom: 48px; }
+    .kicker { margin: 0 0 8px; color: var(--cp-accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    h1 { margin: 0 0 12px; font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.1; }
+    .hero p:last-child { margin: 0; color: var(--cp-text-muted); font-size: 1.1rem; }
+    .guide-section { margin-top: 56px; scroll-margin-top: 24px; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
+    .section-heading h2 { margin: 0; font-size: 1.65rem; letter-spacing: -0.025em; }
+    .section-heading p { max-width: 560px; margin: 0; color: var(--cp-text-muted); }
+    .panel { padding: 24px; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); }
+    .panel h3 { margin: 0 0 8px; font-size: 1rem; }
+    .panel p { margin: 0; color: var(--cp-text-muted); font-size: 0.9rem; }
+    .panel p + p { margin-top: 12px; }
+    .preview-grid, .two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .preview-label { margin: 0 0 8px; color: var(--cp-text-muted); font-size: 0.8rem; font-weight: 700; }
+    .note { margin: 16px 0 0; color: var(--cp-text-muted); font-size: 0.875rem; }
+    .tokens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .token { overflow: hidden; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); }
+    .swatch { height: 72px; border-bottom: 1px solid var(--cp-border); }
+    .swatch.dark-bg { background: var(--app-dark-bg); }
+    .swatch.dark-card { background: var(--app-dark-card); }
+    .swatch.emerald { background: var(--app-emerald); }
+    .swatch.dark-muted { background: var(--app-dark-muted); }
+    .swatch.light-bg { background: var(--app-light-bg); }
+    .swatch.light-header { background: var(--app-light-header); }
+    .swatch.white { background: var(--app-white); }
+    .swatch.light-border { background: var(--app-light-border); }
+    .token-label { padding: 12px; }
+    .token-label strong, .token-label code { display: block; }
+    .token-label strong { font-size: 0.85rem; }
+    .token-label code { margin-top: 3px; color: var(--cp-text-muted); }
+    .spec-list { display: grid; gap: 0; }
+    .spec-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 0.9fr); align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--cp-border); }
+    .spec-row:first-child { padding-top: 0; border-top: 0; }
+    .spec-row:last-child { padding-bottom: 0; }
+    .spec-meta { color: var(--cp-text-muted); font-size: 0.8rem; }
+    .spec-meta strong { display: block; color: var(--cp-text); font-size: 0.875rem; }
+    .app-type { font-family: BoodschapInter, "Segoe UI", Arial, sans-serif; }
+    .type-brand { font-size: 14px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; }
+    .type-eyebrow { color: var(--app-emerald-600); font-size: 14px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; }
+    html[data-theme="dark"] .type-eyebrow { color: var(--app-emerald); }
+    .type-title { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; }
+    .type-body { font-size: 14px; line-height: 24px; }
+    .type-archive { font-size: 14px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+    .type-badge { font-size: 12px; font-weight: 500; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .metric { padding: 16px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); }
+    .metric strong { display: block; font-size: 1.35rem; }
+    .metric span { color: var(--cp-text-muted); font-size: 0.8rem; }
+    .metrics + .two-columns { margin-top: 16px; }
+    .list { margin: 12px 0 0; padding-left: 20px; color: var(--cp-text-muted); font-size: 0.9rem; }
+    .list li + li { margin-top: 8px; }
+    .sources a { overflow-wrap: anywhere; }
+    footer { padding: 24px 0; border-top: 1px solid var(--cp-border); color: var(--cp-text-muted); font-size: 0.85rem; }
+
+    .app-sample {
+      --sample-bg: var(--app-dark-bg);
+      --sample-header: var(--app-dark-header);
+      --sample-card: var(--app-dark-card-90);
+      --sample-border: var(--app-white-10);
+      --sample-heading: var(--app-white);
+      --sample-text: var(--app-dark-text);
+      --sample-body: var(--app-dark-body);
+      --sample-muted: var(--app-dark-muted);
+      --sample-icon-bg: var(--app-white-5);
+      --sample-accent: var(--app-emerald);
+      --sample-accent-icon: var(--app-emerald-300);
+      color-scheme: dark;
+      color: var(--sample-text);
+      font-family: BoodschapInter, "Segoe UI", Arial, sans-serif;
+    }
+    .app-sample.light {
+      --sample-bg: var(--app-light-bg);
+      --sample-header: var(--app-light-header);
+      --sample-card: var(--app-white);
+      --sample-border: var(--app-light-border);
+      --sample-heading: var(--app-light-text);
+      --sample-text: var(--app-light-text);
+      --sample-body: var(--app-light-body);
+      --sample-muted: var(--app-light-body);
+      --sample-icon-bg: var(--app-white);
+      --sample-accent: var(--app-emerald-600);
+      --sample-accent-icon: var(--app-emerald-600);
+      color-scheme: light;
+    }
+    .app-preview { overflow: hidden; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--sample-bg); }
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--sample-border); background: var(--sample-header); }
+    .app-header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; }
+    .app-header-brand img { width: 40px; height: 40px; }
+    .app-nav { display: flex; align-items: center; gap: 4px; }
+    .app-content { display: grid; gap: 20px; padding: 24px 16px; }
+    .app-intro { display: grid; gap: 12px; }
+    .app-intro p { margin: 0; }
+    .app-eyebrow { color: var(--sample-accent); font-size: 14px; font-weight: 600; letter-spacing: 0.28em; line-height: 20px; text-transform: uppercase; }
+    .app-description { color: var(--sample-body); font-size: 14px; line-height: 24px; }
+    .app-button {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 40px; height: 40px; padding: 0; border: 1px solid var(--sample-border);
+      border-radius: 9999px; background: var(--sample-icon-bg); color: var(--sample-text); cursor: pointer;
+    }
+    .app-button:hover { background: var(--app-white-10); }
+    .light .app-button:hover { background: var(--app-light-hover); }
+    .app-button:focus-visible { outline: 2px solid var(--app-emerald); outline-offset: 2px; }
+    .app-button svg { width: 20px; height: 20px; }
+    .app-button.active { border-color: var(--app-emerald); background: var(--app-emerald); color: var(--app-light-text); }
+    .app-button.add { width: 48px; height: 48px; background: var(--app-white-10); border-color: var(--app-white-15); color: var(--sample-accent-icon); }
+    .light .app-button.add { background: var(--app-white); border-color: var(--app-light-border); }
+    .app-button.add svg { width: 24px; height: 24px; }
+    .app-button.danger { color: var(--app-rose-300); }
+    .app-card { padding: 20px; border: 1px solid var(--sample-border); border-radius: 24px; background: var(--sample-card); }
+    .app-card-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+    .app-card h3 { margin: 0; color: var(--sample-heading); font-size: 18px; font-weight: 600; letter-spacing: -0.025em; line-height: 28px; }
+    .app-card p { margin: 4px 0 0; color: var(--sample-muted); font-size: 14px; line-height: 20px; }
+    .app-badge { flex: none; padding: 4px 12px; border-radius: 9999px; background: var(--app-emerald); color: var(--app-light-text); font-size: 12px; font-weight: 500; }
+    .light .app-badge { background: var(--app-light-text); color: var(--app-white); }
+    .app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .app-archive { padding-top: 24px; border-top: 1px solid var(--sample-border); color: var(--sample-muted); font-size: 14px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+    .app-archive summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+    .app-archive summary::-webkit-details-marker { display: none; }
+    .app-archive svg { width: 20px; height: 20px; transition: transform 150ms; }
+    .app-archive[open] svg { transform: rotate(180deg); }
+    .app-archive p { margin: 12px 0 0; font-size: 12px; font-weight: 400; letter-spacing: normal; text-transform: none; }
+    .component-demo { margin-top: 16px; padding: 24px; border-radius: 12px; background: var(--app-dark-bg); }
+    .button-examples { display: flex; flex-wrap: wrap; gap: 24px; align-items: start; }
+    .button-example { display: grid; justify-items: center; gap: 8px; color: var(--app-dark-body); font-size: 12px; text-align: center; }
+    .mobile-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 440px; margin-top: 20px; padding: 6px 8px; border: 1px solid var(--app-white-10); border-radius: 28px; background: var(--app-dark-card); }
+    .mobile-tab { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--app-dark-body); font: inherit; font-size: 11px; cursor: pointer; }
+    .mobile-tab .icon { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; }
+    .mobile-tab svg { width: 18px; height: 18px; }
+    .mobile-tab.active { color: var(--app-emerald); font-weight: 600; }
+    .mobile-tab.active .icon { background: var(--app-emerald); color: var(--app-light-text); }
+    @media (max-width: 760px) {
+      .guide-header .shell { align-items: start; flex-direction: column; }
+      .preview-grid, .two-columns { grid-template-columns: 1fr; }
+      .tokens, .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding-top: 32px; }
+    }
+    @media (max-width: 420px) {
+      .app-header-brand span { display: none; }
+      .spec-row { grid-template-columns: 1fr; gap: 4px; }
+      .panel { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .app-archive svg { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="guide-header">
+    <div class="shell">
+      <a class="brand" href="#top">
+        <img src="../sources/Boodschap/wwwroot/favicon.png" alt="">
+        <span>Boodschap <small>Design reference</small></span>
+      </a>
+      <nav class="guide-nav" aria-label="Style guide">
+        <a href="#overview">Overview</a>
+        <a href="#color">Color</a>
+        <a href="#typography">Typography</a>
+        <a href="#components">Components</a>
+        <a href="#layout">Layout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <div class="hero" id="top">
+      <p class="kicker">Boodschap / UI reference</p>
+      <h1>Simple, familiar, focused.</h1>
+      <p>A practical style guide based on the shopping-list overview. Use the same visual language across web and Android; examples below are visual references, not working app controls.</p>
+    </div>
+
+    <section class="guide-section" id="overview">
+      <div class="section-heading">
+        <h2>The main page</h2>
+        <p>A compact header, an emerald eyebrow, a short introduction, and generous rounded list cards.</p>
+      </div>
+      <div class="preview-grid">
+        <div>
+          <p class="preview-label">Dark / web and Android reference</p>
+          <div class="app-sample app-preview">
+            <div class="app-header">
+              <div class="app-header-brand"><img src="../sources/Boodschap/wwwroot/favicon.png" alt=""><span>Boodschap</span></div>
+              <div class="app-nav" aria-label="Navigation examples">
+                <button class="app-button active" type="button" aria-label="Boodschappenlijsten (example)" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+                <button class="app-button" type="button" aria-label="Recepten (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></button>
+                <button class="app-button" type="button" aria-label="Voeding (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-dark" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-dark)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></button>
+              </div>
+            </div>
+            <div class="app-content">
+              <div class="app-intro"><p class="app-eyebrow">Boodschappenlijsten</p><p class="app-description">Je actieve lijsten staan vooraan, terwijl gearchiveerde lijsten makkelijk terug te vinden blijven.</p></div>
+              <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <article class="app-card">
+                <div class="app-card-top"><div><h3>Weekboodschappen</h3><p>Verse producten, zuivel en voorraadkast basics.</p></div><span class="app-badge">0/6</span></div>
+                <div class="app-actions">
+                  <button class="app-button" type="button" aria-label="Bewerken (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 3.487 3.651 3.651M7.5 20.25l-4.5.75.75-4.5L15.8 4.45a2.582 2.582 0 0 1 3.65 0l.413.413a2.582 2.582 0 0 1 0 3.65L7.5 20.25Z"/></svg></button>
+                  <button class="app-button" type="button" aria-label="Archiveren (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 4.5h16.5a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75H3.75A.75.75 0 0 1 3 7.5V5.25a.75.75 0 0 1 .75-.75ZM4.5 8.25v10.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.25M9.75 12h4.5"/></svg></button>
+                </div>
+              </article>
+              <details class="app-archive"><summary><span>Archief (1)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Archived lists appear here when expanded.</p></details>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="preview-label">Light / web reference</p>
+          <div class="app-sample app-preview light">
+            <div class="app-header">
+              <div class="app-header-brand"><img src="../sources/Boodschap/wwwroot/favicon.png" alt=""><span>Boodschap</span></div>
+              <div class="app-nav" aria-label="Navigation examples">
+                <button class="app-button active" type="button" aria-label="Boodschappenlijsten (example)" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+                <button class="app-button" type="button" aria-label="Recepten (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></button>
+                <button class="app-button" type="button" aria-label="Voeding (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-light" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-light)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></button>
+              </div>
+            </div>
+            <div class="app-content">
+              <div class="app-intro"><p class="app-eyebrow">Boodschappenlijsten</p><p class="app-description">Je actieve lijsten staan vooraan, terwijl gearchiveerde lijsten makkelijk terug te vinden blijven.</p></div>
+              <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <article class="app-card">
+                <div class="app-card-top"><div><h3>Weekboodschappen</h3><p>Verse producten, zuivel en voorraadkast basics.</p></div><span class="app-badge">0/6</span></div>
+                <div class="app-actions">
+                  <button class="app-button" type="button" aria-label="Bewerken (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 3.487 3.651 3.651M7.5 20.25l-4.5.75.75-4.5L15.8 4.45a2.582 2.582 0 0 1 3.65 0l.413.413a2.582 2.582 0 0 1 0 3.65L7.5 20.25Z"/></svg></button>
+                  <button class="app-button" type="button" aria-label="Archiveren (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 4.5h16.5a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75H3.75A.75.75 0 0 1 3 7.5V5.25a.75.75 0 0 1 .75-.75ZM4.5 8.25v10.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.25M9.75 12h4.5"/></svg></button>
+                </div>
+              </article>
+              <details class="app-archive"><summary><span>Archief (1)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Archived lists appear here when expanded.</p></details>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note">The previews show the shared visual language. Web uses top navigation; Android uses the bottom navigation shown below.</p>
+    </section>
+
+    <section class="guide-section" id="color">
+      <div class="section-heading"><h2>Color</h2><p>Dark neutrals and a restrained emerald accent. Web additionally has a warm light theme.</p></div>
+      <div class="tokens">
+        <div class="token"><div class="swatch dark-bg"></div><div class="token-label"><strong>Dark canvas</strong><code>#070708</code></div></div>
+        <div class="token"><div class="swatch dark-card"></div><div class="token-label"><strong>Dark surface</strong><code>#171717</code></div></div>
+        <div class="token"><div class="swatch emerald"></div><div class="token-label"><strong>Emerald 400</strong><code>#34D399</code></div></div>
+        <div class="token"><div class="swatch dark-muted"></div><div class="token-label"><strong>Neutral 400</strong><code>#A3A3A3</code></div></div>
+        <div class="token"><div class="swatch light-bg"></div><div class="token-label"><strong>Light canvas</strong><code>#F4EFE6</code></div></div>
+        <div class="token"><div class="swatch light-header"></div><div class="token-label"><strong>Light header</strong><code>#F8F3EA</code></div></div>
+        <div class="token"><div class="swatch white"></div><div class="token-label"><strong>Light surface</strong><code>#FFFFFF</code></div></div>
+        <div class="token"><div class="swatch light-border"></div><div class="token-label"><strong>Neutral 200</strong><code>#E5E5E5</code></div></div>
+      </div>
+      <p class="note">Dark dividers use white at 10% opacity (<code>white/10</code>; Android <code>#1AFFFFFF</code>). Dark body text uses <code>#D4D4D4</code>, with <code>#A3A3A3</code> for secondary text. Emerald 600 (<code>#059669</code>) is used for the light-theme eyebrow.</p>
+    </section>
+
+    <section class="guide-section" id="typography">
+      <div class="section-heading"><h2>Typography</h2><p>Inter keeps the interface quiet and readable. The app bundles Regular, Medium, SemiBold, and Black.</p></div>
+      <div class="panel spec-list">
+        <div class="spec-row"><div class="app-type type-brand">Boodschap</div><div class="spec-meta"><strong>Header brand</strong>14px / 600 / uppercase / 0.28em tracking on web</div></div>
+        <div class="spec-row"><div class="app-type type-eyebrow">Boodschappenlijsten</div><div class="spec-meta"><strong>Overview eyebrow</strong>14px / 600 / uppercase / 0.28em tracking</div></div>
+        <div class="spec-row"><div class="app-type type-title">Weekboodschappen</div><div class="spec-meta"><strong>Card title</strong>18px / 600 / tight tracking</div></div>
+        <div class="spec-row"><div class="app-type type-body">Je actieve lijsten staan vooraan.</div><div class="spec-meta"><strong>Introduction</strong>14px / 400 / 24px line height</div></div>
+        <div class="spec-row"><div class="app-type type-archive">Archief (1)</div><div class="spec-meta"><strong>Section heading</strong>14px / 600 / uppercase / 0.18em tracking</div></div>
+        <div class="spec-row"><div class="app-type type-badge">0/6</div><div class="spec-meta"><strong>Badge</strong>12px / 500 / completed and total items</div></div>
+      </div>
+      <p class="note">Android uses the same Inter family; its header brand is 18 device-independent units with 4 units of character spacing. Use localized Dutch strings for product UI, not hardcoded labels.</p>
+    </section>
+
+    <section class="guide-section" id="components">
+      <div class="section-heading"><h2>Controls &amp; icons</h2><p>Use compact circles, recognizable SVG icons, and clear states instead of text glyphs.</p></div>
+      <div class="two-columns">
+        <div class="panel">
+          <h3>Icon buttons</h3>
+          <p>Navigation and list actions are 40 &times; 40; the prominent add action is 48 &times; 48. Icons are typically 20 &times; 20, or 24 &times; 24 for add.</p>
+          <div class="component-demo app-sample">
+            <div class="button-examples">
+              <div class="button-example"><button class="app-button add" type="button" aria-label="Toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span>Add</span></div>
+              <div class="button-example"><button class="app-button" type="button" aria-label="Bewerken (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 3.487 3.651 3.651M7.5 20.25l-4.5.75.75-4.5L15.8 4.45a2.582 2.582 0 0 1 3.65 0l.413.413a2.582 2.582 0 0 1 0 3.65L7.5 20.25Z"/></svg></button><span>Edit</span></div>
+              <div class="button-example"><button class="app-button" type="button" aria-label="Archiveren (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 4.5h16.5a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75H3.75A.75.75 0 0 1 3 7.5V5.25a.75.75 0 0 1 .75-.75ZM4.5 8.25v10.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.25M9.75 12h4.5"/></svg></button><span>Archive</span></div>
+              <div class="button-example"><button class="app-button active" type="button" aria-label="Actief (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><span>Active</span></div>
+              <div class="button-example"><button class="app-button danger" type="button" aria-label="Verwijderen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h15m-10.5 0V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5m-7.5 0v10.125A1.875 1.875 0 0 0 9.375 19.5h5.25a1.875 1.875 0 0 0 1.875-1.875V7.5M10.5 11.25v4.5m3-4.5v4.5"/></svg></button><span>Remove</span></div>
+            </div>
+          </div>
+          <ul class="list"><li>Use a real icon, a subtle border or ring, and hover and keyboard-focus states.</li><li>Give every icon-only button a localized accessible name and, on web, a useful title.</li></ul>
+        </div>
+        <div class="panel">
+          <h3>Mobile navigation</h3>
+          <p>Three equal tabs combine icon and Dutch label. The active icon sits on a 56 &times; 32 emerald pill; the label is 11 units.</p>
+          <div class="component-demo app-sample">
+            <div class="mobile-nav" aria-label="Mobile navigation examples">
+              <button class="mobile-tab active" type="button" aria-label="Boodschappen (example)" aria-current="page"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span>Boodschappen</span></button>
+              <button class="mobile-tab" type="button" aria-label="Recepten (example)"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></span><span>Recepten</span></button>
+              <button class="mobile-tab" type="button" aria-label="Voeding (example)"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-mobile" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-mobile)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></span><span>Voeding</span></button>
+            </div>
+          </div>
+          <ul class="list"><li>Keep the icon and label together as one accessible tap target.</li><li>Use the same selected color and recognizable icons as the web navigation.</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section" id="layout">
+      <div class="section-heading"><h2>Layout &amp; behavior</h2><p>Keep the overview spacious but compact, with the same shapes and hierarchy on both platforms.</p></div>
+      <div class="metrics">
+        <div class="metric"><strong>64rem</strong><span>Web content max width (1024px)</span></div>
+        <div class="metric"><strong>16 / 24</strong><span>Web horizontal padding, mobile / wider screens</span></div>
+        <div class="metric"><strong>24px</strong><span>List-card corner radius</span></div>
+        <div class="metric"><strong>12px</strong><span>Gap between list cards</span></div>
+      </div>
+      <div class="two-columns">
+        <div class="panel">
+          <h3>Hierarchy</h3>
+          <ul class="list"><li>Use the emerald uppercase eyebrow and short introduction before the add action and lists.</li><li>Place the title and description on the left, the compact count badge on the right, and actions below.</li><li>Separate the collapsed archive with a subtle divider and a chevron that turns when expanded.</li></ul>
+        </div>
+        <div class="panel">
+          <h3>Parity &amp; accessibility</h3>
+          <ul class="list"><li>Map Tailwind colors and spacing to the corresponding Android values; do not approximate the design.</li><li>Use meaningful accessible names, visible focus states, and appropriate expanded/selected states.</li><li>In XAML, give translucent <code>BoxView</code> dividers a transparent background as well as <code>Color="#1AFFFFFF"</code>.</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section sources">
+      <div class="section-heading"><h2>Source of truth</h2><p>Update this guide when the underlying UI changes.</p></div>
+      <div class="panel">
+        <p><a href="../sources/Features/ShoppingLists/Presentation/Pages/Home.razor">Web shopping overview</a> &middot; <a href="../sources/Boodschap/Components/Layout/MainLayout.razor">Web header</a> &middot; <a href="../sources/Boodschap/Styles/app.tailwind.css">Web font definitions</a></p>
+        <p><a href="../sources/Boodschap.Mobile/Presentation/Views/ShoppingOverviewView.xaml">Android shopping overview</a> &middot; <a href="../sources/Boodschap.Mobile/Resources/Styles/MobileShoppingStyles.xaml">Android styles</a> &middot; <a href="../sources/Boodschap.Mobile/MainPage.xaml">Android navigation</a></p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell">Boodschap &middot; Interface style guide</div></footer>
+</body>
+</html>
