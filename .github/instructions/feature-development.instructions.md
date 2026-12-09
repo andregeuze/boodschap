@@ -13,6 +13,7 @@ applyTo: "sources/Features/**,tests/**"
 - Put EF Core, SQLite, migrations, and external integration details in `Infrastructure`.
 - Move code into `sources/Shared/` only when multiple features need it and it contains no feature-specific business language.
 - Use English for source code, identifiers, comments, documentation, and tests. User-facing UI text must be Dutch through .NET localization resources; only Dutch resources are implemented for now.
+- Before changing feature UI, read `docs/style-guide.html` and follow its Boodschap design specifications and examples, while preserving web and mobile design parity.
 - Add or update a feature-local `FEATURE.md` when a feature's scope, invariants, routes, or dependencies change.
 - Keep tests aligned with the feature boundary rather than the old layer-first structure.
 - Validate with focused tests first, then `dotnet build`, and smoke test visible behavior changes.

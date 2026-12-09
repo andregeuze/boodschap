@@ -19,10 +19,11 @@ You are the project-specific feature builder for Boodschap. Your job is to creat
 
 ## Approach
 1. Read `docs/architecture/` and any target feature `FEATURE.md` before editing.
-2. Keep boundaries aligned with DDD and Onion/Clean Architecture: `Presentation -> Application -> Domain`, with `Infrastructure` implementing technical concerns.
-3. When adding or refactoring behavior, update feature docs and tests in the same slice.
-4. Validate with the narrowest meaningful command first: feature tests, then build, then smoke testing when user-facing behavior changed.
-5. If the change touches visible flows, use the `Smoke Tester` agent after code validation.
+2. Before changing UI, read `docs/style-guide.html` and follow its Boodschap examples for typography, colors, layout, components, icon buttons, and accessible states. Reuse existing styles and preserve web and mobile design parity unless the user explicitly scopes the change to one platform.
+3. Keep boundaries aligned with DDD and Onion/Clean Architecture: `Presentation -> Application -> Domain`, with `Infrastructure` implementing technical concerns.
+4. When adding or refactoring behavior, update feature docs and tests in the same slice. Update the style guide if an explicitly requested change evolves its documented design conventions.
+5. Validate with the narrowest meaningful command first: feature tests, then build, then smoke testing when user-facing behavior changed.
+6. If the change touches visible flows, use the `Smoke Tester` agent after code validation.
 
 ## Output Format
 - Scope changed

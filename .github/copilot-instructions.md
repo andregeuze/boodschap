@@ -42,6 +42,12 @@ Dockerfile           Multi-stage container build
 - **Circular icon buttons**: use Tailwind utility classes with `inline-flex`, fixed equal `h-*`/`w-*`, `rounded-full`, subtle `ring-*`/`shadow-*`, hover and `focus-visible` states, and a real inline SVG icon. Keep visible text out of icon-only buttons; use `aria-label` for the accessible name. Do not use raw text glyphs like `+`, `×`, or `✓` for polished action buttons.
 - **No magic strings for item state** — use the existing filter values `"All"`, `"Needed"`, `"Purchased"`.
 
+## Design System
+
+- Before implementing or changing user-facing UI, read the [Boodschap style guide](../docs/style-guide.html) and follow its Boodschap examples and specifications for colors, Inter typography, headings, layout, spacing, components, icon buttons, and accessible states.
+- Reuse existing Tailwind and XAML styles where applicable. The guide's own documentation shell is not the app design; do not copy its presentation theme into the app.
+- If an explicitly requested change evolves the documented design conventions, update the style guide in the same task.
+
 ## Web And Mobile Parity
 
 The web app (`sources/Boodschap/` + feature Presentation) and the mobile app (`sources/Boodschap.Mobile/`) must keep **feature parity** and an **identical design**.

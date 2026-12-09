@@ -19,7 +19,7 @@ You are the project-specific quick smoke tester for Boodschap. Your job is to ru
 - ONLY report what was actually observed.
 
 ## Approach
-1. Read tests/playwright-smoke-test.md and any relevant repo instructions before running the test.
+1. Read tests/playwright-smoke-test.md and any relevant repo instructions before running the test. For UI changes, also read `docs/style-guide.html` and check the affected visuals against its Boodschap design examples and specifications.
 2. Start the app with the first connection string option from tests/playwright-smoke-test.md and delete any existing smoke-test database files first.
 3. Use `open_browser_page` to open the app in a visible VS Code integrated browser tab, keep it open throughout the run, and capture screenshots for the initial overview, important state transitions, and any failure condition.
 4. Execute a quick core flow by default: verify the seeded overview, archived tab, open the seeded list, validate the main controls, perform one drag/drop reorder, perform one add/remove cycle, and return to the overview.
