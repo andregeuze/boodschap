@@ -109,11 +109,10 @@
                                    <RoundRectangle CornerRadius="28" />
                              </Border.StrokeShape>
                              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                                   <VerticalStackLayout Grid.Column="0" Spacing="2" HorizontalOptions="Center">
-                                          <ImageButton x:Name="ShoppingListsButton"
-                                                                Source="menu.svg"
+                                   <VerticalStackLayout Grid.Column="0" Spacing="2" HorizontalOptions="Center" InputTransparent="True">
+                                          <ImageButton Source="menu.svg"
                                                                 Style="{StaticResource BottomNavigationIconButtonStyle}"
-                                                                Command="{Binding HomeCommand}">
+                                                                AutomationProperties.IsInAccessibleTree="False">
                                                  <ImageButton.Triggers>
                                                         <DataTrigger TargetType="ImageButton" Binding="{Binding IsShoppingSelected}" Value="True">
                                                                <Setter Property="BackgroundColor" Value="#34D399" />
@@ -121,7 +120,8 @@
                                                         </DataTrigger>
                                                  </ImageButton.Triggers>
                                           </ImageButton>
-                                          <Label Text="{Binding ShoppingTabText}" Style="{StaticResource BottomNavigationLabelStyle}">
+                                          <Label Text="{Binding ShoppingTabText}" Style="{StaticResource BottomNavigationLabelStyle}"
+                                                 AutomationProperties.IsInAccessibleTree="False">
                                                  <Label.Triggers>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsShoppingSelected}" Value="True">
                                                                <Setter Property="TextColor" Value="#34D399" />
@@ -131,11 +131,10 @@
                                           </Label>
                                    </VerticalStackLayout>
 
-                                   <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="Center">
-                                          <ImageButton x:Name="RecipesTabButton"
-                                                                Source="utensils.svg"
+                                   <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="Center" InputTransparent="True">
+                                          <ImageButton Source="utensils.svg"
                                                                 Style="{StaticResource BottomNavigationIconButtonStyle}"
-                                                                Command="{Binding RecipesCommand}">
+                                                                AutomationProperties.IsInAccessibleTree="False">
                                                  <ImageButton.Triggers>
                                                         <DataTrigger TargetType="ImageButton" Binding="{Binding IsRecipesSelected}" Value="True">
                                                                <Setter Property="BackgroundColor" Value="#34D399" />
@@ -143,7 +142,8 @@
                                                         </DataTrigger>
                                                  </ImageButton.Triggers>
                                           </ImageButton>
-                                          <Label Text="{Binding RecipesTabText}" Style="{StaticResource BottomNavigationLabelStyle}">
+                                          <Label Text="{Binding RecipesTabText}" Style="{StaticResource BottomNavigationLabelStyle}"
+                                                 AutomationProperties.IsInAccessibleTree="False">
                                                  <Label.Triggers>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsRecipesSelected}" Value="True">
                                                                <Setter Property="TextColor" Value="#34D399" />
@@ -153,11 +153,10 @@
                                           </Label>
                                    </VerticalStackLayout>
 
-                                   <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center">
-                                          <ImageButton x:Name="NutritionTabButton"
-                                                                Source="nutrition_search.svg"
+                                   <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center" InputTransparent="True">
+                                          <ImageButton Source="nutrition_search.svg"
                                                                 Style="{StaticResource BottomNavigationIconButtonStyle}"
-                                                                Command="{Binding NutritionCommand}">
+                                                                AutomationProperties.IsInAccessibleTree="False">
                                                  <ImageButton.Triggers>
                                                         <DataTrigger TargetType="ImageButton" Binding="{Binding IsNutritionSelected}" Value="True">
                                                                <Setter Property="BackgroundColor" Value="#34D399" />
@@ -165,7 +164,8 @@
                                                         </DataTrigger>
                                                  </ImageButton.Triggers>
                                           </ImageButton>
-                                          <Label Text="{Binding NutritionTabText}" Style="{StaticResource BottomNavigationLabelStyle}">
+                                          <Label Text="{Binding NutritionTabText}" Style="{StaticResource BottomNavigationLabelStyle}"
+                                                 AutomationProperties.IsInAccessibleTree="False">
                                                  <Label.Triggers>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsNutritionSelected}" Value="True">
                                                                <Setter Property="TextColor" Value="#34D399" />
@@ -174,6 +174,13 @@
                                                  </Label.Triggers>
                                           </Label>
                                    </VerticalStackLayout>
+
+                                   <Button x:Name="ShoppingListsButton" Grid.Column="0" Command="{Binding HomeCommand}"
+                                           BackgroundColor="Transparent" Padding="0" MinimumHeightRequest="0" MinimumWidthRequest="0" />
+                                   <Button x:Name="RecipesTabButton" Grid.Column="1" Command="{Binding RecipesCommand}"
+                                           BackgroundColor="Transparent" Padding="0" MinimumHeightRequest="0" MinimumWidthRequest="0" />
+                                   <Button x:Name="NutritionTabButton" Grid.Column="2" Command="{Binding NutritionCommand}"
+                                           BackgroundColor="Transparent" Padding="0" MinimumHeightRequest="0" MinimumWidthRequest="0" />
                              </Grid>
                        </Border>
 
