@@ -34,7 +34,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		DescriptionPlaceholder = localizer["Shopping.DescriptionPlaceholder"].Value;
 		ArchiveText = localizer["Common.Archive"].Value;
 		UnarchiveText = localizer["Common.Unarchive"].Value;
-		RemoveText = localizer["Common.Remove"].Value;
+		RemoveText = localizer["Shopping.RemoveArchivedList"].Value;
 		ArchivedHeading = localizer["Common.Archived"].Value;
 		ActiveEmptyText = localizer["Shopping.EmptyState"].Value;
 		listSummaryFormat = localizer["Shopping.ListSummary"].Value;

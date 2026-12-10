@@ -160,27 +160,27 @@
 								<Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource ListCardDescriptionStyle}" />
 							</Grid>
 							<ContentView ControlTemplate="{StaticResource ListEditorTemplate}" IsVisible="{Binding IsEditing}" />
-							<FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center" IsVisible="{Binding IsNotEditing}">
-								<ContentView WidthRequest="48" HeightRequest="48" Padding="0,0,8,8" FlexLayout.Shrink="0">
-									<ImageButton Source="edit.svg"
-												 Style="{StaticResource OverviewEditButtonStyle}"
-												 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditText}"
-												 Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditListCommand}"
-												 CommandParameter="{Binding .}" />
-								</ContentView>
-								<ContentView Padding="0,0,8,8" FlexLayout.Shrink="0">
-									<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveText}"
-											Style="{StaticResource ListActionButtonStyle}"
-											Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveListCommand}"
-											CommandParameter="{Binding .}" />
-								</ContentView>
-								<ContentView Padding="0,0,8,8" FlexLayout.Shrink="0">
-									<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveText}"
-											Style="{StaticResource DangerButtonStyle}"
-											Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveArchivedListCommand}"
-											CommandParameter="{Binding .}" />
-								</ContentView>
-							</FlexLayout>
+							<HorizontalStackLayout Spacing="8" IsVisible="{Binding IsNotEditing}">
+								<ImageButton Source="edit.svg"
+											 Style="{StaticResource OverviewEditButtonStyle}"
+											 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditText}"
+											 Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditListCommand}"
+											 CommandParameter="{Binding .}" />
+								<ImageButton Source="unarchive.svg"
+											 AutomationId="UnarchiveListButton"
+											 Style="{StaticResource OverviewEditButtonStyle}"
+											 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveText}"
+											 Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveListCommand}"
+											 CommandParameter="{Binding .}" />
+								<ImageButton Source="trash.svg"
+											 AutomationId="RemoveArchivedListButton"
+											 Style="{StaticResource OverviewEditButtonStyle}"
+											 BackgroundColor="#1AF43F5E"
+											 BorderColor="#33F43F5E"
+											 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveText}"
+											 Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveArchivedListCommand}"
+											 CommandParameter="{Binding .}" />
+							</HorizontalStackLayout>
 						</VerticalStackLayout>
 					</Border>
 				</DataTemplate>

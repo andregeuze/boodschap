@@ -86,6 +86,7 @@ The app shell should only compose this feature through `sources/Boodschap/Progra
 - New items are inserted before the first purchased item when a list contains both needed and purchased items.
 - List names and descriptions are user-provided at creation time and can be edited together inline from active and archived overview cards on web and Android. Android retains an in-progress edit during realtime overview refreshes.
 - The overview shows active lists first and archived lists in a section below them, without separate status tabs.
+- Archived cards on web and Android use circular icon-only actions for editing, unarchiving (archive box with an upward arrow), and permanent removal (red trash icon), with localized accessible names.
 - Lists within each overview section are ordered by their most recent successful list or item update.
 - Item names are user-provided and can be renamed inline from the list page without leaving the current list.
 - Marking an item as purchased moves it to the end of the list.

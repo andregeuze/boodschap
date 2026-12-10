@@ -49,14 +49,15 @@ Expected:
 - Active list cards show an edit icon button with tooltip "Bewerken" and an archive icon button with tooltip "Archiveren"
 - The collapsed "ARCHIEF (1)" toggle is shown below the active cards; archived cards are hidden until it is clicked
 - After expanding, archived list card Kampeerweekend is shown and the chevron points up
-- Archived list cards show an edit icon button with tooltip "Bewerken", plus Uit archief halen and Verwijderen buttons
+- Archived list cards show circular icon-only buttons with tooltips "Bewerken", "Uit archief halen" (archive box with an upward arrow), and "Definitief verwijderen" (red trash icon)
 
 ## 3. Test archived section
 
 Expected:
 - Archived list card "Kampeerweekend" remains visible below all active cards while the archive is expanded
 - Clicking the "ARCHIEF (1)" toggle again collapses the archived cards
-- Archived list cards show an edit icon button with tooltip "Bewerken", plus Uit archief halen and Verwijderen buttons
+- Archived list cards show circular icon-only buttons with tooltips "Bewerken", "Uit archief halen", and "Definitief verwijderen"; verify the same icons on Android
+- Unarchiving moves the list to the active section. Permanent removal removes the list and its items; Android retains its confirmation dialog, where cancelling must leave the list unchanged.
 
 ## 3a. Test list details editing
 

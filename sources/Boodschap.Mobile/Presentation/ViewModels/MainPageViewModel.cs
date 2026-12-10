@@ -739,7 +739,7 @@ public sealed class MainPageViewModel : ObservableObject
 			return;
 		}
 
-		if (!await dialogService.ConfirmAsync(localizer["Common.Remove"], listCard.Name, localizer["Common.Remove"], localizer["Common.Cancel"]))
+		if (!await dialogService.ConfirmAsync(localizer["Shopping.RemoveArchivedList"], listCard.Name, localizer["Shopping.RemoveArchivedList"], localizer["Common.Cancel"]))
 		{
 			return;
 		}
