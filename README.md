@@ -56,6 +56,38 @@ If no accounts exist yet, use the register form on the sign-in page to create th
 
 Authenticated users can open `/account` to change their password. Administrators also use `/account` to create additional users and optionally mark them as administrators.
 
+### Android Dev Website and USB Tunnel
+
+On Windows, connect an Android device over USB, enable USB debugging, and accept the device's authorization prompt. Install the .NET 10 SDK, Node.js/npm, and Android SDK Platform-Tools. If Tailwind dependencies are not installed yet, run `npm --prefix sources\Boodschap ci`.
+
+Run from the repository root:
+
+```powershell
+.\scripts\Start-AndroidDev.ps1
+```
+
+In VS Code Copilot Chat, you can also select the workspace **Android Dev Starter** agent and ask it to start the dev website and Android tunnel. It runs the same script, opens the installed Debug app, and signs in automatically when needed. An existing login is preserved; otherwise it uses your supplied credentials or the seeded local development credentials. If sign-in fails, it asks for help instead of resetting your account. The agent leaves the app and website terminal open; passwords are never stored in its instructions.
+
+The script selects the first authorized USB device, builds Tailwind CSS, and starts the Development website with the `http` launch profile in a separate PowerShell terminal. It waits for Boodschap at `http://127.0.0.1:5091`, configures and verifies `adb reverse tcp:5091 tcp:5091`, then returns. If port `5091` already has a listener, it verifies and reuses the website without rebuilding or stopping it.
+
+The installed Android **Debug** app uses `http://127.0.0.1:5091/` and can now reach the website through USB. The script does not install or launch the app. Release builds still use the hosted website.
+
+To select a specific device or SDK installation:
+
+```powershell
+.\scripts\Start-AndroidDev.ps1 -DeviceId 'your-device-serial' -AdbPath 'C:\path\to\platform-tools\adb.exe'
+```
+
+`adb` is resolved from `PATH`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or the usual Windows Android SDK locations. Use `-StartupTimeoutSeconds 300` for a slower first build.
+
+Leave the website terminal open while using the app; stop the website with **Ctrl+C in that terminal** and then close it. Startup failures remain visible in that terminal. The script uses the normal local database and never deletes it; an existing `ConnectionStrings__Boodschap` environment override is inherited. For live styling changes, run the Tailwind watcher from the Local Run instructions in another terminal.
+
+Rerun the script after reconnecting or restarting the device to restore the tunnel. To remove only this tunnel manually:
+
+```powershell
+adb -s 'your-device-serial' reverse --remove tcp:5091
+```
+
 ## GitHub Copilot MCP
 
 The hosted app exposes an authenticated Streamable HTTP MCP server at `/mcp`. It lets GitHub Copilot list existing shopping lists and create a new list with optional initial grocery items.
