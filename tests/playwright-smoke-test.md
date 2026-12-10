@@ -72,6 +72,8 @@ Expected:
 
 Click "Annuleren" before continuing with the list flow.
 
+On Android, the same active and archived cards expose both prefilled fields together with "Opslaan" and "Annuleren". Verify saving changes both values, cancelling leaves them unchanged, and an empty or whitespace-only name disables saving.
+
 ## 4. Open a shopping list
 
 ```

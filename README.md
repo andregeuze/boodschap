@@ -88,6 +88,15 @@ Rerun the script after reconnecting or restarting the device to restore the tunn
 adb -s 'your-device-serial' reverse --remove tcp:5091
 ```
 
+## Workspace Review and Test Agents
+
+Select these agents in VS Code Copilot Chat:
+
+- **[Web–Mobile Parity Reviewer](.github/agents/web-mobile-parity-reviewer.agent.md)** compares the Blazor and MAUI implementations for matching behavior, exact design values, Dutch localization, and accessibility. It reports differences without changing application code and distinguishes source review from visual verification. Example: "Check web and Android parity for the shopping-list screen."
+- **[Android Smoke Tester](.github/agents/android-smoke-tester.agent.md)** exercises the installed Debug app on an authorized USB device using a fresh disposable SQLite backend and captures screenshots. Example: "Smoke-test Android shopping lists and feature navigation." It has standing permission to switch to disposable local data and sign in automatically when needed, even if a later sign-in is required for the normal database. It still asks before interrupting an existing dev host and never clears app data or installs builds by default.
+
+Use **Android Dev Starter** for normal startup and automatic sign-in, and **Smoke Tester** for the existing web smoke flow. Creating or selecting an agent does not itself run a test.
+
 ## GitHub Copilot MCP
 
 The hosted app exposes an authenticated Streamable HTTP MCP server at `/mcp`. It lets GitHub Copilot list existing shopping lists and create a new list with optional initial grocery items.

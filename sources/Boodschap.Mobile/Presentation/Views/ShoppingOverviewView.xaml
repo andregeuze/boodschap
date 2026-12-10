@@ -5,6 +5,59 @@
              x:Class="Boodschap.Mobile.Presentation.Views.ShoppingOverviewView"
              x:Name="OverviewRoot"
              IsVisible="{Binding IsVisible}">
+	<ContentView.Resources>
+		<ControlTemplate x:Key="ListEditorTemplate">
+			<VerticalStackLayout Spacing="8">
+				<Border Style="{StaticResource ListEditInputBorderStyle}">
+					<Border.Triggers>
+						<DataTrigger TargetType="Border" Binding="{Binding Source={x:Reference EditListNameInput}, Path=IsFocused}" Value="True">
+							<Setter Property="Stroke" Value="#6634D399" />
+							<Setter Property="StrokeThickness" Value="2" />
+						</DataTrigger>
+					</Border.Triggers>
+					<Entry x:Name="EditListNameInput"
+						   AutomationId="EditListNameEntry"
+						   Style="{StaticResource ListEditInputStyle}"
+						   FontFamily="InterSemiBold"
+						   Placeholder="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.ListNamePlaceholder}"
+						   SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.ListNamePlaceholder}"
+						   Text="{Binding EditableName}"
+						   HandlerChanged="HandleListEditEntryHandlerChanged"
+						   ReturnType="Next" />
+				</Border>
+				<Border Style="{StaticResource ListEditInputBorderStyle}">
+					<Border.Triggers>
+						<DataTrigger TargetType="Border" Binding="{Binding Source={x:Reference EditListDescriptionInput}, Path=IsFocused}" Value="True">
+							<Setter Property="Stroke" Value="#6634D399" />
+							<Setter Property="StrokeThickness" Value="2" />
+						</DataTrigger>
+					</Border.Triggers>
+					<Entry x:Name="EditListDescriptionInput"
+						   AutomationId="EditListDescriptionEntry"
+						   Style="{StaticResource ListEditInputStyle}"
+						   Placeholder="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.DescriptionPlaceholder}"
+						   SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.DescriptionPlaceholder}"
+						   Text="{Binding EditableDescription}"
+						   HandlerChanged="HandleListEditEntryHandlerChanged"
+						   ReturnType="Done" />
+				</Border>
+				<HorizontalStackLayout Spacing="8">
+					<Button AutomationId="SaveListEditButton"
+							Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.SaveText}"
+							Style="{StaticResource PrimaryButtonStyle}"
+							HeightRequest="40" MinimumHeightRequest="40" CornerRadius="20" Padding="16,0" FontSize="14"
+							IsEnabled="{Binding CanSave}"
+							Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.SaveListCommand}"
+							CommandParameter="{Binding .}" />
+					<Button AutomationId="CancelListEditButton"
+							Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.CancelText}"
+							Style="{StaticResource ListActionButtonStyle}"
+							Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.CancelListEditCommand}"
+							CommandParameter="{Binding .}" />
+				</HorizontalStackLayout>
+			</VerticalStackLayout>
+		</ControlTemplate>
+	</ContentView.Resources>
 	<VerticalStackLayout Spacing="20">
 		<VerticalStackLayout Spacing="12">
 			<Label Text="{Binding Eyebrow}" Style="{StaticResource OverviewEyebrowStyle}" />
@@ -40,7 +93,8 @@
 								</Border>
 								<Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource ListCardDescriptionStyle}" />
 							</Grid>
-							<HorizontalStackLayout Spacing="8">
+							<ContentView ControlTemplate="{StaticResource ListEditorTemplate}" IsVisible="{Binding IsEditing}" />
+							<HorizontalStackLayout Spacing="8" IsVisible="{Binding IsNotEditing}">
 								<ImageButton Source="edit.svg"
 											 Style="{StaticResource OverviewEditButtonStyle}"
 											 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditText}"
@@ -105,23 +159,27 @@
 								</Border>
 								<Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource ListCardDescriptionStyle}" />
 							</Grid>
-							<FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
-								<ImageButton Source="edit.svg"
-											 Style="{StaticResource OverviewEditButtonStyle}"
-											 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditText}"
-										Margin="0,0,8,8"
-										Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditListCommand}"
-										CommandParameter="{Binding .}" />
-								<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveText}"
-										Style="{StaticResource ListActionButtonStyle}"
-										Margin="0,0,8,8"
-										Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveListCommand}"
-										CommandParameter="{Binding .}" />
-								<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveText}"
-										Style="{StaticResource DangerButtonStyle}"
-										Margin="0,0,8,8"
-										Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveArchivedListCommand}"
-										CommandParameter="{Binding .}" />
+							<ContentView ControlTemplate="{StaticResource ListEditorTemplate}" IsVisible="{Binding IsEditing}" />
+							<FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center" IsVisible="{Binding IsNotEditing}">
+								<ContentView WidthRequest="48" HeightRequest="48" Padding="0,0,8,8" FlexLayout.Shrink="0">
+									<ImageButton Source="edit.svg"
+												 Style="{StaticResource OverviewEditButtonStyle}"
+												 SemanticProperties.Description="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditText}"
+												 Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.EditListCommand}"
+												 CommandParameter="{Binding .}" />
+								</ContentView>
+								<ContentView Padding="0,0,8,8" FlexLayout.Shrink="0">
+									<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveText}"
+											Style="{StaticResource ListActionButtonStyle}"
+											Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.UnarchiveListCommand}"
+											CommandParameter="{Binding .}" />
+								</ContentView>
+								<ContentView Padding="0,0,8,8" FlexLayout.Shrink="0">
+									<Button Text="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveText}"
+											Style="{StaticResource DangerButtonStyle}"
+											Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingOverviewView}}, Path=BindingContext.RemoveArchivedListCommand}"
+											CommandParameter="{Binding .}" />
+								</ContentView>
 							</FlexLayout>
 						</VerticalStackLayout>
 					</Border>

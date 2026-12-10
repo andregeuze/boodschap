@@ -32,4 +32,9 @@
     <ProjectReference Include="..\..\sources\Features\ShoppingLists\Boodschap.Features.ShoppingLists.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ObservableObject.cs" Link="Mobile\ObservableObject.cs" />
+    <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ShoppingListCardViewModel.cs" Link="Mobile\ShoppingListCardViewModel.cs" />
+  </ItemGroup>
+
 </Project>

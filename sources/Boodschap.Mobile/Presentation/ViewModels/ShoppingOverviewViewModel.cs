@@ -19,7 +19,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		IStringLocalizer<AppStrings> localizer,
 		Func<Task> createListAsync,
 		Func<ShoppingListCardViewModel?, Task> openListAsync,
-		Func<ShoppingListCardViewModel?, Task> editListAsync,
+		Func<ShoppingListCardViewModel?, Task> saveListAsync,
 		Func<ShoppingListCardViewModel?, Task> archiveListAsync,
 		Func<ShoppingListCardViewModel?, Task> unarchiveListAsync,
 		Func<ShoppingListCardViewModel?, Task> removeArchivedListAsync)
@@ -28,6 +28,10 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		Description = localizer["Shopping.HomeDescription"].Value;
 		CreateListText = localizer["Shopping.AddNewList"].Value;
 		EditText = localizer["Common.Edit"].Value;
+		SaveText = localizer["Common.Save"].Value;
+		CancelText = localizer["Common.Cancel"].Value;
+		ListNamePlaceholder = localizer["Shopping.ListNamePlaceholder"].Value;
+		DescriptionPlaceholder = localizer["Shopping.DescriptionPlaceholder"].Value;
 		ArchiveText = localizer["Common.Archive"].Value;
 		UnarchiveText = localizer["Common.Unarchive"].Value;
 		RemoveText = localizer["Common.Remove"].Value;
@@ -37,7 +41,9 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 		CreateListCommand = new Command(async () => await createListAsync());
 		OpenListCommand = new Command<ShoppingListCardViewModel?>(async list => await openListAsync(list));
-		EditListCommand = new Command<ShoppingListCardViewModel?>(async list => await editListAsync(list));
+		EditListCommand = new Command<ShoppingListCardViewModel?>(BeginListEdit);
+		SaveListCommand = new Command<ShoppingListCardViewModel?>(async list => await saveListAsync(list));
+		CancelListEditCommand = new Command<ShoppingListCardViewModel?>(list => list?.CancelEdit());
 		ArchiveListCommand = new Command<ShoppingListCardViewModel?>(async list => await archiveListAsync(list));
 		UnarchiveListCommand = new Command<ShoppingListCardViewModel?>(async list => await unarchiveListAsync(list));
 		RemoveArchivedListCommand = new Command<ShoppingListCardViewModel?>(async list => await removeArchivedListAsync(list));
@@ -51,7 +57,13 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	public bool IsVisible
 	{
 		get => isVisible;
-		set => SetProperty(ref isVisible, value);
+		set
+		{
+			if (SetProperty(ref isVisible, value) && !value)
+			{
+				CancelListEdits();
+			}
+		}
 	}
 
 	public bool IsActiveEmptyVisible
@@ -94,6 +106,14 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 	public string EditText { get; }
 
+	public string SaveText { get; }
+
+	public string CancelText { get; }
+
+	public string ListNamePlaceholder { get; }
+
+	public string DescriptionPlaceholder { get; }
+
 	public string ArchiveText { get; }
 
 	public string UnarchiveText { get; }
@@ -110,6 +130,10 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 	public ICommand EditListCommand { get; }
 
+	public ICommand SaveListCommand { get; }
+
+	public ICommand CancelListEditCommand { get; }
+
 	public ICommand ArchiveListCommand { get; }
 
 	public ICommand UnarchiveListCommand { get; }
@@ -120,21 +144,67 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 
 	public void SetLists(IReadOnlyList<ShoppingList> lists)
 	{
-		var cards = lists.Select(list => new ShoppingListCardViewModel(list, listSummaryFormat)).ToList();
-		ReplaceCollection(ActiveLists, cards.Where(card => !card.Archived));
-		ReplaceCollection(ArchivedLists, cards.Where(card => card.Archived));
+		var existingCards = ActiveLists.Concat(ArchivedLists).ToDictionary(card => card.List.Id);
+		var cards = lists.Select(list =>
+		{
+			if (existingCards.TryGetValue(list.Id, out var card))
+			{
+				card.UpdateList(list);
+				return card;
+			}
+
+			return new ShoppingListCardViewModel(list, listSummaryFormat);
+		}).ToList();
+		UpdateCollection(ActiveLists, cards.Where(card => !card.Archived).ToList());
+		UpdateCollection(ArchivedLists, cards.Where(card => card.Archived).ToList());
 
 		IsActiveEmptyVisible = ActiveLists.Count == 0;
 		IsArchivedHeadingVisible = ArchivedLists.Count > 0;
 		ArchivedHeadingText = $"{ArchivedHeading} ({ArchivedLists.Count})";
 	}
 
-	private static void ReplaceCollection<T>(ObservableCollection<T> target, IEnumerable<T> items)
+	private void BeginListEdit(ShoppingListCardViewModel? list)
 	{
-		target.Clear();
-		foreach (var item in items)
+		if (list is null)
 		{
-			target.Add(item);
+			return;
+		}
+
+		CancelListEdits();
+		list.BeginEdit();
+	}
+
+	private void CancelListEdits()
+	{
+		foreach (var card in ActiveLists.Concat(ArchivedLists))
+		{
+			card.CancelEdit();
+		}
+	}
+
+	private static void UpdateCollection<T>(ObservableCollection<T> target, IReadOnlyList<T> items)
+	{
+		for (var index = 0; index < items.Count; index++)
+		{
+			if (index < target.Count && EqualityComparer<T>.Default.Equals(target[index], items[index]))
+			{
+				continue;
+			}
+
+			var existingIndex = target.IndexOf(items[index]);
+			if (existingIndex >= 0)
+			{
+				target.Move(existingIndex, index);
+			}
+			else
+			{
+				target.Insert(index, items[index]);
+			}
+		}
+
+		while (target.Count > items.Count)
+		{
+			target.RemoveAt(target.Count - 1);
 		}
 	}
 }

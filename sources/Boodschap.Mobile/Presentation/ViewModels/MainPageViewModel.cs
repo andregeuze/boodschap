@@ -80,7 +80,7 @@ public sealed class MainPageViewModel : ObservableObject
 			localizer,
 			CreateListAsync,
 			OpenListAsync,
-			EditOverviewListAsync,
+			SaveOverviewListAsync,
 			ArchiveOverviewListAsync,
 			UnarchiveListAsync,
 			RemoveArchivedListAsync);
@@ -651,9 +651,26 @@ public sealed class MainPageViewModel : ObservableObject
 		});
 	}
 
-	private Task EditOverviewListAsync(ShoppingListCardViewModel? listCard)
+	private async Task SaveOverviewListAsync(ShoppingListCardViewModel? listCard)
 	{
-		return EditListAsync(listCard?.List);
+		if (listCard is null || !listCard.CanSave)
+		{
+			return;
+		}
+
+		await RunBusyActionAsync(async () =>
+		{
+			var updated = await shoppingListService.UpdateListDetailsAsync(listCard.List.Id, listCard.EditableName, listCard.EditableDescription);
+			if (updated is null)
+			{
+				await LoadOverviewAsync();
+				ShowStatus(localizer["Shopping.ListNotFoundDescription"], isError: true);
+				return;
+			}
+
+			listCard.CancelEdit();
+			await LoadOverviewAsync();
+		});
 	}
 
 	private Task EditCurrentListAsync()
