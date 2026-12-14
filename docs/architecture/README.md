@@ -75,7 +75,7 @@ At startup the host:
 2. Registers the Authentication feature through `AddAuthenticationFeature(sqliteConnectionString)`.
 3. Registers the Shopping Lists feature through `AddShoppingListsFeature(sqliteConnectionString)`.
 4. Registers Nutrition and Recipes through their feature module extension methods and applies their configured feature flags. The Updates feature is Android-only and is not registered by the web host.
-5. Runs the Authentication, Shopping Lists, and enabled Nutrition initializers before serving requests.
+5. Runs the Authentication, Shopping Lists, and enabled Nutrition and Recipes initializers before serving requests.
 6. Maps cookie authentication endpoints, feature-owned bearer-authenticated JSON APIs, the Shopping Lists store-change SignalR hub, and its access-key-authenticated MCP endpoint.
 7. Maps the Blazor app shell with `InteractiveServer` render mode.
 8. Registers every feature assembly for Razor endpoint discovery; `Components/Routes.razor` registers the same assemblies with the Blazor router.
@@ -107,7 +107,7 @@ Authentication      -> Shared
 ShoppingLists       -> Shared
 Updates             -> Shared
 Nutrition           -> Shared + Authentication.Application
-Recipes             -> Shared + Nutrition.Application/Domain
+Recipes             -> Shared + ShoppingLists.Application
 Shared              -> no features
 ```
 
@@ -177,6 +177,7 @@ The application uses one SQLite database file, but persistence is sliced by feat
 - Authentication uses its own `AuthenticationDbContext`.
 - Shopping Lists uses its own `BoodschapDbContext`.
 - Nutrition uses its own `NutritionDbContext` when the feature is enabled.
+- Recipes uses its own `RecipesDbContext` when the feature is enabled, persisting recipe titles, photos, ordered ingredients, servings, and cooking instructions.
 - Each feature owns its EF Core migrations history table.
 - The intended design does not rely on the default `__EFMigrationsHistory` table.
 
@@ -185,6 +186,7 @@ Current migration-history ownership:
 - Authentication: `__AuthenticationMigrationsHistory`
 - Shopping Lists: `__ShoppingListsMigrationsHistory`
 - Nutrition: `__NutritionMigrationsHistory`
+- Recipes: `__RecipesMigrationsHistory`
 
 This keeps schema evolution scoped to the feature that owns it, even though both features share the same SQLite file.
 
@@ -200,13 +202,13 @@ The authentication store also persists the ASP.NET Core data-protection key ring
 
 ## Native Mobile Client
 
-`sources/Boodschap.Mobile/` is a .NET MAUI Blazor Hybrid client that reuses the Authentication, Shopping Lists, Updates, and Shared Razor surfaces. Its authoritative backend defaults to `https://boodschap.geuze.dev/` and must use HTTPS.
+`sources/Boodschap.Mobile/` is a native .NET MAUI client that reuses feature application contracts. Its Release backend defaults to `https://boodschap.geuze.dev/` and must use HTTPS; Debug permits the loopback development backend on port 5091.
 
 - It does not register feature DbContexts, repositories, SQLite initializers, or local authentication persistence.
 - Authentication uses Data Protection-backed opaque bearer access and refresh tokens stored in platform SecureStorage.
 - Shopping-list operations use the feature-owned `HttpShoppingListService` adapter.
 - Store changes arrive through the authenticated `/hubs/store-changes` SignalR hub and are translated into the process-local `StoreChangeNotifier`.
-- Nutrition and Recipes routes are disabled in the native client. The Android-only Updates feature (`AddAndroidUpdatesFeature`) is shown on its own native Updates screen; the web app has no update check because Docker deployments update it.
+- Nutrition and Recipes have native screens. Recipes saves and reloads the same authoritative recipe store through `RecipeApiClient`, implementing `IRecipeService`; no recipe data is persisted locally. The Android-only Updates feature (`AddAndroidUpdatesFeature`) is shown on its own native Updates screen; the web app has no update check because Docker deployments update it.
 - The hosted Blazor Server application continues to use cookie authentication as its default scheme.
 
 ## GitHub Copilot MCP

@@ -30,6 +30,21 @@ public sealed class HttpShoppingListService(HttpClient httpClient) : IShoppingLi
 		return ToDomain((await response.Content.ReadFromJsonAsync<ShoppingListResponse>(cancellationToken))!);
 	}
 
+	public async Task<ShoppingList> CreateListWithItemsAsync(string name, string description, IReadOnlyList<string> items, CancellationToken cancellationToken = default)
+	{
+		using var response = await httpClient.PostAsJsonAsync(BasePath, new CreateShoppingListRequest(name, description, items), cancellationToken);
+		response.EnsureSuccessStatusCode();
+		var list = await response.Content.ReadFromJsonAsync<ShoppingListResponse>(cancellationToken)
+			?? throw new InvalidDataException("The shopping list API returned no created list.");
+		if (list.Items is null || !list.Items.Select(item => item.Name).SequenceEqual(items.Select(item => item.Trim()), StringComparer.Ordinal)
+			|| list.Items.Any(item => item.IsDone))
+		{
+			throw new InvalidDataException("The shopping list API did not create all requested items.");
+		}
+
+		return ToDomain(list);
+	}
+
 	public Task<ShoppingList?> UpdateListDetailsAsync(int listId, string name, string description, CancellationToken cancellationToken = default)
 	{
 		return SendForOptionalListAsync(HttpMethod.Put, $"{BasePath}/{listId}", new UpdateShoppingListRequest(name, description), cancellationToken);

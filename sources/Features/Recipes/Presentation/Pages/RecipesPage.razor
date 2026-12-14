@@ -1,21 +1,35 @@
 @page "/recipes"
 @attribute [Authorize]
+@implements IDisposable
 @using Boodschap.Features.Recipes.Application
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.Data.Sqlite
+@using Microsoft.EntityFrameworkCore
+@inject IRecipeService Recipes
+@inject IRecipeShoppingListService RecipeShoppingLists
 @inject ILogger<RecipesPage> Logger
 @inject IStringLocalizer<AppStrings> Localizer
+@inject NavigationManager Navigation
 
 <PageTitle>@Text("Recipes.PageTitle")</PageTitle>
 
 <section class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-	<h1 class="text-sm font-semibold uppercase tracking-[0.28em] text-emerald-500 dark:text-emerald-400">@Text("Recipes.PageTitle")</h1>
-	<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.TemporaryNotice")</p>
+	<div class="flex items-center justify-between gap-3">
+		<h1 class="text-sm font-semibold uppercase tracking-[0.28em] text-emerald-500 dark:text-emerald-400">@Text("Recipes.PageTitle")</h1>
+		<button type="button" disabled="@(!CanEdit)" @onclick="NewRecipe"
+				class="h-11 rounded-2xl border border-neutral-200 bg-white px-4 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10">@Text("Recipes.CreateRecipe")</button>
+	</div>
+	@if (status is not null)
+	{
+		<p role="@(statusIsError ? "alert" : "status")" class="mt-4 text-sm @(statusIsError ? "text-rose-600 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-200")">@status</p>
+	}
 
+	<fieldset disabled="@(!CanEdit)" class="min-w-0">
 	<div class="mt-5 rounded-3xl border border-neutral-200 bg-white p-5 dark:border-white/10 dark:bg-neutral-900">
 		<label for="recipe-title" class="sr-only">@Text("Recipes.TitleLabel")</label>
 		<input id="recipe-title" type="text" maxlength="120" placeholder="@Text("Recipes.TitlePlaceholder")"
 			   class="h-14 w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 text-2xl font-bold text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 dark:border-white/10 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
-			   @bind="draft.Title" @bind:event="oninput" />
+			   @bind="draft.Title" @bind:event="oninput" @bind:after="ClearStatus" />
 
 		<div class="mt-6 flex flex-col items-center">
 			<label class="relative flex h-44 w-44 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-100 text-neutral-500 focus-within:ring-2 focus-within:ring-emerald-400 dark:border-white/10 dark:bg-neutral-950 dark:text-neutral-400">
@@ -47,6 +61,18 @@
 		</div>
 
 		<div class="mt-8 border-t border-neutral-200 pt-6 dark:border-white/10">
+			<label for="recipe-servings" class="block text-lg font-semibold text-neutral-950 dark:text-neutral-100">@Text("Recipes.ServingsLabel")</label>
+			<input id="recipe-servings" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+				   aria-invalid="@(servingsError is not null)" aria-describedby="@(servingsError is not null ? "recipe-servings-error" : null)"
+				   class="mt-3 h-11 w-28 rounded-2xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-neutral-950 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+				   @bind="draft.ServingsInput" @bind:event="oninput" @bind:after="ClearServingsError" />
+			@if (servingsError is not null)
+			{
+				<p id="recipe-servings-error" role="alert" class="mt-2 text-sm text-rose-600 dark:text-rose-300">@servingsError</p>
+			}
+		</div>
+
+		<div class="mt-8 border-t border-neutral-200 pt-6 dark:border-white/10">
 			<h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">@Text("Recipes.IngredientsTitle")</h2>
 			@if (draft.Ingredients.Count == 0)
 			{
@@ -61,12 +87,12 @@
 							<input type="checkbox" checked="@ingredient.IsChecked"
 								   aria-label="@Localizer["Recipes.CheckIngredient", ingredient.Name]"
 								   class="h-5 w-5 shrink-0 rounded border-neutral-400 accent-emerald-400"
-								   @onchange="() => draft.ToggleIngredient(ingredient.Id)" />
+								   @onchange="() => ToggleIngredient(ingredient.Id)" />
 							<span class="min-w-0 flex-1 break-words text-sm @(ingredient.IsChecked ? "text-neutral-400 line-through dark:text-neutral-500" : "text-neutral-800 dark:text-neutral-100")">@ingredient.Name</span>
 							<button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-neutral-500 ring-1 ring-neutral-200 transition hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 dark:text-neutral-400 dark:ring-white/10 dark:hover:bg-white/10"
 									aria-label="@Localizer["Recipes.RemoveIngredient", ingredient.Name]"
 									title="@Localizer["Recipes.RemoveIngredient", ingredient.Name]"
-									@onclick="() => draft.RemoveIngredient(ingredient.Id)">
+									@onclick="() => RemoveIngredient(ingredient.Id)">
 								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 									<path d="M6 7h12M10 7V5h4v2m-7 0 1 12h8l1-12M10 10v6m4-6v6" stroke-linecap="round" stroke-linejoin="round" />
 								</svg>
@@ -93,27 +119,271 @@
 				<p role="alert" class="mt-2 text-sm text-rose-600 dark:text-rose-300">@ingredientError</p>
 			}
 		</div>
+
+		<div class="mt-8 border-t border-neutral-200 pt-6 dark:border-white/10">
+			<label for="recipe-instructions" class="block text-lg font-semibold text-neutral-950 dark:text-neutral-100">@Text("Recipes.MethodTitle")</label>
+			<div class="mt-3 grid min-w-0">
+				<div aria-hidden="true" class="invisible col-start-1 row-start-1 min-h-32 min-w-0 whitespace-pre-wrap break-words border border-transparent px-3 py-2 text-sm">@draft.Instructions&#8203;</div>
+				<textarea id="recipe-instructions" rows="1" maxlength="@SaveRecipeRequest.MaxInstructionsLength"
+						  placeholder="@Text("Recipes.InstructionsPlaceholder")"
+						  class="col-start-1 row-start-1 h-full min-h-32 w-full resize-none overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 dark:border-white/10 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+						  @bind="draft.Instructions" @bind:event="oninput" @bind:after="ClearStatus"></textarea>
+			</div>
+		</div>
+		<div class="mt-6 flex flex-col items-start gap-3">
+			<button id="recipe-save" type="button" disabled="@(!CanSave)" @onclick="SaveAsync"
+					class="h-11 rounded-2xl bg-emerald-400 px-4 text-sm font-semibold text-neutral-950 transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-50">@Text("Common.Save")</button>
+			<button id="recipe-shopping-list" type="button" disabled="@(!CanSave)" @onclick="CreateShoppingListAsync"
+					class="min-h-11 rounded-2xl border border-neutral-200 bg-white px-4 py-2 text-left text-sm font-semibold text-neutral-950 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10">@Text("Recipes.CreateShoppingList")</button>
+		</div>
+	</div>
+	</fieldset>
+
+	<div class="mt-6">
+		<h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">@Text("Recipes.SavedRecipes")</h2>
+		@if (isBusy)
+		{
+			<p role="status" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.Loading")</p>
+		}
+		else if (savedRecipes.Count == 0 && !loadFailed)
+		{
+			<p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">@Text("Recipes.NoSavedRecipes")</p>
+		}
+		@if (loadFailed)
+		{
+			<button type="button" @onclick="LoadRecipesAsync" class="mt-3 text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400">@Text("Reconnect.Retry")</button>
+		}
+		<div class="mt-3 flex flex-col gap-3">
+			@foreach (var recipe in savedRecipes)
+			{
+				<button @key="recipe.Id" type="button" disabled="@(!CanEdit)"
+						aria-label="@Localizer["Recipes.EditRecipe", recipe.Title]"
+						@onclick="() => OpenRecipeAsync(recipe.Id)"
+						class="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-left transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-50 dark:border-white/10 dark:bg-neutral-900 dark:hover:bg-white/10">
+					<span class="min-w-0 break-words text-lg font-semibold text-neutral-950 dark:text-white">@recipe.Title</span>
+					<span class="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">@Localizer["Recipes.SavedIngredientCount", recipe.IngredientCount]</span>
+				</button>
+			}
+		</div>
 	</div>
 </section>
 
 @code {
-	private readonly RecipeDraft draft = new();
+	private readonly CancellationTokenSource lifetime = new();
+	private RecipeDraft draft = new();
+	private RecipePhoto? photo;
+	private IReadOnlyList<RecipeSummaryResponse> savedRecipes = [];
+	private bool isBusy;
+	private bool loadFailed;
+	private string? status;
+	private bool statusIsError;
 	private string ingredientInput = string.Empty;
 	private string? ingredientError;
+	private string? servingsError;
 	private string? photoUrl;
 	private string? photoError;
 	private bool isLoadingPhoto;
 	private int photoInputVersion;
+	private bool CanEdit => !isBusy && !isLoadingPhoto;
+	private bool CanSave => CanEdit && !string.IsNullOrWhiteSpace(draft.Title);
 
 	private string Text(string key) => Localizer[key].Value;
 
+	protected override Task OnInitializedAsync() => LoadRecipesAsync();
+
+	private async Task LoadRecipesAsync()
+	{
+		if (isBusy)
+		{
+			return;
+		}
+
+		isBusy = true;
+		loadFailed = false;
+		try
+		{
+			savedRecipes = await Recipes.GetRecipesAsync(lifetime.Token);
+		}
+		catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+		{
+		}
+		catch (Exception exception) when (exception is SqliteException or DbUpdateException or IOException)
+		{
+			Logger.LogError(exception, "Could not load saved recipes.");
+			loadFailed = true;
+			SetStatus("Recipes.LoadFailed", isError: true);
+		}
+		finally
+		{
+			isBusy = false;
+		}
+	}
+
+	private async Task OpenRecipeAsync(int id)
+	{
+		if (!CanEdit)
+		{
+			return;
+		}
+
+		isBusy = true;
+		ClearStatus();
+		try
+		{
+			var recipe = await Recipes.GetRecipeAsync(id, lifetime.Token);
+			if (recipe is null)
+			{
+				SetStatus("Recipes.NotFound", isError: true);
+				return;
+			}
+
+			draft.Load(recipe);
+			photo = recipe.Photo;
+			photoUrl = ToPhotoUrl(photo);
+			ingredientInput = string.Empty;
+			ingredientError = photoError = servingsError = null;
+			photoInputVersion++;
+		}
+		catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+		{
+		}
+		catch (Exception exception) when (exception is SqliteException or DbUpdateException or IOException)
+		{
+			Logger.LogError(exception, "Could not open recipe {RecipeId}.", id);
+			SetStatus("Recipes.LoadFailed", isError: true);
+		}
+		finally
+		{
+			isBusy = false;
+		}
+	}
+
+	private Task SaveAsync() => SaveAsync(createShoppingList: false);
+
+	private Task CreateShoppingListAsync() => SaveAsync(createShoppingList: true);
+
+	private async Task SaveAsync(bool createShoppingList)
+	{
+		if (!CanEdit)
+		{
+			return;
+		}
+
+		if (createShoppingList && !string.IsNullOrWhiteSpace(ingredientInput))
+		{
+			AddIngredient();
+			if (ingredientError is not null)
+			{
+				return;
+			}
+		}
+
+		var request = draft.CreateSaveRequest(photo);
+		var errors = request.GetValidationErrors();
+		if (errors.ContainsKey(nameof(SaveRecipeRequest.Servings)))
+		{
+			servingsError = Text("Recipes.InvalidServings");
+			return;
+		}
+
+		if (errors.Count > 0)
+		{
+			SetStatus("Recipes.InvalidRecipe", isError: true);
+			return;
+		}
+
+		isBusy = true;
+		ClearStatus();
+		var errorKey = "Recipes.SaveFailed";
+		try
+		{
+			var saved = draft.Id is { } id
+				? await Recipes.UpdateRecipeAsync(id, request, lifetime.Token)
+				: await Recipes.CreateRecipeAsync(request, lifetime.Token);
+			if (saved is null)
+			{
+				SetStatus("Recipes.NotFound", isError: true);
+				return;
+			}
+
+			draft.Load(saved);
+			savedRecipes = savedRecipes.Where(recipe => recipe.Id != saved.Id)
+				.Append(new RecipeSummaryResponse(saved.Id, saved.Title, saved.Ingredients.Count))
+				.OrderBy(recipe => recipe.Title).ThenBy(recipe => recipe.Id).ToArray();
+			if (createShoppingList)
+			{
+				errorKey = "Recipes.ShoppingListFailed";
+				var listId = await RecipeShoppingLists.CreateAsync(saved, lifetime.Token);
+				Navigation.NavigateTo($"/lists/{listId}");
+			}
+			else
+			{
+				SetStatus("Recipes.Saved");
+			}
+		}
+		catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+		{
+		}
+		catch (Exception exception) when (exception is SqliteException or DbUpdateException or IOException or InvalidOperationException)
+		{
+			Logger.LogError(exception, "Could not complete the recipe operation.");
+			SetStatus(errorKey, isError: true);
+		}
+		finally
+		{
+			isBusy = false;
+		}
+	}
+
+	private void NewRecipe()
+	{
+		draft = new RecipeDraft();
+		photo = null;
+		photoUrl = null;
+		ingredientInput = string.Empty;
+		ingredientError = photoError = servingsError = null;
+		photoInputVersion++;
+		ClearStatus();
+	}
+
+	private void SetStatus(string key, bool isError = false)
+	{
+		status = Text(key);
+		statusIsError = isError;
+	}
+
+	private void ClearStatus() => status = null;
+
+	private void ClearServingsError()
+	{
+		servingsError = null;
+		ClearStatus();
+	}
+
+	private static string? ToPhotoUrl(RecipePhoto? photo) =>
+		photo is null ? null : $"data:{photo.ContentType};base64,{Convert.ToBase64String(photo.Bytes)}";
+
+	private void ToggleIngredient(int id)
+	{
+		draft.ToggleIngredient(id);
+		ClearStatus();
+	}
+
+	private void RemoveIngredient(int id)
+	{
+		draft.RemoveIngredient(id);
+		ClearStatus();
+	}
+
 	private void AddIngredient()
 	{
+		ClearStatus();
 		var result = draft.AddIngredient(ingredientInput);
 		ingredientError = result switch
 		{
 			AddIngredientResult.Empty => Text("Recipes.IngredientRequired"),
 			AddIngredientResult.Duplicate => Text("Recipes.IngredientDuplicate"),
+			AddIngredientResult.TooLong => Text("Recipes.IngredientTooLong"),
 			_ => null
 		};
 		if (result == AddIngredientResult.Added)
@@ -124,6 +394,7 @@
 
 	private async Task SelectPhotoAsync(InputFileChangeEventArgs args)
 	{
+		var cancellationToken = lifetime.Token;
 		isLoadingPhoto = true;
 		photoError = null;
 		try
@@ -135,8 +406,12 @@
 			}
 
 			await using var stream = file.OpenReadStream(RecipePhoto.MaxBytes);
-			var photo = await RecipePhoto.ReadAsync(stream, file.ContentType);
-			photoUrl = $"data:{photo.ContentType};base64,{Convert.ToBase64String(photo.Bytes)}";
+			photo = await RecipePhoto.ReadAsync(stream, file.ContentType, cancellationToken);
+			photoUrl = ToPhotoUrl(photo);
+			ClearStatus();
+		}
+		catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+		{
 		}
 		catch (InvalidDataException)
 		{
@@ -155,8 +430,16 @@
 
 	private void RemovePhoto()
 	{
+		photo = null;
 		photoUrl = null;
 		photoError = null;
 		photoInputVersion++;
+		ClearStatus();
+	}
+
+	public void Dispose()
+	{
+		lifetime.Cancel();
+		lifetime.Dispose();
 	}
 }

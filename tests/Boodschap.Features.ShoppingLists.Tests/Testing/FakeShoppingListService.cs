@@ -44,6 +44,9 @@ public sealed class FakeShoppingListService(IEnumerable<ShoppingList>? shoppingL
 	}
 
 	public Task<ShoppingList> CreateListAsync(string name, string description, CancellationToken cancellationToken = default)
+		=> CreateListWithItemsAsync(name, description, [], cancellationToken);
+
+	public Task<ShoppingList> CreateListWithItemsAsync(string name, string description, IReadOnlyList<string> items, CancellationToken cancellationToken = default)
 	{
 		var normalizedName = name.Trim();
 		var normalizedDescription = description.Trim();
@@ -57,8 +60,18 @@ public sealed class FakeShoppingListService(IEnumerable<ShoppingList>? shoppingL
 			Description = normalizedDescription,
 			Archived = false,
 			SortOrder = storedLists.Count == 0 ? 0 : storedLists.Min(list => list.SortOrder) - 1,
-			Items = []
+			Items = items.Select((item, index) => new ShoppingListItem
+			{
+				Id = nextItemId++,
+				Name = item.Trim(),
+				SortOrder = index
+			}).ToList()
 		};
+
+		foreach (var item in shoppingList.Items)
+		{
+			item.ShoppingListId = shoppingList.Id;
+		}
 
 		storedLists.Add(shoppingList);
 		return Task.FromResult(CloneList(shoppingList));

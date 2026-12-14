@@ -1,11 +1,31 @@
 using Boodschap.Features.ShoppingLists.Domain;
 using Boodschap.Features.ShoppingLists.Infrastructure.Persistence;
 using Boodschap.Features.ShoppingLists.Tests.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Boodschap.Features.ShoppingLists.Tests;
 
 public sealed class ShoppingListRepositoryTests
 {
+	[Fact]
+	public async Task CreateListWithItems_PersistsOrderedItemsAtomically()
+	{
+		await using var harness = await ShoppingListsSqliteTestHarness.CreateAsync();
+		var repository = new ShoppingListRepository(harness.DbContextFactory);
+		var created = await repository.CreateListWithItemsAsync("  Soep  ", "", ["  Ui  ", "Tomaat"]);
+
+		var persisted = await harness.GetListAsync(created.Id);
+		Assert.Equal("Soep", persisted!.Name);
+		Assert.Equal(["Ui", "Tomaat"], persisted.Items.OrderBy(item => item.SortOrder).Select(item => item.Name));
+		Assert.All(persisted.Items, item => Assert.False(item.IsDone));
+
+		await using var db = await harness.DbContextFactory.CreateDbContextAsync();
+		await db.Database.ExecuteSqlRawAsync(
+			"CREATE TRIGGER RejectBadItem BEFORE INSERT ON ShoppingListItems WHEN NEW.Name = 'bad' BEGIN SELECT RAISE(ABORT, 'rejected'); END");
+		await Assert.ThrowsAsync<DbUpdateException>(() => repository.CreateListWithItemsAsync("Other", "", ["Good", "bad"]));
+		Assert.Single(await repository.GetListsAsync());
+	}
+
 	[Fact]
 	public async Task GetListsAsync_ReturnsMostRecentlyUpdatedListFirst()
 	{

@@ -16,7 +16,7 @@ public sealed class ArchitectureTests
 		new(typeof(AuthenticationModule).Assembly, "Boodschap.Features.Authentication", []),
 		new(typeof(ShoppingListsModule).Assembly, "Boodschap.Features.ShoppingLists", []),
 		new(typeof(NutritionModule).Assembly, "Boodschap.Features.Nutrition", ["Boodschap.Features.Authentication"]),
-		new(typeof(RecipesModule).Assembly, "Boodschap.Features.Recipes", ["Boodschap.Features.Nutrition"]),
+		new(typeof(RecipesModule).Assembly, "Boodschap.Features.Recipes", ["Boodschap.Features.ShoppingLists"]),
 		new(typeof(UpdatesModule).Assembly, "Boodschap.Features.Updates", [])
 	];
 

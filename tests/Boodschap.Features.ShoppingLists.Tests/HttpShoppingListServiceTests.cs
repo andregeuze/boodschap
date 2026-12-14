@@ -9,6 +9,20 @@ namespace Boodschap.Features.ShoppingLists.Tests;
 public sealed class HttpShoppingListServiceTests
 {
 	[Fact]
+	public async Task CreateListWithItems_SendsAllItemsAndRejectsAnIncompleteResponse()
+	{
+		var handler = new StubHttpMessageHandler(async request =>
+		{
+			var body = await request.Content!.ReadFromJsonAsync<JsonElement>();
+			Assert.Equal(["Ui", "Tomaat"], body.GetProperty("items").EnumerateArray().Select(item => item.GetString()));
+			return Json(HttpStatusCode.Created, ListJson(5));
+		});
+		var service = CreateService(handler);
+
+		await Assert.ThrowsAsync<InvalidDataException>(() => service.CreateListWithItemsAsync("Soep", "", ["Ui", "Tomaat"]));
+	}
+
+	[Fact]
 	public async Task GetListsAsync_MapsTransportDtosToDomainModels()
 	{
 		var handler = new StubHttpMessageHandler(_ => Json(HttpStatusCode.OK, """

@@ -70,6 +70,7 @@ public sealed class MainPageViewModel : ObservableObject
 		this.localizer = localizer;
 		this.dialogService = dialogService;
 		Recipes = recipes;
+		Recipes.ShoppingListCreated += OpenRecipeShoppingListAsync;
 		Nutrition = nutrition;
 		Updates = updates;
 
@@ -635,6 +636,13 @@ public sealed class MainPageViewModel : ObservableObject
 			await LoadCurrentListAsync(createdList.Id);
 		});
 	}
+
+	private Task OpenRecipeShoppingListAsync(int listId) => RunNavigationActionAsync(async () =>
+	{
+		PushCurrentView();
+		currentListId = listId;
+		await LoadCurrentListAsync(listId);
+	});
 
 	private async Task OpenListAsync(ShoppingListCardViewModel? listCard)
 	{

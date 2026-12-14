@@ -69,6 +69,21 @@ public sealed class ShoppingListServiceTests
 	}
 
 	[Fact]
+	public async Task CreateListWithItems_NotifiesOnceAfterCreation()
+	{
+		var repository = new FakeShoppingListRepository { CreatedList = new ShoppingList { Id = 42, Name = "Soep" } };
+		var notifier = new StoreChangeNotifier();
+		var changes = new List<StoreChange>();
+		notifier.Changed += change => { changes.Add(change); return Task.CompletedTask; };
+		var service = new ShoppingListService(repository, notifier);
+
+		await service.CreateListWithItemsAsync("Soep", "", ["Ui", "Tomaat"]);
+
+		Assert.Equal(["Ui", "Tomaat"], repository.LastCreatedItems);
+		Assert.Equal(42, Assert.Single(changes).ListId);
+	}
+
+	[Fact]
 	public async Task RemoveArchivedListAsync_NotifiesRemovedListId()
 	{
 		var repository = new FakeShoppingListRepository
@@ -178,6 +193,7 @@ public sealed class ShoppingListServiceTests
 
 		public string? LastCreatedName { get; private set; }
 		public string? LastCreatedDescription { get; private set; }
+		public IReadOnlyList<string>? LastCreatedItems { get; private set; }
 		public string? LastUpdatedName { get; private set; }
 		public string? LastUpdatedDescription { get; private set; }
 		public int? LastRenamedItemId { get; private set; }
@@ -197,6 +213,14 @@ public sealed class ShoppingListServiceTests
 		{
 			LastCreatedName = name;
 			LastCreatedDescription = description;
+			return Task.FromResult(CreatedList);
+		}
+
+		public Task<ShoppingList> CreateListWithItemsAsync(string name, string description, IReadOnlyList<string> items, CancellationToken cancellationToken = default)
+		{
+			LastCreatedName = name;
+			LastCreatedDescription = description;
+			LastCreatedItems = items;
 			return Task.FromResult(CreatedList);
 		}
 

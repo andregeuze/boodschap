@@ -24,6 +24,13 @@ public sealed class ShoppingListService(
 		return shoppingList;
 	}
 
+	public async Task<ShoppingList> CreateListWithItemsAsync(string name, string description, IReadOnlyList<string> items, CancellationToken cancellationToken = default)
+	{
+		var shoppingList = await shoppingListRepository.CreateListWithItemsAsync(name, description, items, cancellationToken);
+		await storeChangeNotifier.NotifyChangedAsync(new StoreChange(shoppingList.Id));
+		return shoppingList;
+	}
+
 	public Task<ShoppingList?> UpdateListDetailsAsync(int listId, string name, string description, CancellationToken cancellationToken = default)
 	{
 		return ExecuteMutationAsync(

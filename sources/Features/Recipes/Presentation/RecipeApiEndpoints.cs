@@ -3,6 +3,8 @@ using Boodschap.Features.Recipes.Application;
 using Boodschap.Shared.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Boodschap.Features.Recipes.Presentation;
 
@@ -14,7 +16,63 @@ public static class RecipeApiEndpoints
 			.WithTags("Recipes")
 			.RequireAuthorization(new AuthorizationPolicyBuilder(ApiAuthenticationDefaults.BearerScheme)
 				.RequireAuthenticatedUser()
-				.Build());
+				.Build())
+			.AddEndpointFilter(async (context, next) =>
+			{
+				try
+				{
+					return await next(context);
+				}
+				catch (Exception exception) when (exception is SqliteException or DbUpdateException)
+				{
+					context.HttpContext.RequestServices.GetRequiredService<ILogger<RecipeApiLog>>()
+						.LogError(exception, "Recipe storage is unavailable.");
+					return TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable);
+				}
+			})
+			.ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+		group.MapGet("/", async (IRecipeService service, CancellationToken cancellationToken) =>
+			TypedResults.Ok(await service.GetRecipesAsync(cancellationToken)))
+			.WithName("GetRecipes").WithSummary("Lists saved recipes without their photo payloads.")
+			.WithDescription("Returns titles and ingredient counts for the saved recipe overview.")
+			.Produces(StatusCodes.Status401Unauthorized);
+		group.MapGet("/{id:int}", async Task<Results<Ok<RecipeResponse>, NotFound>> (
+			int id, IRecipeService service, CancellationToken cancellationToken) =>
+		{
+			var recipe = await service.GetRecipeAsync(id, cancellationToken);
+			return recipe is null ? TypedResults.NotFound() : TypedResults.Ok(recipe);
+		}).WithName("GetRecipe").WithSummary("Loads a saved recipe for editing.")
+			.WithDescription("Returns the title, ordered ingredients with check states, optional photo, servings, and cooking instructions.")
+			.Produces(StatusCodes.Status401Unauthorized);
+		group.MapPost("/", async Task<Results<Created<RecipeResponse>, ValidationProblem>> (
+			SaveRecipeRequest request, IRecipeService service, CancellationToken cancellationToken) =>
+		{
+			var errors = request.GetValidationErrors();
+			if (errors.Count > 0)
+			{
+				return TypedResults.ValidationProblem(errors);
+			}
+
+			var recipe = await service.CreateRecipeAsync(request, cancellationToken);
+			return TypedResults.Created($"/api/recipes/{recipe.Id}", recipe);
+		}).WithName("CreateRecipe").WithSummary("Saves a recipe with ingredients, photo, servings, and cooking instructions.")
+			.WithDescription("Validates the complete recipe before saving it atomically and returning its resource location.")
+			.Produces(StatusCodes.Status401Unauthorized);
+		group.MapPut("/{id:int}", async Task<Results<Ok<RecipeResponse>, NotFound, ValidationProblem>> (
+			int id, SaveRecipeRequest request, IRecipeService service, CancellationToken cancellationToken) =>
+		{
+			var errors = request.GetValidationErrors();
+			if (errors.Count > 0)
+			{
+				return TypedResults.ValidationProblem(errors);
+			}
+
+			var recipe = await service.UpdateRecipeAsync(id, request, cancellationToken);
+			return recipe is null ? TypedResults.NotFound() : TypedResults.Ok(recipe);
+		}).WithName("UpdateRecipe").WithSummary("Replaces the editable contents of a saved recipe.")
+			.WithDescription("Atomically updates the recipe without changing its identity. Omitted servings or instructions retain their existing values.")
+			.Produces(StatusCodes.Status401Unauthorized);
 
 		group.MapPost("/search", SearchAsync)
 			.WithName("SearchRecipes")

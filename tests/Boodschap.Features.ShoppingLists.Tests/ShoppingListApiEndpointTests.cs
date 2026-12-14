@@ -42,6 +42,21 @@ public sealed class ShoppingListApiEndpointTests
 	}
 
 	[Fact]
+	public async Task CreateListAsync_WithInitialItems_CreatesThemInOrderAndRejectsBlanks()
+	{
+		var service = new FakeShoppingListService();
+		var result = await ShoppingListApiEndpoints.CreateListAsync(
+			new CreateShoppingListRequest("Soep", "", ["Ui", "Tomaat"]), service, CancellationToken.None);
+		var response = Assert.IsType<ShoppingListResponse>(Assert.IsAssignableFrom<IValueHttpResult>(result).Value);
+		Assert.Equal(["Ui", "Tomaat"], response.Items.Select(item => item.Name));
+
+		var invalid = await ShoppingListApiEndpoints.CreateListAsync(
+			new CreateShoppingListRequest("Invalid", "", ["Ui", " "]), service, CancellationToken.None);
+		Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsAssignableFrom<IStatusCodeHttpResult>(invalid).StatusCode);
+		Assert.Single(await service.GetListsAsync());
+	}
+
+	[Fact]
 	public async Task AddItemAsync_ReturnsUpdatedListWithoutGuessingCreatedItemId()
 	{
 		var service = new FakeShoppingListService(

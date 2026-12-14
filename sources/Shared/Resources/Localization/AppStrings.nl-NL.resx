@@ -145,7 +145,23 @@
   <data name="Recipes.Ingredient.Aardappels" xml:space="preserve"><value>Aardappels</value></data>
   <data name="Recipes.IngredientsCount" xml:space="preserve"><value>{0} ingredienten</value></data>
   <data name="Recipes.IngredientsTitle" xml:space="preserve"><value>Ingrediënten</value></data>
-  <data name="Recipes.TemporaryNotice" xml:space="preserve"><value>Dit is een tijdelijk concept en wordt nog niet opgeslagen.</value></data>
+  <data name="Recipes.SavedRecipes" xml:space="preserve"><value>Opgeslagen recepten</value></data>
+  <data name="Recipes.NoSavedRecipes" xml:space="preserve"><value>Nog geen opgeslagen recepten.</value></data>
+  <data name="Recipes.SavedIngredientCount" xml:space="preserve"><value>{0} ingrediënten</value></data>
+  <data name="Recipes.EditRecipe" xml:space="preserve"><value>{0} bewerken</value></data>
+  <data name="Recipes.Loading" xml:space="preserve"><value>Even geduld...</value></data>
+  <data name="Recipes.Saved" xml:space="preserve"><value>Recept opgeslagen.</value></data>
+  <data name="Recipes.CreateShoppingList" xml:space="preserve"><value>Maak boodschappenlijst</value></data>
+  <data name="Recipes.ShoppingListCreated" xml:space="preserve"><value>Boodschappenlijst gemaakt.</value></data>
+  <data name="Recipes.ShoppingListFailed" xml:space="preserve"><value>Het recept is opgeslagen, maar het maken van de boodschappenlijst kon niet worden bevestigd. Controleer je boodschappenlijsten voordat je het opnieuw probeert.</value></data>
+  <data name="Recipes.LoadFailed" xml:space="preserve"><value>De recepten konden niet worden geladen. Probeer het opnieuw.</value></data>
+  <data name="Recipes.SaveFailed" xml:space="preserve"><value>Het recept kon niet worden opgeslagen. Je wijzigingen staan er nog. Probeer het opnieuw.</value></data>
+  <data name="Recipes.NotFound" xml:space="preserve"><value>Dit recept bestaat niet meer. Je wijzigingen staan er nog.</value></data>
+  <data name="Recipes.InvalidRecipe" xml:space="preserve"><value>Controleer de receptnaam, ingrediënten, foto en bereidingsinstructies.</value></data>
+  <data name="Recipes.ServingsLabel" xml:space="preserve"><value>Aantal personen</value></data>
+  <data name="Recipes.InvalidServings" xml:space="preserve"><value>Vul een aantal personen tussen 1 en 100 in.</value></data>
+  <data name="Recipes.InstructionsPlaceholder" xml:space="preserve"><value>Beschrijf hoe je het recept bereidt</value></data>
+  <data name="Recipes.IngredientTooLong" xml:space="preserve"><value>Een ingrediënt mag maximaal 160 tekens bevatten.</value></data>
   <data name="Recipes.TitleLabel" xml:space="preserve"><value>Naam van het recept</value></data>
   <data name="Recipes.TitlePlaceholder" xml:space="preserve"><value>Naam van je recept</value></data>
   <data name="Recipes.AddPhoto" xml:space="preserve"><value>Foto toevoegen</value></data>

@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\sources\Features\Recipes\Boodschap.Features.Recipes.csproj" />
+    <Compile Include="..\..\sources\Boodschap.Mobile\RecipeApiClient.cs" Link="Mobile\RecipeApiClient.cs" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,6 @@
 namespace Boodschap.Features.Recipes.Application;
 
+/// <summary>A supported recipe photo and its bytes, also used by the recipe API.</summary>
 public sealed record RecipePhoto(string ContentType, byte[] Bytes)
 {
 	public const int MaxBytes = 5 * 1024 * 1024;

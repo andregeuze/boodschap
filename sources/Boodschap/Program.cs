@@ -6,6 +6,7 @@ using Boodschap.Features.Nutrition.Application;
 using Boodschap.Features.Nutrition.Infrastructure.Persistence;
 using Boodschap.Features.Nutrition.Presentation;
 using Boodschap.Features.Recipes;
+using Boodschap.Features.Recipes.Infrastructure.Persistence;
 using Boodschap.Features.Recipes.Presentation;
 using Boodschap.Features.ShoppingLists;
 using Boodschap.Features.ShoppingLists.Infrastructure.Mcp;
@@ -49,7 +50,7 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithTools<ShoppingListMcpTools>();
 builder.Services.AddNutritionFeature(builder.Configuration, sqliteConnectionString);
-builder.Services.AddRecipesFeature(builder.Configuration);
+builder.Services.AddRecipesFeature(builder.Configuration, sqliteConnectionString);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -69,6 +70,11 @@ await ShoppingListsInitializer.InitializeAsync(app.Services);
 if (nutritionFeatureEnabled)
 {
     await NutritionInitializer.InitializeAsync(app.Services);
+}
+
+if (builder.Configuration.IsRecipesFeatureEnabled())
+{
+    await RecipesInitializer.InitializeAsync(app.Services);
 }
 
 if (app.Environment.IsDevelopment())

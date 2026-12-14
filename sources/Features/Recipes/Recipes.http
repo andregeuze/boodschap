@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:5091
+@accessToken = replace-with-mobile-access-token
+@recipeId = 1
+
+### List saved recipes
+GET {{baseUrl}}/api/recipes
+Authorization: Bearer {{accessToken}}
+
+### Create a recipe
+POST {{baseUrl}}/api/recipes
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Tomatensoep",
+  "ingredients": [{ "id": 1, "name": "2 tomaten", "isChecked": false }],
+  "photo": null,
+  "servings": 4,
+  "instructions": "Snijd de tomaten.\nKook de soep."
+}
+
+### Reopen the saved recipe
+GET {{baseUrl}}/api/recipes/{{recipeId}}
+Authorization: Bearer {{accessToken}}
+
+### Update the recipe
+PUT {{baseUrl}}/api/recipes/{{recipeId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Groentesoep",
+  "ingredients": [{ "id": 1, "name": "1 wortel", "isChecked": true }],
+  "photo": null,
+  "servings": 2,
+  "instructions": "Voeg de wortel toe en laat koken."
+}
+
+### Missing recipe returns 404
+GET {{baseUrl}}/api/recipes/2147483647
+Authorization: Bearer {{accessToken}}

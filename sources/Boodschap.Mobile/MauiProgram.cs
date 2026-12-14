@@ -58,8 +58,11 @@ public static class MauiProgram
 			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddHttpClient<IRecipeSearchService, RecipeApiClient>(client => client.BaseAddress = backendUri)
 			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
+		builder.Services.AddHttpClient<IRecipeService, RecipeApiClient>(client => client.BaseAddress = backendUri)
+			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddHttpClient<IShoppingListService, HttpShoppingListService>(client => client.BaseAddress = backendUri)
 			.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
+		builder.Services.AddTransient<IRecipeShoppingListService, RecipeShoppingListService>();
 		builder.Services.AddAndroidUpdatesFeature(builder.Configuration);
 		builder.Services.AddSingleton<AndroidPackageInstaller>();
 		builder.Services.AddSingleton<StoreChangeNotifier>();

@@ -16,7 +16,7 @@ public sealed record ShoppingListItemResponse(
 	bool IsDone,
 	int SortOrder);
 
-public sealed record CreateShoppingListRequest(string Name, string Description);
+public sealed record CreateShoppingListRequest(string Name, string Description, IReadOnlyList<string>? Items = null);
 
 public sealed record UpdateShoppingListRequest(string Name, string Description);
 

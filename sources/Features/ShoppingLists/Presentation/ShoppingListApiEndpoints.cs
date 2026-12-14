@@ -45,7 +45,14 @@ public static class ShoppingListApiEndpoints
 			return validationProblem;
 		}
 
-		var list = await service.CreateListAsync(request.Name, request.Description ?? string.Empty, cancellationToken);
+		if (request.Items?.Any(string.IsNullOrWhiteSpace) == true)
+		{
+			return Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = ["All initial items must have a name."] });
+		}
+
+		var list = request.Items is null
+			? await service.CreateListAsync(request.Name, request.Description ?? string.Empty, cancellationToken)
+			: await service.CreateListWithItemsAsync(request.Name, request.Description ?? string.Empty, request.Items, cancellationToken);
 		return Results.Created($"/api/shopping-lists/{list.Id}", list.ToResponse());
 	}
 
