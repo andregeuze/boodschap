@@ -9,6 +9,8 @@ on:
     paths:
       - 'sources/**'
       - '!sources/Boodschap/**'
+      - 'global.json'
+      - 'Directory.Packages.props'
   pull_request:
     branches:
       - main
@@ -34,7 +36,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Validate release version
         if: github.event_name != 'pull_request'
@@ -103,7 +105,7 @@ jobs:
       - name: Install Android SDK dependencies
         run: |
           dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj \
-            -f net10.0-android -t:InstallAndroidDependencies \
+            -f net11.0-android -t:InstallAndroidDependencies \
             "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME" \
             -p:AcceptAndroidSDKLicenses=true
 
@@ -135,7 +137,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.name }}
           RELEASE_CODE: ${{ steps.version.outputs.code }}
         run: |
-          dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release `
+          dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net11.0-android -c Release `
             -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true `
             "-p:AndroidSigningKeyStore=$env:RUNNER_TEMP/boodschap.keystore" `
             "-p:AndroidSigningKeyAlias=$env:ANDROID_KEY_ALIAS" `
@@ -146,7 +148,7 @@ jobs:
 
       - name: Build pull request APK
         if: github.event_name == 'pull_request'
-        run: dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release -p:AndroidPackageFormats=apk
+        run: dotnet publish sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net11.0-android -c Release -p:AndroidPackageFormats=apk
 
       - name: Verify APK and create update manifest
         if: github.event_name != 'pull_request'
@@ -157,7 +159,7 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           CERTIFICATE_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
         run: |
-          $apk = Get-Item sources/Boodschap.Mobile/bin/Release/net10.0-android/publish/nl.andregeuze.boodschap-Signed.apk
+          $apk = Get-Item sources/Boodschap.Mobile/bin/Release/net11.0-android/publish/nl.andregeuze.boodschap-Signed.apk
           $tools = Get-ChildItem "$env:ANDROID_HOME/build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
           $signature = & "$($tools.FullName)/apksigner" verify --verbose --print-certs $apk.FullName
           if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }

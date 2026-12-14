@@ -2,7 +2,7 @@
 
 This folder contains the canonical architecture reference for Boodschap.
 
-Boodschap is a feature-first, project-based modular monolith built with Blazor Server on .NET 10. Each feature has a compile-time assembly boundary while the system remains one deployable application and one runtime process.
+Boodschap is a feature-first, project-based modular monolith built with Blazor Server on .NET 11. Each feature has a compile-time assembly boundary while the web host remains one deployable application and one runtime process. The Android app uses .NET MAUI 11.
 
 ## Core Decisions
 

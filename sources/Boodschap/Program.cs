@@ -36,7 +36,8 @@ builder.Services.AddRazorComponents()
     .AddHubOptions(options => options.MaximumReceiveMessageSize = NevoImportLimits.MaxFileSize);
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1);
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     options.DefaultRequestCulture = new RequestCulture(supportedCultures[0]);

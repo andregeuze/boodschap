@@ -16,7 +16,7 @@ The Android client registers the feature with `AddAndroidUpdatesFeature`. Config
 
 The [Android release workflow](../../../.github/workflows/android-release.yml) publishes a signed APK and update manifest:
 
-- A push to `main` changing `sources/` outside `sources/Boodschap/` publishes the next version, if the commit is still the latest on `main`.
+- A push to `main` changing `sources/` outside `sources/Boodschap/`, `global.json`, or `Directory.Packages.props` publishes the next version, if the commit is still the latest on `main`.
 - An `android-v*` tag or a manual run publishes the specified version.
 - A pull request to `main` builds an APK without publishing it.
 

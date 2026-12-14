@@ -12,8 +12,9 @@ COPY sources/Boodschap/wwwroot/ ./wwwroot/
 RUN npm run build:css
 
 # Stage 2: Build and publish .NET application
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+COPY global.json Directory.Packages.props ./
 COPY sources/Directory.Build.props sources/
 COPY sources/Boodschap/Boodschap.csproj sources/Boodschap/
 COPY sources/Shared/Boodschap.Shared.csproj sources/Shared/
@@ -28,7 +29,7 @@ COPY --from=tailwind /src/Boodschap/wwwroot/app.css sources/Boodschap/wwwroot/ap
 RUN dotnet publish sources/Boodschap/Boodschap.csproj -c Release -o /app/publish --no-restore
 
 # Stage 3: Final runtime image
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080

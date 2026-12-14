@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-**Boodschap** is a Blazor Server grocery list application built on .NET 10. It requires local username/password authentication and lets users add, remove, reorder (drag-and-drop), and filter grocery items. "Boodschap" is Dutch for "errand" or "grocery item".
+**Boodschap** is a Blazor Server grocery list application built on .NET 11. It requires local username/password authentication and lets users add, remove, reorder (drag-and-drop), and filter grocery items. "Boodschap" is Dutch for "errand" or "grocery item".
 
 ## Tech Stack
 
-- **.NET 10** — Blazor Server with `InteractiveServer` render mode
+- **.NET 11** — Blazor Server with `InteractiveServer` render mode, and .NET MAUI 11 for Android
 - **Tailwind CSS v3** — all styling; no Bootstrap, no inline `style=` attributes
 - **JavaScript** — none. All drag-and-drop is handled in C# using Blazor's built-in HTML5 drag-and-drop event handlers (`@ondragstart`, `@ondragend`, `@ondragenter`, `@ondrop`, `@ondragover:preventDefault`). Do not add JavaScript files unless strictly necessary for a browser API unavailable in Blazor.
 - **Docker** — multi-stage build: Node (Tailwind) → .NET SDK (publish) → .NET ASP.NET runtime
@@ -96,8 +96,8 @@ When a task changes files under `sources/Boodschap.Mobile/`, treat Android deplo
 - If at least one device is connected, use the first authorized device unless the user specifies another one.
 - If a USB device is connected and the Debug mobile app targets `http://127.0.0.1:5091/`, make sure the local Boodschap host is running on this dev PC before install. Reuse an existing listener on port `5091` when present; otherwise start it with `dotnet run --project sources/Boodschap/Boodschap.csproj --launch-profile http`.
 - Before installing the Debug app to a connected device, create the Android reverse tunnel with `& $adb -s $deviceId reverse tcp:5091 tcp:5091` so the device can reach the local API at `http://127.0.0.1:5091/`.
-- For mobile project changes, the required final validation step is `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -t:Install`.
-- For Release (prod) installs (`-c Release`), always delete the stale Release outputs first to get a stable build: `Remove-Item -Recurse -Force sources\Boodschap.Mobile\bin\Release, sources\Boodschap.Mobile\obj\Release -ErrorAction SilentlyContinue`, then run `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net10.0-android -c Release -t:Install`. A stale Release build once crashed at startup with `MissingMethodException: Maui_Material3_Theme_NoActionBar` in `MainActivity.OnCreate`. Release is packaged as `.apk` (`AndroidPackageFormat`) so `-t:Install` upgrades in place with `adb install -r`; the `.aab` deploy path uninstalls first and wipes the user's login session.
+- For mobile project changes, the required final validation step is `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net11.0-android -t:Install`.
+- For Release (prod) installs (`-c Release`), always delete the stale Release outputs first to get a stable build: `Remove-Item -Recurse -Force sources\Boodschap.Mobile\bin\Release, sources\Boodschap.Mobile\obj\Release -ErrorAction SilentlyContinue`, then run `dotnet build sources/Boodschap.Mobile/Boodschap.Mobile.csproj -f net11.0-android -c Release -t:Install`. A stale Release build once crashed at startup with `MissingMethodException: Maui_Material3_Theme_NoActionBar` in `MainActivity.OnCreate`. Release is packaged as `.apk` (`AndroidPackageFormat`) so `-t:Install` upgrades in place with `adb install -r`; the `.aab` deploy path uninstalls first and wipes the user's login session.
 - After a Release install, launch the app and confirm it stays running (no `FATAL EXCEPTION` in `adb logcat -d`) before reporting success.
 - After a successful install, immediately launch the Debug app on that same device with `adb`, for example: `& $adb -s $deviceId shell monkey -p nl.andregeuze.boodschap.debug -c android.intent.category.LAUNCHER 1`.
 - If `adb` is unavailable, no authorized USB device is connected, the local host cannot be started or reached on port `5091`, the reverse tunnel fails, or install/launch fails, report that blocker explicitly instead of silently skipping deployment.

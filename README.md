@@ -33,11 +33,13 @@ That document covers the current repository shape, feature boundaries, shared-co
 
 The [style guide](https://andregeuze.github.io/boodschap/) is published to GitHub Pages when the guide, its assets, or the Pages workflow changes on `main`. The [Publish Style Guide workflow](https://github.com/andregeuze/boodschap/actions/workflows/pages.yml) uploads the site in the `build` job before the `deploy` job starts. If only deployment fails, re-run the `deploy` job to reuse the uploaded artifact. If the artifact has expired, start a new workflow run on `main`.
 
-The [Android Release workflow](.github/workflows/android-release.yml) automatically publishes signed APKs on `main` for changes under `sources/` outside the web host, and builds pull requests without publishing. It also supports explicit `android-v*` tags and manually supplied versions. See the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases) for release and update behavior.
+The [Android Release workflow](.github/workflows/android-release.yml) automatically publishes signed APKs on `main` for changes under `sources/` outside the web host, to `global.json`, or to `Directory.Packages.props`. It builds pull requests without publishing and also supports explicit `android-v*` tags and manually supplied versions. See the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases) for release and update behavior.
 
 ## Local Run
 
-Local username/password authentication is now required before the shopping-list routes render.
+Install Node.js/npm and a .NET 11 SDK that satisfies [global.json](global.json). Local username/password authentication is required before the shopping-list routes render.
+
+NuGet package versions for the web app, Android app, and tests are managed in [Directory.Packages.props](Directory.Packages.props). Declare package references without versions in project files and add or update the versions in that central file.
 
 From the repository root:
 
@@ -58,7 +60,9 @@ Authenticated users can open `/account` to change their password. Administrators
 
 ### Android Dev Website and USB Tunnel
 
-On Windows, connect an Android device over USB, enable USB debugging, and accept the device's authorization prompt. Install the .NET 10 SDK, Node.js/npm, and Android SDK Platform-Tools. If Tailwind dependencies are not installed yet, run `npm --prefix sources\Boodschap ci`.
+Boodschap for Android uses .NET MAUI 11 and requires Android 7.0 (API 24) or later. To build the APK, install the .NET MAUI Android workload (`dotnet workload install maui-android`), JDK 21, and Android SDK platform 37. On Windows, the equivalent workload is also available through Visual Studio Installer.
+
+On Windows, install Android SDK Platform-Tools, connect an Android device over USB, enable USB debugging, and accept the device's authorization prompt. If Tailwind dependencies are not installed yet, run `npm --prefix sources\Boodschap ci`.
 
 Run from the repository root:
 
