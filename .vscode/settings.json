@@ -1,4 +1,5 @@
 {
+    "workbench.browser.enableChatTools": true,
     "chat.defaultModel": "auto",
     "chat.defaultConfiguration": {
         "approvals": "allowAll",

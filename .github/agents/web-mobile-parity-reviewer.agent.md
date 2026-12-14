@@ -1,7 +1,7 @@
 ---
 name: "Web–Mobile Parity Reviewer"
 description: "Review Boodschap web and Android feature parity, visual design, Dutch localization, and accessibility. Report evidence-backed differences without changing application code."
-tools: [read, search, execute, open_browser_page, navigate_page, read_page, click_element, screenshot_page]
+tools: [read, search, execute, browser/openBrowserPage, browser/navigatePage, browser/readPage, browser/clickElement, browser/screenshotPage]
 argument-hint: "Name the feature, screens, or changes to compare between web and Android. Optionally request a source-only review."
 user-invocable: true
 ---

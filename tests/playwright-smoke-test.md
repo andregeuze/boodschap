@@ -120,17 +120,18 @@ Expected:
 
 ## 5. Test drag and drop reorder
 
-Drag `Koffie` onto `Flatbread`.
+Drag from the `Koffie verplaatsen` grip onto the `Flatbread` row. While holding the grip, pause over the first row and then over `Flatbread`.
 
 ```
 mcp_playwright_browser_snapshot
-mcp_playwright_browser_drag → drag "Koffie" onto "Flatbread"
+mcp_playwright_browser_drag → drag "Koffie verplaatsen" onto the "Flatbread" row
 mcp_playwright_browser_snapshot
 ```
 
 Expected:
+- While dragging, the lifted item stays legible above the cursor or finger, its source is dashed, and the whole destination row is highlighted, including either half of the first row.
 - Item order becomes: Melk, Eieren, Koffie, Flatbread, Tomaten, Kaas
-- Paragraph remains "Gebruik het bewerkicoon om te hernoemen. Sleep om de volgorde te wijzigen."
+- Releasing outside a valid row or pressing Escape leaves the order unchanged. Picking a grip with Space or Enter, choosing a row with Up or Down, and confirming moves to that row's position; choosing two grips with clicks or taps works as well. If you exercise these alternatives, restore the expected order before continuing.
 
 ## 6. Mark items as purchased
 

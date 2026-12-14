@@ -1,26 +1,46 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:Boodschap.Mobile.Presentation.Views"
+             xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
              x:Class="Boodschap.Mobile.Presentation.Views.ShoppingListDetailView"
-             x:Name="DetailRoot"
+             x:DataType="vm:ShoppingListDetailViewModel"
              IsVisible="{Binding IsVisible}">
 	<ContentView.Resources>
-		<DataTemplate x:Key="ShoppingItemTemplate">
-			<Border BackgroundColor="#171717"
+		<DataTemplate x:Key="ShoppingItemTemplate" x:DataType="vm:ShoppingItemViewModel">
+			<Grid>
+				<Border Margin="-2"
+						Stroke="#4D34D399"
+						StrokeThickness="2"
+						StrokeShape="RoundRectangle 26"
+						InputTransparent="True"
+						IsVisible="{Binding IsReorderTarget}" />
+				<Border Background="#171717"
 					Stroke="#1AFFFFFF"
 					StrokeThickness="1"
 					Padding="12">
-				<Border.GestureRecognizers>
-					<DragGestureRecognizer CanDrag="True"
-									   DragStarting="HandleItemDragStarting" />
-					<DropGestureRecognizer AllowDrop="True"
-									   Drop="HandleItemDropped" />
-				</Border.GestureRecognizers>
-				<Border.StrokeShape>
-					<RoundRectangle CornerRadius="24" />
-				</Border.StrokeShape>
-				<Grid ColumnDefinitions="40,*,40,40" ColumnSpacing="8">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="24" />
+					</Border.StrokeShape>
+					<Border.Triggers>
+						<DataTrigger TargetType="Border" Binding="{Binding IsReorderSelected}" Value="True">
+							<Setter Property="Stroke" Value="#34D399" />
+						</DataTrigger>
+						<DataTrigger TargetType="Border" Binding="{Binding IsReorderTarget}" Value="True">
+							<Setter Property="Stroke" Value="#34D399" />
+							<Setter Property="Background" Value="#1A2A25" />
+						</DataTrigger>
+						<DataTrigger TargetType="Border" Binding="{Binding IsReorderSource}" Value="True">
+							<Setter Property="Background" Value="Transparent" />
+							<Setter Property="Stroke" Value="#A3A3A3" />
+							<Setter Property="StrokeDashArray" Value="4,4" />
+						</DataTrigger>
+					</Border.Triggers>
+					<Grid ColumnDefinitions="40,*,40,40,40" ColumnSpacing="8">
+						<Grid.Triggers>
+							<DataTrigger TargetType="Grid" Binding="{Binding IsReorderSource}" Value="True">
+								<Setter Property="Opacity" Value="0" />
+							</DataTrigger>
+						</Grid.Triggers>
 						<CheckBox IsChecked="{Binding IsDone, Mode=OneWay}"
 							  HeightRequest="32"
 							  WidthRequest="32"
@@ -35,27 +55,37 @@
 							   VerticalOptions="Center"
 							   TextColor="#F5F5F5"
 							   FontSize="14"
-							   FontFamily="InterSemiBold"
+							   FontFamily="InterMedium"
 							   LineBreakMode="TailTruncation">
 							<Label.Triggers>
 								<DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
-									<Setter Property="TextColor" Value="#737373" />
+									<Setter Property="TextColor" Value="#A3A3A3" />
 									<Setter Property="TextDecorations" Value="Strikethrough" />
 								</DataTrigger>
 							</Label.Triggers>
 						</Label>
 						<ImageButton Grid.Column="2"
+								x:Name="ReorderGrip"
+								Source="reorder_grip.png"
+								Style="{StaticResource ItemIconButtonStyle}"
+								SemanticProperties.Description="{Binding ReorderLabel}"
+								SemanticProperties.Hint="{Binding ReorderInstructions, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}"
+								HandlerChanged="HandleGripHandlerChanged"
+								HandlerChanging="HandleGripHandlerChanging"
+								Clicked="HandleGripClicked" />
+						<ImageButton Grid.Column="3"
 								Source="edit.svg"
 								Style="{StaticResource ItemIconButtonStyle}"
-								Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RenameItemCommand}"
+								Command="{Binding RenameItemCommand, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}"
 								CommandParameter="{Binding .}" />
-						<ImageButton Grid.Column="3"
+						<ImageButton Grid.Column="4"
 								Source="trash.svg"
 								Style="{StaticResource DangerIconButtonStyle}"
-								Command="{Binding Source={RelativeSource AncestorType={x:Type local:ShoppingListDetailView}}, Path=BindingContext.RemoveItemCommand}"
+								Command="{Binding RemoveItemCommand, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}"
 								CommandParameter="{Binding .}" />
-				</Grid>
-			</Border>
+					</Grid>
+				</Border>
+			</Grid>
 		</DataTemplate>
 	</ContentView.Resources>
 	<VerticalStackLayout Spacing="18">
@@ -88,7 +118,8 @@
 						 SemanticProperties.Description="{Binding AddItemText}" />
 		</Grid>
 
-		<VerticalStackLayout Spacing="8"
+		<VerticalStackLayout x:Name="OpenRows"
+						 Spacing="8"
 						 BindableLayout.ItemsSource="{Binding OpenItems}"
 						 BindableLayout.ItemTemplate="{StaticResource ShoppingItemTemplate}" />
 
@@ -117,7 +148,8 @@
 				   VerticalOptions="Center"
 				   Rotation="{Binding DoneChevronRotation}" />
 		</Grid>
-		<VerticalStackLayout Spacing="8"
+		<VerticalStackLayout x:Name="DoneRows"
+						 Spacing="8"
 						 Margin="0,-6,0,0"
 						 IsVisible="{Binding IsDoneListVisible}"
 						 BindableLayout.ItemsSource="{Binding DoneItems}"

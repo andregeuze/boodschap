@@ -262,6 +262,13 @@
   <data name="Shopping.NewItem" xml:space="preserve"><value>Nieuwe boodschap</value></data>
   <data name="Shopping.PageTitle" xml:space="preserve"><value>Boodschap</value></data>
   <data name="Shopping.RemoveItem" xml:space="preserve"><value>{0} verwijderen</value></data>
+  <data name="Shopping.ReorderItem" xml:space="preserve"><value>{0} verplaatsen</value></data>
+  <data name="Shopping.ReorderInstructions" xml:space="preserve"><value>Sleep de greep of kies twee grepen. Met het toetsenbord: druk op Spatie of Enter, kies een positie met de pijltjestoetsen en bevestig met Spatie of Enter. Druk op Escape om te annuleren.</value></data>
+  <data name="Shopping.ReorderPicked" xml:space="preserve"><value>{0} geselecteerd om te verplaatsen.</value></data>
+  <data name="Shopping.ReorderDestination" xml:space="preserve"><value>{0}, doelpositie {1} van {2}.</value></data>
+  <data name="Shopping.ReorderMoved" xml:space="preserve"><value>{0} staat op positie {1} van {2}.</value></data>
+  <data name="Shopping.ReorderCancelled" xml:space="preserve"><value>Verplaatsen geannuleerd.</value></data>
+  <data name="Shopping.ReorderFailed" xml:space="preserve"><value>De volgorde kon niet worden opgeslagen. Probeer het opnieuw.</value></data>
   <data name="Shopping.RenameItem" xml:space="preserve"><value>{0} bewerken</value></data>
   <data name="Shopping.EditList" xml:space="preserve"><value>{0} bewerken</value></data>
   <data name="Shopping.ArchiveNamedList" xml:space="preserve"><value>{0} archiveren</value></data>

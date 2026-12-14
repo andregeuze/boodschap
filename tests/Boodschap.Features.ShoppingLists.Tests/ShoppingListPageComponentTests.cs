@@ -8,6 +8,7 @@ using Boodschap.Features.ShoppingLists.Presentation.Pages;
 using Boodschap.Features.ShoppingLists.Tests.Testing;
 using Boodschap.Shared.Realtime;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Boodschap.Features.ShoppingLists.Tests;
@@ -92,6 +93,63 @@ public sealed class ShoppingListPageComponentTests
 	}
 
 	[Fact]
+	public void KeyboardReorder_HighlightsFirstRowBeforeMovingIntoItsPosition()
+	{
+		var service = new FakeShoppingListService([CreateActiveList()]);
+		using var context = CreateContext(service, new StoreChangeNotifier());
+		var cut = context.Render<ShoppingListPage>(parameters => parameters.Add(page => page.Id, 1));
+
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").Click();
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").KeyDown(new KeyboardEventArgs { Key = "ArrowUp" });
+
+		Assert.Equal("11", cut.Find("[data-reorder-destination]").GetAttribute("data-reorder-item"));
+		Assert.Null(service.LastReorderedItem);
+
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").Click();
+
+		Assert.Equal((1, 12, 11), service.LastReorderedItem);
+		Assert.Equal("12", cut.Find("[data-reorder-item]").GetAttribute("data-reorder-item"));
+		Assert.Empty(cut.FindAll("[data-reorder-destination]"));
+		Assert.Contains("Coffee staat op positie 1 van 2.", cut.Find("[role='status']").TextContent);
+	}
+
+	[Fact]
+	public async Task Reorder_RejectsDropsIntoTheOtherSectionAndWhileRenaming()
+	{
+		var service = new FakeShoppingListService([CreateActiveList()]);
+		using var context = CreateContext(service, new StoreChangeNotifier());
+		var cut = context.Render<ShoppingListPage>(parameters => parameters.Add(page => page.Id, 1));
+
+		cut.Find("h2 button").Click();
+		await cut.Instance.CommitPointerReorder(1, 12, 13);
+		Assert.Null(service.LastReorderedItem);
+
+		cut.Find("button[aria-label='Milk bewerken']").Click();
+		Assert.All(cut.FindAll("button[data-reorder-grip]"), grip => Assert.True(grip.HasAttribute("disabled")));
+		await cut.Instance.CommitPointerReorder(1, 12, 11);
+		Assert.Null(service.LastReorderedItem);
+	}
+
+	[Fact]
+	public void TapReorder_AfterCancellingASelectionUsesTheNextOnes()
+	{
+		var service = new FakeShoppingListService([CreateActiveList()]);
+		using var context = CreateContext(service, new StoreChangeNotifier());
+		var cut = context.Render<ShoppingListPage>(parameters => parameters.Add(page => page.Id, 1));
+
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").Click();
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").KeyDown(new KeyboardEventArgs { Key = "Escape" });
+		Assert.Null(service.LastReorderedItem);
+		Assert.Empty(cut.FindAll("[data-reorder-selected]"));
+
+		cut.Find("[data-reorder-item='11'] button[data-reorder-grip]").Click();
+		cut.Find("[data-reorder-item='12'] button[data-reorder-grip]").Click();
+
+		Assert.Equal((1, 11, 12), service.LastReorderedItem);
+		Assert.Equal("12", cut.Find("[data-reorder-item]").GetAttribute("data-reorder-item"));
+	}
+
+	[Fact]
 	public void BackButton_UsesUnifiedOverviewForArchivedLists()
 	{
 		var service = new FakeShoppingListService([CreateArchivedList()]);
@@ -112,6 +170,10 @@ public sealed class ShoppingListPageComponentTests
 		CultureInfo.CurrentUICulture = culture;
 
 		var context = new BunitContext();
+		var module = context.JSInterop.SetupModule("./_content/Boodschap.Features.ShoppingLists/Presentation/Pages/ShoppingListPage.razor.js");
+		var connection = module.SetupModule("connect", _ => true);
+		connection.SetupVoid("disconnect").SetVoidResult();
+		module.SetupVoid("focusGrip", _ => true).SetVoidResult();
 		context.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 		context.Services.AddSingleton<IShoppingListService>(shoppingLists);
 		context.Services.AddSingleton(notifier);

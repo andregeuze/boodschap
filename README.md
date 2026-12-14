@@ -97,6 +97,8 @@ Select these agents in VS Code Copilot Chat:
 
 Use **Android Dev Starter** for normal startup and automatic sign-in, and **Smoke Tester** for the existing web smoke flow. Creating or selecting an agent does not itself run a test.
 
+For web checks, start a new VS Code Copilot Chat session in this workspace and select **[Smoke Tester](.github/agents/smoke-tester.agent.md)** or **[Web–Mobile Parity Reviewer](.github/agents/web-mobile-parity-reviewer.agent.md)**. The workspace enables the Integrated Browser tools; the agents open the visible tab with `browser/openBrowserPage`. If a delegated session does not expose the browser tool, run the web agent directly in VS Code Chat. Do not substitute an external or headless browser.
+
 ## GitHub Copilot MCP
 
 The hosted app exposes an authenticated Streamable HTTP MCP server at `/mcp`. It lets GitHub Copilot list existing shopping lists and create a new list with optional initial grocery items.

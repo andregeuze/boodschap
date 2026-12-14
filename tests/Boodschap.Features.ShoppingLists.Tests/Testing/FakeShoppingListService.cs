@@ -227,8 +227,9 @@ public sealed class FakeShoppingListService(IEnumerable<ShoppingList>? shoppingL
 			return Task.FromResult<ShoppingList?>(CloneList(shoppingList));
 		}
 
+		var targetIndex = shoppingList.Items.IndexOf(targetItem);
 		shoppingList.Items.Remove(draggedItem);
-		shoppingList.Items.Insert(shoppingList.Items.IndexOf(targetItem), draggedItem);
+		shoppingList.Items.Insert(targetIndex, draggedItem);
 		NormalizeItemSortOrder(shoppingList);
 		return Task.FromResult<ShoppingList?>(CloneList(shoppingList));
 	}

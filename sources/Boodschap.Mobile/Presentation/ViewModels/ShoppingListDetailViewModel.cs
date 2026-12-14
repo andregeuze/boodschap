@@ -10,6 +10,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 {
 	private readonly Func<ShoppingItemViewModel?, bool, Task> toggleDoneAsync;
 	private readonly Func<ShoppingItemViewModel?, ShoppingItemViewModel?, Task> reorderItemAsync;
+	private readonly IStringLocalizer<AppStrings> localizer;
 	private bool isVisible;
 	private string heading = string.Empty;
 	private string description = string.Empty;
@@ -32,6 +33,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 	{
 		this.toggleDoneAsync = toggleDoneAsync;
 		this.reorderItemAsync = reorderItemAsync;
+		this.localizer = localizer;
 		BackText = localizer["Common.Back"].Value;
 		EditText = localizer["Common.Edit"].Value;
 		ArchiveText = localizer["Common.Archive"].Value;
@@ -133,6 +135,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 
 	public string AddItemText { get; }
 
+	public string ReorderInstructions => localizer["Shopping.ReorderInstructions"].Value;
 
 	public string EmptyText { get; }
 
@@ -161,6 +164,8 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 	{
 		return reorderItemAsync(item, targetItem);
 	}
+
+	internal string ReorderMessage(string key, params object[] arguments) => localizer[key, arguments].Value;
 
 	public void SetList(ShoppingList list, IReadOnlyList<ShoppingItemViewModel> items, string summaryText)
 	{

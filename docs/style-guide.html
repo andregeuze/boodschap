@@ -272,6 +272,29 @@
     .mobile-tab svg { width: 18px; height: 18px; }
     .mobile-tab.active { color: var(--app-emerald); font-weight: 600; }
     .mobile-tab.active .icon { background: var(--app-emerald); color: var(--app-light-text); }
+    .reorder-demo { margin-bottom: 12px; padding: 16px; }
+    .reorder-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .reorder-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border: 1px solid var(--sample-border); border-radius: 24px;
+      background: var(--app-dark-card); color: var(--sample-text); font-size: 14px; font-weight: 500;
+    }
+    .reorder-name { min-width: 0; overflow-wrap: anywhere; }
+    .reorder-grip { cursor: grab; touch-action: none; user-select: none; }
+    .reorder-grip:active, .reorder-preview .reorder-grip { cursor: grabbing; }
+    .reorder-row.is-selected { border-color: var(--sample-accent); }
+    .reorder-row.is-held { border: 1px dashed var(--sample-muted); background: transparent; }
+    .reorder-row.is-held > * { opacity: 0; }
+    .reorder-row.is-drop-target {
+      border-color: var(--sample-accent);
+      background: color-mix(in srgb, var(--sample-accent) 10%, var(--app-dark-card));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sample-accent) 30%, transparent);
+    }
+    .reorder-preview {
+      position: fixed; z-index: 10; top: 0; left: 0; pointer-events: none;
+      box-shadow: 0 0 0 2px var(--sample-accent), var(--cp-shadow);
+    }
+    .reorder-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @media (max-width: 760px) {
       .guide-header .shell { align-items: start; flex-direction: column; }
       .preview-grid, .two-columns { grid-template-columns: 1fr; }
@@ -302,6 +325,7 @@
         <a href="#color">Color</a>
         <a href="#typography">Typography</a>
         <a href="#components">Components</a>
+        <a href="#list-drag-drop">List reordering</a>
         <a href="#layout">Layout</a>
       </nav>
     </div>
@@ -311,7 +335,7 @@
     <div class="hero" id="top">
       <p class="kicker">Boodschap / UI reference</p>
       <h1>Simple, familiar, focused.</h1>
-      <p>A practical style guide based on the shopping-list overview. Use the same visual language across web and Android; examples below are visual references, not working app controls.</p>
+      <p>A practical style guide based on the shopping-list overview. Use the same visual language across web and Android. The examples, including the interactive reorder demo, are design references, not live app controls.</p>
     </div>
 
     <section class="guide-section" id="overview">
@@ -434,6 +458,46 @@
       </div>
     </section>
 
+    <section class="guide-section" id="list-drag-drop">
+      <div class="section-heading">
+        <h2>List drag and drop</h2>
+        <p>For web and Android: lift the whole row so you can read what you're holding as you move it.</p>
+      </div>
+      <div class="two-columns">
+        <div class="panel">
+          <h3>Try the lift</h3>
+          <p>Drag a grip onto another row with a mouse or finger. The highlight shows whose spot the item will take. You can also tap or click one grip, then another.</p>
+          <div class="component-demo app-sample reorder-demo" lang="nl">
+            <ol class="reorder-list" id="reorder-demo-list" role="list" aria-label="Boodschappen">
+              <li class="reorder-row">
+                <span class="reorder-name">Havermelk</span>
+                <button class="app-button reorder-grip" type="button" aria-label="Verplaats Havermelk" aria-pressed="false" aria-describedby="reorder-keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button>
+              </li>
+              <li class="reorder-row">
+                <span class="reorder-name">Tomaten</span>
+                <button class="app-button reorder-grip" type="button" aria-label="Verplaats Tomaten" aria-pressed="false" aria-describedby="reorder-keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button>
+              </li>
+              <li class="reorder-row">
+                <span class="reorder-name">Volkorenbrood</span>
+                <button class="app-button reorder-grip" type="button" aria-label="Verplaats Volkorenbrood" aria-pressed="false" aria-describedby="reorder-keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button>
+              </li>
+            </ol>
+            <div class="reorder-status" id="reorder-demo-status" role="status"></div>
+          </div>
+          <p class="note" id="reorder-keys">Keyboard: Space or Enter picks up and drops. Up and Down choose a position. Escape cancels.</p>
+        </div>
+        <div class="panel">
+          <h3>Reorder states</h3>
+          <ul class="list">
+            <li><strong>Resting:</strong> Use the 24px-radius item row, 12px padding, 8px row gaps, and a 40 &times; 40 grip. Start dragging from the grip so the rest of the row can still scroll or respond to its own actions.</li>
+            <li><strong>Lifted:</strong> Keep the row opaque and at its normal size. Give it an emerald outline and a raised shadow. Track the pointer above the list, with the bottom edge 8px above a mouse cursor or 24px above a finger. Flip below the contact point near the top edge and keep the preview in the viewport.</li>
+            <li><strong>Drop:</strong> Leave a dashed placeholder at the source. Highlight the whole destination row with an emerald border, ring, and tinted surface, including when aiming at the first row. Release on that row to take its position and shift it out of the way. Only rows in the same checked or unchecked section are valid targets. Release anywhere else or cancel to keep the original order.</li>
+            <li><strong>Accessible alternative:</strong> Allow reordering without dragging, keep focus on the moved grip, and announce the new position. Keep the lift instant so it does not depend on animation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="guide-section" id="layout">
       <div class="section-heading"><h2>Layout &amp; behavior</h2><p>Keep the overview spacious but compact, with the same shapes and hierarchy on both platforms.</p></div>
       <div class="metrics">
@@ -467,5 +531,151 @@
     </section>
   </main>
   <footer><div class="shell">Boodschap &middot; Interface style guide</div></footer>
+  <script>
+    (() => {
+      const list = document.getElementById("reorder-demo-list");
+      const status = document.getElementById("reorder-demo-status");
+      const rows = () => Array.from(list.children);
+      const positionOf = row => rows().indexOf(row);
+      const itemName = row => row.querySelector(".reorder-name").textContent;
+      let selection;
+      let press;
+      let destination;
+      let suppressClick = false;
+
+      function showDestination(row, index) {
+        const next = index === null ? null : list.children[index];
+        const target = next === row ? null : next;
+        if (target === destination) return;
+        destination?.classList.remove("is-drop-target");
+        destination = target;
+        destination?.classList.add("is-drop-target");
+      }
+
+      function moveRow(row, index) {
+        if (index !== positionOf(row)) {
+          const remaining = rows().filter(item => item !== row);
+          list.insertBefore(row, remaining[index] ?? null);
+        }
+        row.querySelector(".reorder-grip").focus({ preventScroll: true });
+        status.textContent = `${itemName(row)} staat op positie ${index + 1} van ${list.children.length}.`;
+      }
+
+      function clearSelection() {
+        if (!selection) return;
+        selection.grip.setAttribute("aria-pressed", "false");
+        selection.row.classList.remove("is-selected");
+        showDestination(selection.row, null);
+        selection = null;
+      }
+
+      function pointerDestination(row, x, y) {
+        const index = rows().findIndex(item => {
+          if (item === row) return false;
+          const { left, right, top, bottom } = item.getBoundingClientRect();
+          return x >= left && x <= right && y >= top && y <= bottom;
+        });
+        return index < 0 ? null : index;
+      }
+
+      function endPointer(event, commit) {
+        if (!press || (event && press.id !== event.pointerId)) return;
+        const { grip, row, id, preview } = press;
+        press = null;
+        if (!commit) suppressClick = true;
+        if (grip.hasPointerCapture(id)) grip.releasePointerCapture(id);
+        if (!preview) return;
+
+        const index = commit ? pointerDestination(row, event.clientX, event.clientY) : null;
+        preview.remove();
+        row.classList.remove("is-held");
+        showDestination(row, null);
+        if (index !== null) moveRow(row, index);
+        else status.textContent = "Verplaatsen geannuleerd.";
+      }
+
+      list.addEventListener("pointerdown", event => {
+        const grip = event.target.closest(".reorder-grip");
+        if (!grip || press || !event.isPrimary || event.button !== 0) return;
+        suppressClick = false;
+        press = { grip, row: grip.parentElement, id: event.pointerId, x: event.clientX, y: event.clientY };
+        grip.setPointerCapture(event.pointerId);
+      });
+
+      list.addEventListener("pointermove", event => {
+        if (!press || press.id !== event.pointerId) return;
+        const { row, x, y } = press;
+        const { clientX, clientY } = event;
+        if (!press.preview) {
+          if (Math.hypot(clientX - x, clientY - y) < 5) return;
+          clearSelection();
+          suppressClick = true;
+          const rect = row.getBoundingClientRect();
+          press.offsetX = x - rect.left;
+          const preview = document.createElement("div");
+          preview.className = "reorder-row reorder-preview";
+          preview.setAttribute("aria-hidden", "true");
+          preview.inert = true;
+          preview.append(...Array.from(row.children, child => child.cloneNode(true)));
+          preview.style.width = `min(${rect.width}px, calc(100vw - 16px))`;
+          list.parentElement.append(preview);
+          press.preview = preview;
+          row.classList.add("is-held");
+        }
+
+        const { width, height } = press.preview.getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        const gap = event.pointerType === "touch" ? 24 : 8;
+        const above = clientY - height - gap;
+        const left = Math.max(8, Math.min(clientX - press.offsetX, clientWidth - width - 8));
+        const top = Math.max(8, Math.min(above >= 8 ? above : clientY + gap, clientHeight - height - 8));
+        press.preview.style.transform = `translate(${left}px, ${top}px)`;
+        showDestination(row, pointerDestination(row, clientX, clientY));
+      });
+
+      list.addEventListener("pointerup", event => endPointer(event, true));
+      list.addEventListener("pointercancel", event => endPointer(event, false));
+      list.addEventListener("lostpointercapture", event => endPointer(event, false));
+
+      list.addEventListener("click", event => {
+        const grip = event.target.closest(".reorder-grip");
+        if (!grip || (suppressClick && event.detail > 0)) return;
+        const row = grip.parentElement;
+        if (selection) {
+          const source = selection.row;
+          const index = source === row ? selection.index : positionOf(row);
+          clearSelection();
+          moveRow(source, index);
+        } else {
+          selection = { row, grip, index: positionOf(row) };
+          grip.setAttribute("aria-pressed", "true");
+          row.classList.add("is-selected");
+          status.textContent = `${itemName(row)} geselecteerd om te verplaatsen.`;
+        }
+      });
+
+      list.addEventListener("keydown", event => {
+        if (!selection || event.target !== selection.grip) return;
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        const step = event.key === "ArrowUp" ? -1 : 1;
+        selection.index = Math.min(rows().length - 1, Math.max(0, selection.index + step));
+        showDestination(selection.row, selection.index);
+        status.textContent = `Doelpositie ${selection.index + 1} van ${list.children.length}.`;
+      });
+
+      list.addEventListener("focusout", event => {
+        if (!list.contains(event.relatedTarget)) clearSelection();
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || (!press && !selection)) return;
+        event.preventDefault();
+        endPointer(null, false);
+        clearSelection();
+        status.textContent = "Verplaatsen geannuleerd.";
+      });
+    })();
+  </script>
 </body>
 </html>

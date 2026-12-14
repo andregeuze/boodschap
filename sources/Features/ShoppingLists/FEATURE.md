@@ -92,8 +92,8 @@ The app shell should only compose this feature through `sources/Boodschap/Progra
 - Item names are user-provided and can be renamed inline from the list page without leaving the current list.
 - Marking an item as purchased moves it to the end of the list.
 - The list page shows needed items first and purchased items in a collapsible "Afgevinkt (n)" section below them, collapsed by default and hidden when nothing is purchased.
-- Drag-and-drop reordering is available when no item is being renamed inline.
-- Drag-and-drop stays implemented in Blazor C# event handlers; do not add JavaScript for it.
+- Drag the grip to lift an item and highlight the row whose position it will take. Drop on a highlighted row within the same checked or unchecked section, or select two grips to reorder without dragging. Reordering is unavailable during inline rename.
+- Both clients commit through `IShoppingListService`. Blazor keeps commits and accessible selection in C#; its page-local browser module handles pointer capture, hit testing, and the lifted preview. Android draws the preview in the window overlay so scrolling containers cannot clip it.
 - Realtime updates are published through `StoreChangeNotifier` from the application layer, not from Razor pages.
 - `StoreChangeBroadcastService` subscribes once to `StoreChangeNotifier` and broadcasts successful mutations to mobile clients. It never republishes received client events, so notifications cannot loop.
 - The MAUI SignalR client translates `StoreChanged` messages into its process-local `StoreChangeNotifier`, allowing native view models to refresh from the same notification contract.

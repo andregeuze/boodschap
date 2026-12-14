@@ -1,10 +1,12 @@
 @page "/lists/{Id:int}"
 @attribute [Authorize]
-@implements IDisposable
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
 @inject NavigationManager Navigation
 @inject IShoppingListService ShoppingLists
 @inject StoreChangeNotifier StoreChangeNotifier
 @inject IStringLocalizer<AppStrings> Localizer
+@inject IJSRuntime JS
 
 <PageTitle>@PageTitleText</PageTitle>
 
@@ -74,7 +76,13 @@ else
 				</div>
 			}
 
-			<ul class="space-y-2">
+			<p class="sr-only" id="reorder-instructions">@Localizer["Shopping.ReorderInstructions"]</p>
+			<p class="sr-only" role="status">@reorderAnnouncement</p>
+			@if (reorderFailed)
+			{
+				<p class="mb-2 text-sm text-rose-300" role="alert">@Localizer["Shopping.ReorderFailed"]</p>
+			}
+			<ul class="space-y-2" @ref="itemList" data-reorder-list="@Id">
 				@{ var doneHeadingRendered = false; }
 				@foreach (var item in VisibleItems)
 				{
@@ -101,13 +109,11 @@ else
 						continue;
 					}
 
-					<li class="rounded-[1.5rem] border px-3 py-3 shadow-lg shadow-black/10 transition-all duration-150 @(dragOverItem == item ? "border-emerald-400 bg-emerald-400/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-neutral-900/90") @(dragItem == item ? "opacity-50" : "")"
-						draggable="@(CanReorderItems ? "true" : "false")"
-						@ondragstart="() => HandleDragStart(item)"
-						@ondragend="HandleDragEnd"
-						@ondragenter="() => HandleDragEnter(item)"
-						@ondragover:preventDefault
-						@ondrop="() => HandleDrop(item)"
+					<li class="shopping-reorder-row rounded-3xl border border-white/10 bg-neutral-900 p-3 shadow-lg shadow-black/10"
+						data-reorder-item="@item.Id"
+						data-reorder-group="@(item.IsDone ? "Purchased" : "Needed")"
+						data-reorder-selected="@(reorderSourceId == item.Id ? "true" : null)"
+						data-reorder-destination="@(reorderTargetId == item.Id && reorderSourceId != item.Id ? "true" : null)"
 						@key="item.Id">
 						@if (editingItemId == item.Id)
 						{
@@ -142,17 +148,33 @@ else
 						}
 						else
 						{
-							<div class="flex min-w-0 cursor-pointer items-center gap-2"
-								 @onclick="() => ToggleDone(item.Id, !item.IsDone)">
-								<div class="flex min-w-0 flex-1 items-center gap-3">
+							<div class="flex min-w-0 items-center gap-2" @onclick="() => ToggleDone(item.Id, !item.IsDone)">
+								<div class="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
 									<input type="checkbox"
 										   checked="@item.IsDone"
 										   @onchange="(args) => ToggleDone(item.Id, args.Value is bool done && done)"
 										   @onclick:stopPropagation
-										   class="h-4 w-4 shrink-0 accent-emerald-400" />
-									<span class="block min-w-0 flex-1 truncate text-sm font-medium @(item.IsDone ? "line-through text-neutral-500" : "text-white")">@item.Name</span>
+										   class="mx-3 h-4 w-4 shrink-0 accent-emerald-400" />
+									<span class="block min-w-0 flex-1 truncate text-sm font-medium @(item.IsDone ? "line-through text-neutral-400" : "text-neutral-100")">@item.Name</span>
 								</div>
 								<div class="flex shrink-0 items-center gap-2">
+									<button type="button"
+											class="inline-flex h-10 w-10 touch-none select-none items-center justify-center rounded-full border border-white/10 bg-white/5 text-neutral-100 enabled:cursor-grab enabled:hover:bg-white/10 enabled:active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-50"
+											data-reorder-grip
+											aria-label="@FormatText("Shopping.ReorderItem", item.Name)"
+											aria-describedby="reorder-instructions"
+											aria-pressed="@(reorderSourceId == item.Id ? "true" : "false")"
+											title="@FormatText("Shopping.ReorderItem", item.Name)"
+											disabled="@(!CanReorderItems)"
+											@onclick:stopPropagation
+											@onclick="() => SelectReorderItem(item.Id)"
+											@onkeydown="args => HandleReorderKey(args, item.Id)">
+										<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+											<circle cx="9" cy="5" r="1.25"/><circle cx="15" cy="5" r="1.25"/>
+											<circle cx="9" cy="12" r="1.25"/><circle cx="15" cy="12" r="1.25"/>
+											<circle cx="9" cy="19" r="1.25"/><circle cx="15" cy="19" r="1.25"/>
+										</svg>
+									</button>
 									<button type="button"
 											class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
 											aria-label="@FormatText("Shopping.RenameItem", item.Name)"
@@ -188,22 +210,35 @@ else
 	public int Id { get; set; }
 
 	private ShoppingList? shoppingList;
-	private ShoppingListItem? dragItem;
-	private ShoppingListItem? dragOverItem;
+	private ElementReference itemList;
+	private IJSObjectReference? reorderModule;
+	private IJSObjectReference? pointerReorder;
+	private DotNetObjectReference<ShoppingListPage>? reorderCallback;
+	private int? reorderSourceId;
+	private int? reorderTargetId;
+	private int? focusReorderId;
+	private string reorderAnnouncement = string.Empty;
+	private bool isReordering;
+	private bool reorderFailed;
+	private bool disposed;
 	private int? editingItemId;
 	private bool isQuickAddOpen;
 	private bool isDoneSectionExpanded;
 	private string editableItemName = string.Empty;
 	private string newItemName = string.Empty;
 	private const string DoneSectionKey = "done-section";
-	private bool CanReorderItems => editingItemId is null;
+	private bool CanReorderItems => editingItemId is null && !isReordering;
 	private string PageTitleText => shoppingList?.Name ?? Localizer["Shopping.ListNotFound"].Value;
 	private IEnumerable<ShoppingListItem> VisibleItems => shoppingList is null
 		? []
 		: shoppingList.Items.Where(item => !item.IsDone).Concat(shoppingList.Items.Where(item => item.IsDone));
 	private int DoneItemCount => shoppingList?.Items.Count(item => item.IsDone) ?? 0;
 
-	private void ToggleDoneSection() => isDoneSectionExpanded = !isDoneSectionExpanded;
+	private void ToggleDoneSection()
+	{
+		isDoneSectionExpanded = !isDoneSectionExpanded;
+		ClearReorderSelection();
+	}
 
 	private string FormatText(string key, params object[] arguments)
 	{
@@ -219,11 +254,68 @@ else
 	{
 		shoppingList = await ShoppingLists.GetListAsync(Id);
 		CancelItemRename();
+		ClearReorderSelection();
+		reorderFailed = false;
 	}
 
-	public void Dispose()
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
+		if (disposed)
+		{
+			return;
+		}
+
+		if (shoppingList is null)
+		{
+			await DisconnectPointerReorderAsync();
+			return;
+		}
+
+		if (pointerReorder is null)
+		{
+			reorderModule ??= await JS.InvokeAsync<IJSObjectReference>("import",
+				"./_content/Boodschap.Features.ShoppingLists/Presentation/Pages/ShoppingListPage.razor.js");
+			reorderCallback ??= DotNetObjectReference.Create(this);
+			pointerReorder = await reorderModule.InvokeAsync<IJSObjectReference>("connect", itemList, reorderCallback);
+		}
+
+		if (focusReorderId is int itemId && !isReordering)
+		{
+			focusReorderId = null;
+			await reorderModule!.InvokeVoidAsync("focusGrip", itemList, itemId);
+		}
+	}
+
+	private async ValueTask DisconnectPointerReorderAsync()
+	{
+		if (pointerReorder is { } connection)
+		{
+			pointerReorder = null;
+			await connection.InvokeVoidAsync("disconnect");
+			await connection.DisposeAsync();
+		}
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		disposed = true;
 		StoreChangeNotifier.Changed -= HandleStoreChangedAsync;
+		try
+		{
+			await DisconnectPointerReorderAsync();
+			if (reorderModule is not null)
+			{
+				await reorderModule.DisposeAsync();
+			}
+		}
+		catch (JSDisconnectedException)
+		{
+			// A disconnected circuit no longer owns an interactive page.
+		}
+		finally
+		{
+			reorderCallback?.Dispose();
+		}
 	}
 
 	private void BackToOverview()
@@ -243,7 +335,7 @@ else
 			return;
 		}
 
-		HandleDragEnd();
+		ClearReorderSelection();
 		editingItemId = item.Id;
 		editableItemName = item.Name;
 	}
@@ -301,41 +393,123 @@ else
 		}
 	}
 
-	private void HandleDragStart(ShoppingListItem item)
+	private ShoppingListItem[] ReorderGroup(int itemId)
+	{
+		var item = VisibleItems.FirstOrDefault(candidate => candidate.Id == itemId);
+		return item is null || (item.IsDone && !isDoneSectionExpanded)
+			? []
+			: VisibleItems.Where(candidate => candidate.IsDone == item.IsDone).ToArray();
+	}
+
+	private void ClearReorderSelection()
+	{
+		reorderSourceId = null;
+		reorderTargetId = null;
+		reorderAnnouncement = string.Empty;
+	}
+
+	private async Task SelectReorderItem(int itemId)
 	{
 		if (!CanReorderItems)
 		{
 			return;
 		}
 
-		dragItem = item;
+		if (reorderSourceId is int sourceId)
+		{
+			var targetId = itemId == sourceId ? reorderTargetId ?? sourceId : itemId;
+			await ReorderItemAsync(sourceId, targetId);
+		}
+		else
+		{
+			var item = ReorderGroup(itemId).FirstOrDefault(candidate => candidate.Id == itemId);
+			if (item is not null)
+			{
+				reorderSourceId = reorderTargetId = itemId;
+				reorderAnnouncement = FormatText("Shopping.ReorderPicked", item.Name);
+			}
+		}
 	}
 
-	private void HandleDragEnd()
+	private void HandleReorderKey(KeyboardEventArgs args, int itemId)
 	{
-		dragItem = null;
-		dragOverItem = null;
-	}
+		if (args.Key == "Escape" && reorderSourceId is not null)
+		{
+			ClearReorderSelection();
+			reorderAnnouncement = Localizer["Shopping.ReorderCancelled"];
+			return;
+		}
 
-	private void HandleDragEnter(ShoppingListItem item)
-	{
-		if (!CanReorderItems)
+		if (reorderSourceId != itemId || args.Key is not ("ArrowUp" or "ArrowDown"))
 		{
 			return;
 		}
 
-		dragOverItem = item;
+		var group = ReorderGroup(itemId);
+		var index = Array.FindIndex(group, item => item.Id == reorderTargetId);
+		if (index >= 0)
+		{
+			var nextIndex = Math.Clamp(index + (args.Key == "ArrowUp" ? -1 : 1), 0, group.Length - 1);
+			reorderTargetId = group[nextIndex].Id;
+			reorderAnnouncement = FormatText("Shopping.ReorderDestination", group[nextIndex].Name, nextIndex + 1, group.Length);
+		}
 	}
 
-	private async Task HandleDrop(ShoppingListItem target)
+	[JSInvokable]
+	public Task CommitPointerReorder(int listId, int sourceId, int targetId) => InvokeAsync(async () =>
 	{
-		if (shoppingList is null || dragItem is null || dragItem == target || !CanReorderItems)
+		if (Id == listId && !disposed)
+		{
+			await ReorderItemAsync(sourceId, targetId);
+			StateHasChanged();
+		}
+	});
+
+	private async Task ReorderItemAsync(int sourceId, int targetId)
+	{
+		if (!CanReorderItems || shoppingList is null)
 		{
 			return;
 		}
 
-		shoppingList = await ShoppingLists.ReorderItemAsync(Id, dragItem.Id, target.Id) ?? shoppingList;
-		HandleDragEnd();
+		var group = ReorderGroup(sourceId);
+		ClearReorderSelection();
+		if (sourceId == targetId || !group.Any(item => item.Id == targetId))
+		{
+			reorderAnnouncement = Localizer["Shopping.ReorderCancelled"];
+			return;
+		}
+
+		var listId = Id;
+		isReordering = true;
+		reorderFailed = false;
+		try
+		{
+			var updatedList = await ShoppingLists.ReorderItemAsync(listId, sourceId, targetId);
+			if (Id != listId)
+			{
+				return;
+			}
+
+			if (updatedList is null)
+			{
+				reorderFailed = true;
+				return;
+			}
+
+			shoppingList = updatedList;
+			group = ReorderGroup(sourceId);
+			var index = Array.FindIndex(group, item => item.Id == sourceId);
+			if (index >= 0)
+			{
+				focusReorderId = sourceId;
+				reorderAnnouncement = FormatText("Shopping.ReorderMoved", group[index].Name, index + 1, group.Length);
+			}
+		}
+		finally
+		{
+			isReordering = false;
+		}
 	}
 
 	private Task HandleStoreChangedAsync(StoreChange change)
@@ -351,10 +525,16 @@ else
 			if (shoppingList is null)
 			{
 				CancelItemRename();
+				ClearReorderSelection();
 			}
 			else if (editingItemId is int itemId && !shoppingList.Items.Any(item => item.Id == itemId))
 			{
 				CancelItemRename();
+			}
+
+			if (reorderSourceId is int sourceId && !ReorderGroup(sourceId).Any(item => item.Id == reorderTargetId))
+			{
+				ClearReorderSelection();
 			}
 			StateHasChanged();
 		});
