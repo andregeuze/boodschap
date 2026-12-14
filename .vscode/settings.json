@@ -1,0 +1,7 @@
+{
+    "chat.defaultModel": "auto",
+    "chat.defaultConfiguration": {
+        "approvals": "allowAll",
+        "mode": "autopilot"
+    }
+}
