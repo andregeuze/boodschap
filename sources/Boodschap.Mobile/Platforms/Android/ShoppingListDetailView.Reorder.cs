@@ -292,15 +292,30 @@ public partial class ShoppingListDetailView
 			await detail.ReorderItemAsync(source, target);
 			if (IsVisible && group.ElementAtOrDefault(expectedIndex)?.Item.Id == source.Item.Id)
 			{
-				var grip = reorderGrips.FirstOrDefault(entry => entry.Key.IsAttachedToWindow &&
-					entry.Value.BindingContext is ShoppingItemViewModel item && item.Item.Id == source.Item.Id).Value;
-				grip?.Focus();
+				FocusReorderedGrip(source);
 				Announce("Shopping.ReorderMoved", source.Name, expectedIndex + 1, group.Count);
 			}
 		}
 		finally
 		{
 			isSavingOrder = false;
+		}
+	}
+
+	private void FocusReorderedGrip(ShoppingItemViewModel source)
+	{
+		// Reordering can replace the row and dispose its old Android view.
+		var rows = source.IsDone ? DoneRows : OpenRows;
+		foreach (var child in rows.Children)
+		{
+			if (child is VisualElement { BindingContext: ShoppingItemViewModel item } row &&
+				item.Item.Id == source.Item.Id &&
+				row.FindByName("ReorderGrip") is ImageButton { Handler.PlatformView: NativeView nativeGrip } grip &&
+				nativeGrip.PeerReference.IsValid && nativeGrip.IsAttachedToWindow)
+			{
+				grip.Focus();
+				return;
+			}
 		}
 	}
 

@@ -133,6 +133,8 @@ Expected:
 - Item order becomes: Melk, Eieren, Koffie, Flatbread, Tomaten, Kaas
 - Releasing outside a valid row or pressing Escape leaves the order unchanged. Picking a grip with Space or Enter, choosing a row with Up or Down, and confirming moves to that row's position; choosing two grips with clicks or taps works as well. If you exercise these alternatives, restore the expected order before continuing.
 
+On Android, repeat at least 10 valid drops across different rows in the same section, allowing the list to settle between drops. Verify that the app stays open, each item moves to the intended position, and the final order survives leaving and reopening the list. With a keyboard, verify focus returns to the moved item's grip after a successful reorder.
+
 ## 6. Mark items as purchased
 
 Click the Melk row once, then the Eieren checkbox.

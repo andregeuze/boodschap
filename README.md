@@ -31,7 +31,7 @@ That document covers the current repository shape, feature boundaries, shared-co
 - [sources/Features/ShoppingLists/FEATURE.md](sources/Features/ShoppingLists/FEATURE.md)
 - [sources/Features/Updates/FEATURE.md](sources/Features/Updates/FEATURE.md)
 
-The [style guide](https://andregeuze.github.io/boodschap/) is published to GitHub Pages when the guide or its assets change on `main`.
+The [style guide](https://andregeuze.github.io/boodschap/) is published to GitHub Pages when the guide, its assets, or the Pages workflow changes on `main`. The [Publish Style Guide workflow](https://github.com/andregeuze/boodschap/actions/workflows/pages.yml) uploads the site in the `build` job before the `deploy` job starts. If only deployment fails, re-run the `deploy` job to reuse the uploaded artifact. If the artifact has expired, start a new workflow run on `main`.
 
 The [Android Release workflow](.github/workflows/android-release.yml) automatically publishes signed APKs on `main` for changes under `sources/` outside the web host, and builds pull requests without publishing. It also supports explicit `android-v*` tags and manually supplied versions. See the [Updates feature](sources/Features/Updates/FEATURE.md#android-apk-releases) for release and update behavior.
 
