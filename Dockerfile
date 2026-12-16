@@ -18,6 +18,7 @@ COPY global.json Directory.Packages.props ./
 COPY sources/Directory.Build.props sources/
 COPY sources/Boodschap/Boodschap.csproj sources/Boodschap/
 COPY sources/Shared/Boodschap.Shared.csproj sources/Shared/
+COPY sources/Features/Assistant/Boodschap.Features.Assistant.csproj sources/Features/Assistant/
 COPY sources/Features/Authentication/Boodschap.Features.Authentication.csproj sources/Features/Authentication/
 COPY sources/Features/ShoppingLists/Boodschap.Features.ShoppingLists.csproj sources/Features/ShoppingLists/
 COPY sources/Features/Nutrition/Boodschap.Features.Nutrition.csproj sources/Features/Nutrition/
