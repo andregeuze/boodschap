@@ -63,6 +63,7 @@ public sealed class FoundryAgentClientTests
 		var exception = await Assert.ThrowsAsync<HttpRequestException>(() => client.RespondAsync(CreateConversation(), CancellationToken.None));
 
 		Assert.Equal(HttpStatusCode.ServiceUnavailable, exception.StatusCode);
+		Assert.Equal("The Foundry agent request failed with status code 503 (ServiceUnavailable).", exception.Message);
 	}
 
 	private static FoundryAgentClient CreateClient(HttpClient httpClient) => new(

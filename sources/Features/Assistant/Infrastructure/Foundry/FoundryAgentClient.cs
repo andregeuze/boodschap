@@ -34,8 +34,12 @@ public sealed class FoundryAgentClient(
 		using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 		if (!response.IsSuccessStatusCode)
 		{
-			logger.LogWarning("Foundry Responses API returned status code {StatusCode}.", response.StatusCode);
-			throw new HttpRequestException("The Foundry agent request failed.", null, response.StatusCode);
+			var statusCode = response.StatusCode;
+			logger.LogWarning("Foundry Responses API returned status code {StatusCode}.", statusCode);
+			throw new HttpRequestException(
+				$"The Foundry agent request failed with status code {(int)statusCode} ({statusCode}).",
+				null,
+				statusCode);
 		}
 
 		await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
