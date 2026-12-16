@@ -2,17 +2,32 @@ using Boodschap.Features.ShoppingLists.Domain;
 
 namespace Boodschap.Mobile.Presentation.ViewModels;
 
-public sealed class ShoppingItemViewModel(ShoppingListItem item, string reorderFormat) : ObservableObject
+public sealed class ShoppingItemViewModel(
+	ShoppingListItem item,
+	string reorderFormat,
+	string renameFormat,
+	string removeFormat) : ObservableObject
 {
 	private bool isReorderSource;
 	private bool isReorderTarget;
 	private bool isReorderSelected;
+	private double actionSurfaceTranslationX;
 
 	public ShoppingListItem Item { get; } = item;
 
 	public string Name => Item.Name;
 
 	public string ReorderLabel => string.Format(reorderFormat, Name);
+
+	public string RenameLabel => string.Format(renameFormat, Name);
+
+	public string RemoveLabel => string.Format(removeFormat, Name);
+
+	public double ActionSurfaceTranslationX
+	{
+		get => actionSurfaceTranslationX;
+		set => SetProperty(ref actionSurfaceTranslationX, value);
+	}
 
 	public bool IsReorderSource
 	{

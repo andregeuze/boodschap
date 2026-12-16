@@ -13,7 +13,9 @@ namespace Boodschap.Mobile.Presentation.Views;
 public partial class ShoppingListDetailView
 {
 	private readonly ConditionalWeakTable<NativeView, ImageButton> reorderGrips = new();
+	private readonly ConditionalWeakTable<NativeView, Border> swipeSurfaces = new();
 	private GripPress? reorderPress;
+	private SwipePress? swipePress;
 	private ShoppingItemViewModel? selectedItem;
 	private ShoppingItemViewModel? dropTarget;
 	private bool isSavingOrder;
@@ -25,6 +27,129 @@ public partial class ShoppingListDetailView
 		{
 			EndPress();
 			ClearSelection();
+			EndSwipe(commit: false);
+			if (BindingContext is ShoppingListDetailViewModel detail)
+			{
+				detail.CloseSwipeActions();
+			}
+		}
+	}
+
+	private void HandleSwipeSurfaceHandlerChanged(object? sender, EventArgs e)
+	{
+		if (sender is Border { Handler.PlatformView: NativeView nativeSurface } surface)
+		{
+			swipeSurfaces.Add(nativeSurface, surface);
+			nativeSurface.Touch += HandleSwipeTouch;
+		}
+	}
+
+	private void HandleSwipeSurfaceHandlerChanging(object? sender, HandlerChangingEventArgs e)
+	{
+		if (e.OldHandler?.PlatformView is NativeView nativeSurface &&
+			swipeSurfaces.TryGetValue(nativeSurface, out _))
+		{
+			swipeSurfaces.Remove(nativeSurface);
+			nativeSurface.Touch -= HandleSwipeTouch;
+			if (swipePress?.Surface == nativeSurface)
+			{
+				EndSwipe(commit: false);
+			}
+		}
+	}
+
+	private void HandleSwipeTouch(object? sender, NativeView.TouchEventArgs e)
+	{
+		if (sender is not NativeView nativeSurface || e.Event is not { } motion)
+		{
+			return;
+		}
+
+		if (motion.ActionMasked == MotionEventActions.Down)
+		{
+			if (swipePress is null &&
+				swipeSurfaces.TryGetValue(nativeSurface, out var surface) &&
+				surface.BindingContext is ShoppingItemViewModel item &&
+				BindingContext is ShoppingListDetailViewModel detail)
+			{
+				detail.CloseSwipeActions(item);
+				var density = nativeSurface.Resources?.DisplayMetrics?.Density ?? 1;
+				swipePress = new SwipePress(nativeSurface, item, motion.RawX, motion.RawY, item.ActionSurfaceTranslationX, density);
+			}
+
+			return;
+		}
+
+		if (swipePress is not { } press || press.Surface != nativeSurface)
+		{
+			return;
+		}
+
+		switch (motion.ActionMasked)
+		{
+			case MotionEventActions.Move:
+				var dx = motion.RawX - press.StartX;
+				var dy = motion.RawY - press.StartY;
+				if (!press.IsHorizontalSwipe)
+				{
+					var slop = nativeSurface.Context is { } context
+						? ViewConfiguration.Get(context)?.ScaledTouchSlop ?? press.Pixels(5)
+						: press.Pixels(5);
+					if (dx * dx + dy * dy < slop * slop)
+					{
+						return;
+					}
+
+					if (Math.Abs(dx) <= Math.Abs(dy))
+					{
+						swipePress = null;
+						return;
+					}
+
+					press.IsHorizontalSwipe = true;
+					nativeSurface.Parent?.RequestDisallowInterceptTouchEvent(true);
+				}
+
+				e.Handled = true;
+				if (BindingContext is ShoppingListDetailViewModel detail)
+				{
+					detail.UpdateItemSwipe(press.Item, press.StartTranslation + dx / press.Density);
+				}
+
+				break;
+			case MotionEventActions.Up:
+				if (!press.IsHorizontalSwipe)
+				{
+					swipePress = null;
+					return;
+				}
+
+				e.Handled = true;
+				EndSwipe(commit: true);
+				break;
+			case MotionEventActions.Cancel:
+			case MotionEventActions.PointerDown:
+				e.Handled = press.IsHorizontalSwipe;
+				EndSwipe(commit: false);
+				break;
+		}
+	}
+
+	private void EndSwipe(bool commit)
+	{
+		if (swipePress is not { } press)
+		{
+			return;
+		}
+
+		swipePress = null;
+		press.Surface.Parent?.RequestDisallowInterceptTouchEvent(false);
+		var translation = commit ? press.Item.ActionSurfaceTranslationX : press.StartTranslation;
+		if (BindingContext is ShoppingListDetailViewModel detail)
+		{
+			detail.SetItemSwipeOpen(
+				press.Item,
+				translation < -ShoppingListDetailViewModel.ItemActionRevealWidth / 2);
 		}
 	}
 
@@ -325,6 +450,25 @@ public partial class ShoppingListDetailView
 		{
 			SemanticScreenReader.Default.Announce(detail.ReorderMessage(key, arguments));
 		}
+	}
+
+	private sealed class SwipePress(
+		NativeView surface,
+		ShoppingItemViewModel item,
+		float startX,
+		float startY,
+		double startTranslation,
+		float density)
+	{
+		public NativeView Surface { get; } = surface;
+		public ShoppingItemViewModel Item { get; } = item;
+		public float StartX { get; } = startX;
+		public float StartY { get; } = startY;
+		public double StartTranslation { get; } = startTranslation;
+		public float Density { get; } = density;
+		public bool IsHorizontalSwipe { get; set; }
+
+		public float Pixels(int dp) => (float)MathF.Round(dp * Density);
 	}
 
 	private sealed class GripPress(

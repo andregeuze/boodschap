@@ -41,7 +41,9 @@
 								<Setter Property="Opacity" Value="0" />
 							</DataTrigger>
 						</Grid.Triggers>
-						<CheckBox IsChecked="{Binding IsDone, Mode=OneWay}"
+						<CheckBox Grid.Column="0"
+							  ZIndex="2"
+							  IsChecked="{Binding IsDone, Mode=OneWay}"
 							  HeightRequest="32"
 							  WidthRequest="32"
 							  MinimumHeightRequest="32"
@@ -50,20 +52,6 @@
 							  VerticalOptions="Center"
 							  Color="#34D399"
 							  CheckedChanged="HandleItemCheckedChanged" />
-						<Label Grid.Column="1"
-							   Text="{Binding Name}"
-							   VerticalOptions="Center"
-							   TextColor="#F5F5F5"
-							   FontSize="14"
-							   FontFamily="InterMedium"
-							   LineBreakMode="TailTruncation">
-							<Label.Triggers>
-								<DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
-									<Setter Property="TextColor" Value="#A3A3A3" />
-									<Setter Property="TextDecorations" Value="Strikethrough" />
-								</DataTrigger>
-							</Label.Triggers>
-						</Label>
 						<ImageButton Grid.Column="2"
 								x:Name="ReorderGrip"
 								Source="reorder_grip.png"
@@ -76,13 +64,42 @@
 						<ImageButton Grid.Column="3"
 								Source="edit.svg"
 								Style="{StaticResource ItemIconButtonStyle}"
+								SemanticProperties.Description="{Binding RenameLabel}"
 								Command="{Binding RenameItemCommand, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}"
 								CommandParameter="{Binding .}" />
 						<ImageButton Grid.Column="4"
 								Source="trash.svg"
 								Style="{StaticResource DangerIconButtonStyle}"
+								SemanticProperties.Description="{Binding RemoveLabel}"
 								Command="{Binding RemoveItemCommand, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}"
 								CommandParameter="{Binding .}" />
+						<Border Grid.Column="1"
+								Grid.ColumnSpan="4"
+								ZIndex="1"
+								BackgroundColor="#171717"
+								Stroke="Transparent"
+								StrokeThickness="0"
+								TranslationX="{Binding ActionSurfaceTranslationX}"
+								HandlerChanged="HandleSwipeSurfaceHandlerChanged"
+								HandlerChanging="HandleSwipeSurfaceHandlerChanging">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="24" />
+							</Border.StrokeShape>
+							<Label Text="{Binding Name}"
+								   VerticalOptions="Center"
+								   TextColor="#F5F5F5"
+								   FontSize="14"
+								   FontFamily="InterMedium"
+								   LineBreakMode="TailTruncation"
+								   SemanticProperties.Hint="{Binding SwipeActionsHint, Source={RelativeSource AncestorType={x:Type vm:ShoppingListDetailViewModel}}, x:DataType=vm:ShoppingListDetailViewModel}">
+								<Label.Triggers>
+									<DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+										<Setter Property="TextColor" Value="#A3A3A3" />
+										<Setter Property="TextDecorations" Value="Strikethrough" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+						</Border>
 					</Grid>
 				</Border>
 			</Grid>

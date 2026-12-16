@@ -1092,7 +1092,11 @@ public sealed class MainPageViewModel : ObservableObject
 
 		var orderedItems = OrderItems(list).ToList();
 		var reorderFormat = localizer["Shopping.ReorderItem"].Value;
-		var itemViewModels = orderedItems.Select(item => new ShoppingItemViewModel(item, reorderFormat)).ToList();
+		var renameFormat = localizer["Shopping.RenameItem"].Value;
+		var removeFormat = localizer["Shopping.RemoveItem"].Value;
+		var itemViewModels = orderedItems
+			.Select(item => new ShoppingItemViewModel(item, reorderFormat, renameFormat, removeFormat))
+			.ToList();
 		var summaryText = string.Format(
 			CultureInfo.CurrentCulture,
 			localizer["Shopping.ListSummary"].Value,

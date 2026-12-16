@@ -8,6 +8,8 @@ namespace Boodschap.Mobile.Presentation.ViewModels;
 
 public sealed class ShoppingListDetailViewModel : ObservableObject
 {
+	public const double ItemActionRevealWidth = 136;
+
 	private readonly Func<ShoppingItemViewModel?, bool, Task> toggleDoneAsync;
 	private readonly Func<ShoppingItemViewModel?, ShoppingItemViewModel?, Task> reorderItemAsync;
 	private readonly IStringLocalizer<AppStrings> localizer;
@@ -38,6 +40,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		EditText = localizer["Common.Edit"].Value;
 		ArchiveText = localizer["Common.Archive"].Value;
 		AddItemText = localizer["Shopping.NewItem"].Value;
+		SwipeActionsHint = localizer["Shopping.ItemSwipeActionsHint"].Value;
 		EmptyText = localizer["Shopping.EmptyState"].Value;
 		RemoveText = localizer["Common.Remove"].Value;
 		RenameText = localizer["Common.Edit"].Value;
@@ -46,9 +49,21 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		BackCommand = new Command(async () => await goBackAsync());
 		EditCurrentListCommand = new Command(async () => await editCurrentListAsync());
 		ArchiveCurrentListCommand = new Command(async () => await archiveCurrentListAsync());
-		AddItemCommand = new Command(async () => await addItemAsync());
-		RenameItemCommand = new Command<ShoppingItemViewModel?>(async item => await renameItemAsync(item));
-		RemoveItemCommand = new Command<ShoppingItemViewModel?>(async item => await removeItemAsync(item));
+		AddItemCommand = new Command(async () =>
+		{
+			CloseSwipeActions();
+			await addItemAsync();
+		});
+		RenameItemCommand = new Command<ShoppingItemViewModel?>(async item =>
+		{
+			CloseSwipeActions();
+			await renameItemAsync(item);
+		});
+		RemoveItemCommand = new Command<ShoppingItemViewModel?>(async item =>
+		{
+			CloseSwipeActions();
+			await removeItemAsync(item);
+		});
 		ToggleDoneSectionCommand = new Command(() => IsDoneSectionExpanded = !IsDoneSectionExpanded);
 	}
 
@@ -135,6 +150,8 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 
 	public string AddItemText { get; }
 
+	public string SwipeActionsHint { get; }
+
 	public string ReorderInstructions => localizer["Shopping.ReorderInstructions"].Value;
 
 	public string EmptyText { get; }
@@ -165,10 +182,36 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 		return reorderItemAsync(item, targetItem);
 	}
 
+	public void UpdateItemSwipe(ShoppingItemViewModel item, double translationX)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		CloseSwipeActions(item);
+		item.ActionSurfaceTranslationX = Math.Clamp(translationX, -ItemActionRevealWidth, 0);
+	}
+
+	public void SetItemSwipeOpen(ShoppingItemViewModel item, bool isOpen)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		CloseSwipeActions(isOpen ? item : null);
+		item.ActionSurfaceTranslationX = isOpen ? -ItemActionRevealWidth : 0;
+	}
+
+	public void CloseSwipeActions(ShoppingItemViewModel? except = null)
+	{
+		foreach (var item in Items)
+		{
+			if (item != except)
+			{
+				item.ActionSurfaceTranslationX = 0;
+			}
+		}
+	}
+
 	internal string ReorderMessage(string key, params object[] arguments) => localizer[key, arguments].Value;
 
 	public void SetList(ShoppingList list, IReadOnlyList<ShoppingItemViewModel> items, string summaryText)
 	{
+		CloseSwipeActions();
 		Heading = list.Name;
 		Description = list.Description;
 		Summary = summaryText;
@@ -187,6 +230,7 @@ public sealed class ShoppingListDetailViewModel : ObservableObject
 
 	public void ClearList()
 	{
+		CloseSwipeActions();
 		Heading = string.Empty;
 		Description = string.Empty;
 		Summary = string.Empty;

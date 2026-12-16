@@ -35,6 +35,8 @@
   <ItemGroup>
     <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ObservableObject.cs" Link="Mobile\ObservableObject.cs" />
     <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ShoppingListCardViewModel.cs" Link="Mobile\ShoppingListCardViewModel.cs" />
+    <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ShoppingItemViewModel.cs" Link="Mobile\ShoppingItemViewModel.cs" />
+    <Compile Include="..\..\sources\Boodschap.Mobile\Presentation\ViewModels\ShoppingListDetailViewModel.cs" Link="Mobile\ShoppingListDetailViewModel.cs" />
   </ItemGroup>
 
 </Project>

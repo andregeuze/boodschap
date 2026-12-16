@@ -94,6 +94,7 @@ Expected:
 - No item filter buttons are shown
 - Each item row shows the edit icon button before the remove icon button
 - 6 list items: Melk, Eieren, Brood, Tomaten, Kaas, Koffie (all unchecked)
+- On Android, the checkbox stays in place and the item text has the available row width. Swiping an item left reveals reorder, edit, and remove actions; swiping right hides them, and opening another row closes the previous one.
 
 ## 4a. Test inline item rename
 

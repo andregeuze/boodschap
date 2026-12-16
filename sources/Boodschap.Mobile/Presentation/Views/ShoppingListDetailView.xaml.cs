@@ -18,6 +18,7 @@ public partial class ShoppingListDetailView : ContentView
 			return;
 		}
 
+		viewModel.CloseSwipeActions();
 		await viewModel.ToggleDoneAsync(item, e.Value);
 	}
 }

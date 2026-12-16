@@ -274,6 +274,29 @@
     .assistant-composer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--assistant-border); border-radius: 18px; background: var(--assistant-surface); color: var(--sample-muted); font-size: 14px; }
     .assistant-send { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border: 1px solid var(--app-emerald-300); border-radius: 9999px; background: var(--app-emerald); color: #171717; }
     .assistant-send svg { width: 20px; height: 20px; }
+    .assistant-recipe-action {
+      display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px;
+      margin-top: 12px; padding: 8px 12px; text-align: left; font-weight: 600;
+    }
+    .assistant-recipe-action svg { flex: none; width: 16px; height: 16px; }
+    .recipe-draft-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .recipe-draft-card { display: grid; gap: 16px; font-size: 14px; }
+    .recipe-draft-card label, .recipe-draft-card h4 { display: block; margin: 0 0 8px; font-weight: 600; }
+    .recipe-draft-field {
+      display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--sample-border);
+      border-radius: 16px; background: var(--sample-bg); color: var(--sample-text); font: inherit;
+    }
+    .recipe-draft-title { min-height: 56px; font-size: 24px; font-weight: 700; }
+    .recipe-draft-servings { width: 112px; }
+    .recipe-draft-method { min-height: 128px; resize: none; }
+    .recipe-draft-group { padding-top: 16px; border-top: 1px solid var(--sample-border); }
+    .recipe-draft-ingredients { margin: 0; padding: 0; list-style: none; }
+    .recipe-draft-ingredients li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+    .recipe-draft-ingredients li + li { border-top: 1px solid var(--sample-border); }
+    .recipe-draft-ingredients input { flex: none; width: 20px; height: 20px; margin: 0; }
+    .recipe-draft-actions { display: grid; justify-items: start; gap: 12px; margin-top: 8px; }
+    .recipe-draft-actions .assistant-new { min-height: 44px; padding: 8px 16px; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: left; }
+    .recipe-draft-actions .recipe-draft-save { border-color: var(--app-emerald); background: var(--app-emerald); color: var(--app-light-text); }
     .app-button.active { border-color: var(--app-emerald); background: var(--app-emerald); color: var(--app-light-text); }
     .app-button.add { background: var(--app-white-10); border-color: var(--app-white-15); color: var(--sample-accent-icon); }
     .light .app-button.add { background: var(--app-white); border-color: var(--app-light-border); }
@@ -323,6 +346,76 @@
       box-shadow: 0 0 0 2px var(--sample-accent), var(--cp-shadow);
     }
     .reorder-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #shopping-list-detail .preview-grid > div { min-width: 0; }
+    .shopping-example .app-header { justify-content: flex-start; gap: 16px; padding-block: 8px; }
+    .shopping-example .app-content { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 16px; }
+    .shopping-example.android .app-header { padding-block: 16px 0; border: 0; background: transparent; }
+    .shopping-example.android .app-content { gap: 18px; padding-top: 18px; }
+    .shopping-example .app-header div { min-width: 0; }
+    .shopping-example .app-header h4, .shopping-example .app-header p {
+      margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .shopping-example .app-header h4 { font-size: 20px; line-height: 28px; }
+    .shopping-example.android .app-header h4 { font-weight: 600; }
+    .shopping-example .app-header p { color: var(--sample-muted); font-size: 12px; line-height: 16px; }
+    .shopping-example .app-button img { width: 20px; height: 20px; }
+    .shopping-example .app-header :is(svg, img) { width: 16px; height: 16px; }
+    .shopping-example.android .app-button.add { background: var(--sample-icon-bg); border-color: var(--sample-border); }
+    .shopping-example .app-button.danger, .shopping-example .shopping-rename { background: transparent; }
+    .shopping-example .app-button.danger { border-color: transparent; }
+    .shopping-example .shopping-rename { color: var(--sample-body); }
+    .shopping-example .reorder-row { justify-content: flex-start; gap: 8px; }
+    .shopping-example .reorder-name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .shopping-example .is-done .reorder-name { color: var(--sample-muted); text-decoration: line-through; }
+    .shopping-check {
+      display: grid; place-items: center; flex: none; width: 16px; height: 16px; margin-inline: 12px;
+      border: 1px solid var(--sample-muted); border-radius: 2px; background: var(--sample-bg);
+    }
+    .shopping-example.android .shopping-check { width: 18px; height: 18px; margin-inline: 11px; }
+    .shopping-check[aria-checked="true"] { border-color: var(--app-emerald); background: var(--app-emerald); color: var(--app-light-text); }
+    .shopping-check svg { width: 14px; height: 14px; }
+    .shopping-example.android .shopping-swipe-row { position: relative; gap: 8px; overflow: hidden; }
+    .shopping-example.android .shopping-swipe-viewport { position: relative; flex: 1; min-width: 0; align-self: stretch; touch-action: pan-y; }
+    .shopping-example.android .shopping-swipe-actions {
+      position: absolute; inset: 0 0 0 auto; display: flex; align-items: center; gap: 8px;
+    }
+    .shopping-example.android .shopping-swipe-actions .app-button img { width: 20px; height: 20px; }
+    .shopping-example.android .shopping-swipe-content {
+      position: relative; z-index: 1; display: flex; min-height: 40px; width: 100%; align-items: center;
+      border-radius: 12px; background: var(--app-dark-card); transition: transform 180ms ease;
+    }
+    .shopping-example.android .shopping-swipe-name {
+      display: block; min-width: 0; width: 100%; overflow: hidden; color: var(--sample-text);
+      font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .shopping-example.android .shopping-swipe-row.is-done .shopping-swipe-name {
+      color: var(--sample-muted); text-decoration: line-through;
+    }
+    .shopping-example.android .shopping-swipe-row.is-swiped .shopping-swipe-content { transform: translateX(-136px); }
+    .shopping-example.android .shopping-swipe-row.is-swiped .shopping-swipe-content:focus-visible {
+      outline: 2px solid var(--sample-accent); outline-offset: -2px;
+    }
+    .shopping-example.android .shopping-swipe-row .shopping-check { position: relative; z-index: 2; }
+    .shopping-swipe-instruction { margin: 0; color: var(--sample-muted); font-size: 12px; line-height: 18px; }
+    .shopping-example .is-editing .shopping-check { margin: 0; opacity: 0.5; }
+    .shopping-quick-add { display: flex; gap: 8px; }
+    .shopping-field, .shopping-submit {
+      min-width: 0; padding: 12px 16px; border: 1px solid var(--sample-border);
+      border-radius: 9999px; font: inherit; font-size: 14px; line-height: 20px;
+    }
+    .shopping-field { flex: 1; background: var(--app-white-5); color: var(--sample-heading); }
+    .is-editing .shopping-field { padding: 8px 12px; }
+    .shopping-submit { flex: none; border-color: transparent; background: var(--app-emerald); color: var(--app-light-text); font-weight: 600; }
+    .shopping-done { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--sample-border); }
+    .shopping-done h4 { margin: 0; }
+    .shopping-done h4 > button {
+      display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 4px; border: 0; background: transparent; color: var(--sample-muted);
+      font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .shopping-done h4 :is(svg, img) { flex: none; width: 20px; height: 20px; }
+    .shopping-done h4 button[aria-expanded="true"] img { transform: rotate(180deg); }
+    .shopping-done .reorder-list { margin-top: 8px; }
     @media (max-width: 760px) {
       .guide-header .shell { align-items: start; flex-direction: column; }
       .preview-grid, .two-columns { grid-template-columns: 1fr; }
@@ -350,10 +443,12 @@
       </a>
       <nav class="guide-nav" aria-label="Style guide">
         <a href="#overview">Overview</a>
+        <a href="#shopping-list-detail">Shopping list</a>
         <a href="#color">Color</a>
         <a href="#typography">Typography</a>
         <a href="#components">Components</a>
         <a href="#assistant-chat">AI chat</a>
+        <a href="#assistant-recipe-draft">AI recipe draft</a>
         <a href="#list-drag-drop">List reordering</a>
         <a href="#layout">Layout</a>
       </nav>
@@ -433,6 +528,109 @@
         </div>
       </div>
       <p class="note">The previews show the shared visual language. Web uses top navigation; Android uses the bottom navigation shown below.</p>
+    </section>
+
+    <section class="guide-section" id="shopping-list-detail">
+      <div class="section-heading">
+        <h2>Shopping list detail</h2>
+        <p>Keep the current web list as it is. On Android, hide row actions until a left swipe reveals them, giving the item text more room.</p>
+      </div>
+      <div class="preview-grid">
+        <div>
+          <h3 class="preview-label">Web / quick add and inline rename</h3>
+          <div class="app-sample app-preview shopping-example" lang="nl">
+            <div class="app-header">
+              <button class="app-button active" type="button" aria-label="Terug" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+              <div><h4>Weekboodschappen</h4><p>Verse producten en voorraad</p></div>
+            </div>
+            <div class="app-content">
+              <button class="app-button add" type="button" aria-label="Nieuwe boodschap" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <div class="shopping-quick-add">
+                <input class="shopping-field" type="text" aria-label="Boodschap toevoegen" value="Appels" readonly>
+                <button class="shopping-submit" type="button" aria-disabled="true">Toevoegen</button>
+              </div>
+              <ul class="reorder-list" role="list" aria-label="Open boodschappen">
+                <li class="reorder-row">
+                  <span class="shopping-check" role="checkbox" aria-label="Havermelk" aria-checked="false" aria-disabled="true"></span>
+                  <span class="reorder-name">Havermelk</span>
+                  <button class="app-button" type="button" aria-label="Havermelk verplaatsen" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.25"/><circle cx="15" cy="5" r="1.25"/><circle cx="9" cy="12" r="1.25"/><circle cx="15" cy="12" r="1.25"/><circle cx="9" cy="19" r="1.25"/><circle cx="15" cy="19" r="1.25"/></svg></button>
+                  <button class="app-button shopping-rename" type="button" aria-label="Havermelk bewerken" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 3.487 3.651 3.651M7.5 20.25l-4.5.75.75-4.5L15.8 4.45a2.582 2.582 0 0 1 3.65 0l.413.413a2.582 2.582 0 0 1 0 3.65L7.5 20.25Z"/></svg></button>
+                  <button class="app-button danger" type="button" aria-label="Havermelk verwijderen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/trash.svg" alt=""></button>
+                </li>
+                <li class="reorder-row is-editing">
+                  <span class="shopping-check" role="checkbox" aria-label="Tomaten" aria-checked="false" aria-disabled="true"></span>
+                  <input class="shopping-field" type="text" aria-label="Boodschap hernoemen" value="Tomaten" readonly>
+                  <button class="app-button active" type="button" aria-label="Naam opslaan" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.75 10 17l9-10"/></svg></button>
+                  <button class="app-button shopping-rename" type="button" aria-label="Naam wijzigen annuleren" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6.75 6.75 10.5 10.5m0-10.5-10.5 10.5"/></svg></button>
+                </li>
+              </ul>
+              <div class="shopping-done">
+                <h4><button type="button" aria-expanded="false" aria-disabled="true">Afgevinkt (1)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h4>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="preview-label">Android / veeg een rij naar links</h3>
+          <div class="app-sample app-preview shopping-example android" id="android-swipe-demo" lang="nl">
+            <div class="app-header">
+              <button class="app-button active" type="button" aria-label="Terug" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/chevron_left.svg" alt=""></button>
+              <div><h4>Weekboodschappen</h4><p>Verse producten en voorraad</p></div>
+            </div>
+            <div class="app-content">
+              <button class="app-button add" type="button" aria-label="Nieuwe boodschap" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/plus.svg" alt=""></button>
+              <p class="shopping-swipe-instruction" id="shopping-swipe-hint">Veeg een boodschap naar links om de acties te tonen. Veeg terug om ze te verbergen.</p>
+              <ul class="reorder-list" role="list" aria-label="Open boodschappen">
+                <li class="reorder-row shopping-swipe-row">
+                  <span class="shopping-check" role="checkbox" aria-label="Havermelk" aria-checked="false" aria-disabled="true"></span>
+                  <div class="shopping-swipe-viewport" data-shopping-swipe role="group" aria-label="Havermelk" aria-describedby="shopping-swipe-hint">
+                    <div class="shopping-swipe-actions">
+                      <button class="app-button" type="button" aria-label="Havermelk verplaatsen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/reorder_grip.svg" alt=""></button>
+                      <button class="app-button" type="button" aria-label="Havermelk bewerken" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/edit.svg" alt=""></button>
+                      <button class="app-button danger" type="button" aria-label="Havermelk verwijderen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/trash.svg" alt=""></button>
+                    </div>
+                    <div class="shopping-swipe-content"><span class="shopping-swipe-name">Biologische havermelk zonder toegevoegde suikers</span></div>
+                  </div>
+                </li>
+                <li class="reorder-row shopping-swipe-row">
+                  <span class="shopping-check" role="checkbox" aria-label="Tomaten" aria-checked="false" aria-disabled="true"></span>
+                  <div class="shopping-swipe-viewport" data-shopping-swipe role="group" aria-label="Tomaten" aria-describedby="shopping-swipe-hint">
+                    <div class="shopping-swipe-actions">
+                      <button class="app-button" type="button" aria-label="Tomaten verplaatsen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/reorder_grip.svg" alt=""></button>
+                      <button class="app-button" type="button" aria-label="Tomaten bewerken" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/edit.svg" alt=""></button>
+                      <button class="app-button danger" type="button" aria-label="Tomaten verwijderen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/trash.svg" alt=""></button>
+                    </div>
+                    <div class="shopping-swipe-content"><span class="shopping-swipe-name">Tomaten</span></div>
+                  </div>
+                </li>
+              </ul>
+              <div class="shopping-done">
+                <h4><button type="button" aria-expanded="true" aria-controls="shopping-example-checked" aria-disabled="true">Afgevinkt (1)<img src="../sources/Boodschap.Mobile/Resources/Images/chevron_down.svg" alt=""></button></h4>
+                <ul class="reorder-list" id="shopping-example-checked" role="list" aria-label="Afgevinkte boodschappen">
+                  <li class="reorder-row shopping-swipe-row is-done">
+                    <span class="shopping-check" role="checkbox" aria-label="Volkorenbrood" aria-checked="true" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.75 10 17l9-10"/></svg></span>
+                    <div class="shopping-swipe-viewport" data-shopping-swipe role="group" aria-label="Volkorenbrood" aria-describedby="shopping-swipe-hint">
+                      <div class="shopping-swipe-actions">
+                        <button class="app-button" type="button" aria-label="Volkorenbrood verplaatsen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/reorder_grip.svg" alt=""></button>
+                        <button class="app-button" type="button" aria-label="Volkorenbrood bewerken" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/edit.svg" alt=""></button>
+                        <button class="app-button danger" type="button" aria-label="Volkorenbrood verwijderen" aria-disabled="true"><img src="../sources/Boodschap.Mobile/Resources/Images/trash.svg" alt=""></button>
+                      </div>
+                      <div class="shopping-swipe-content"><span class="shopping-swipe-name">Volkorenbrood</span></div>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="list">
+        <li><strong>Header and rows:</strong> The 40-unit emerald back button precedes a 20-unit title and 12-unit description. Item cards use the neutral 900 surface, a white 10% border, a 24-unit radius, 12-unit padding, and 8-unit gaps.</li>
+        <li><strong>Item actions:</strong> Keep the checkbox fixed at the left. On Android, let the item text use the available row width; swipe the text surface left to reveal the existing 40-unit reorder, rename, and remove buttons. Swipe right to close the actions. Keep the web list unchanged and see <a href="#list-drag-drop">List reordering</a> for reorder states.</li>
+        <li><strong>Checked section:</strong> <span lang="nl">Afgevinkt</span> appears only when there are checked items. It starts collapsed, shows the item count, and rotates the chevron when expanded. Checked names are muted and struck through.</li>
+        <li><strong>Adding and renaming:</strong> Web opens a pill-shaped quick-add field or replaces the row label with an inline editor. Android opens native text dialogs for both actions rather than inserting fields in the list.</li>
+        <li><strong>Swipe behavior:</strong> Only one row shows actions at a time. Swiping another row closes the previous one; swiping right restores the text-only row. Keep the checkbox available, preserve the current action order and accessible labels, and provide assistive-technology actions without showing the visual buttons.</li>
+      </ul>
     </section>
 
     <section class="guide-section" id="color">
@@ -524,6 +722,82 @@
       </div>
       <p class="note">Use a 48px emerald pill with a real chat icon for the AI-chat entry point. Keep user messages right-aligned in emerald and assistant replies left-aligned on the neutral surface. The conversation remains in client memory only; show loading, error, and conversation-limit states explicitly.</p>
     </section>
+    <section class="guide-section" id="assistant-recipe-draft">
+      <div class="section-heading">
+        <h2>AI recipe draft</h2>
+        <p>Design proposal for web and Android. These static previews show how a recipe moves from chat into the existing editor without saving it.</p>
+      </div>
+      <div class="preview-grid">
+        <div>
+          <h3 class="preview-label">1. Open from the chat reply</h3>
+          <div class="app-sample assistant-demo" lang="nl">
+            <div class="assistant-demo-header"><p class="assistant-demo-heading">AI-assistent</p></div>
+            <div class="assistant-log" aria-label="Voorbeeldgesprek">
+              <article class="assistant-message user"><strong>Jij</strong><p>Geef me een recept voor linzensoep voor 2 personen.</p></article>
+              <article class="assistant-message">
+                <strong>AI-assistent</strong>
+                <p><b>Linzensoep</b> voor 2 personen. Gebruik 150 g rode linzen, 2 wortels, 1 ui en 600 ml groentebouillon. Fruit de ui en wortel, voeg de linzen en bouillon toe en laat 20 minuten zacht koken.</p>
+                <button class="assistant-new assistant-recipe-action" type="button" aria-disabled="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 3.487 3.651 3.651M7.5 20.25l-4.5.75.75-4.5L15.8 4.45a2.582 2.582 0 0 1 3.65 0l.413.413a2.582 2.582 0 0 1 0 3.65L7.5 20.25Z"/></svg>
+                  Open als conceptrecept
+                </button>
+              </article>
+            </div>
+          </div>
+          <p class="note">Show this secondary, 44px-high pill directly under a reply that contains a recipe the editor can prefill. Omit it for general advice. Keep the text label and a visible focus ring on web and Android.</p>
+        </div>
+        <div>
+          <h3 class="preview-label">2. Review in the recipe editor</h3>
+          <div class="app-sample app-preview" lang="nl">
+            <div class="app-content">
+              <div class="recipe-draft-header">
+                <span class="app-eyebrow">Recepten</span>
+                <button class="assistant-new" type="button" aria-disabled="true">Terug naar chat</button>
+              </div>
+              <div class="app-card recipe-draft-card">
+                <div>
+                  <h3>Conceptrecept</h3>
+                  <p>Nog niet opgeslagen. Controleer het recept en pas het zo nodig aan.</p>
+                </div>
+                <div>
+                  <label for="draft-example-title">Naam van het recept</label>
+                  <input class="recipe-draft-field recipe-draft-title" id="draft-example-title" type="text" value="Linzensoep" readonly>
+                </div>
+                <div class="recipe-draft-group">
+                  <label for="draft-example-servings">Aantal personen</label>
+                  <input class="recipe-draft-field recipe-draft-servings" id="draft-example-servings" type="text" value="2" readonly>
+                </div>
+                <div class="recipe-draft-group">
+                  <h4>Ingredi&euml;nten</h4>
+                  <ul class="recipe-draft-ingredients" role="list">
+                    <li><input type="checkbox" aria-label="150 g rode linzen" disabled>150 g rode linzen</li>
+                    <li><input type="checkbox" aria-label="2 wortels" disabled>2 wortels</li>
+                    <li><input type="checkbox" aria-label="1 ui" disabled>1 ui</li>
+                    <li><input type="checkbox" aria-label="600 ml groentebouillon" disabled>600 ml groentebouillon</li>
+                  </ul>
+                </div>
+                <div class="recipe-draft-group">
+                  <label for="draft-example-method">Bereidingswijze</label>
+                  <textarea class="recipe-draft-field recipe-draft-method" id="draft-example-method" readonly>1. Fruit de ui en wortel.
+2. Voeg de linzen en bouillon toe.
+3. Laat 20 minuten zacht koken.</textarea>
+                </div>
+                <div class="recipe-draft-actions">
+                  <button class="assistant-new recipe-draft-save" type="button" aria-disabled="true">Opslaan</button>
+                  <button class="assistant-new" type="button" aria-disabled="true">Maak boodschappenlijst</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="note">Editor excerpt: the title, servings, ingredients and method are editable in the proposed flow. The optional photo and saved-recipe list are not shown here.</p>
+        </div>
+      </div>
+      <ul class="list">
+        <li><strong>No automatic save:</strong> Opening the draft does not create a recipe or a shopping list. If the editor already has unsaved changes, ask before replacing them.</li>
+        <li><strong>Explicit actions:</strong> Save stores the recipe. Create shopping list keeps the existing behavior: save the recipe first, then create a new list with its unchecked ingredients.</li>
+        <li><strong>Return to chat:</strong> Keep the conversation when switching back. If the draft cannot be opened, show an error by the action and keep the answer visible.</li>
+      </ul>
+    </section>
     <section class="guide-section" id="list-drag-drop">
       <div class="section-heading">
         <h2>List drag and drop</h2>
@@ -593,6 +867,7 @@
       <div class="panel">
         <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Features/ShoppingLists/Presentation/Pages/Home.razor">Web shopping overview</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap/Components/Layout/MainLayout.razor">Web header</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap/Styles/app.tailwind.css">Web font definitions</a></p>
         <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Presentation/Views/ShoppingOverviewView.xaml">Android shopping overview</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Resources/Styles/MobileShoppingStyles.xaml">Android styles</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/MainPage.xaml">Android navigation</a></p>
+        <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Features/ShoppingLists/Presentation/Pages/ShoppingListPage.razor">Web shopping list detail</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Presentation/Views/ShoppingListDetailView.xaml">Android shopping list detail</a></p>
         <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Features/Assistant/Presentation/Pages/AssistantChatPage.razor">Web AI chat</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Presentation/Views/AssistantChatView.xaml">Android AI chat</a></p>
       </div>
     </section>
@@ -742,6 +1017,49 @@
         clearSelection();
         status.textContent = "Verplaatsen geannuleerd.";
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const demo = document.getElementById("android-swipe-demo");
+      if (!demo) return;
+
+      let pointer;
+      let openRow;
+
+      function setOpen(row, isOpen) {
+        if (isOpen && openRow && openRow !== row) setOpen(openRow, false);
+        row.classList.toggle("is-swiped", isOpen);
+        if (isOpen) openRow = row;
+        else if (openRow === row) openRow = null;
+      }
+
+      function finishSwipe(event) {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        const activePointer = pointer;
+        pointer = null;
+        if (activePointer.viewport.hasPointerCapture(activePointer.id)) {
+          activePointer.viewport.releasePointerCapture(activePointer.id);
+        }
+
+        const deltaX = event.clientX - activePointer.x;
+        const deltaY = event.clientY - activePointer.y;
+        if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+        setOpen(activePointer.viewport.closest(".shopping-swipe-row"), deltaX < 0);
+      }
+
+      demo.addEventListener("pointerdown", event => {
+        const viewport = event.target.closest("[data-shopping-swipe]");
+        if (!viewport || event.target.closest(".shopping-swipe-actions")
+          || !event.isPrimary || (event.button !== 0 && event.pointerType !== "touch")) return;
+
+        pointer = { viewport, id: event.pointerId, x: event.clientX, y: event.clientY };
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      demo.addEventListener("pointerup", finishSwipe);
+      demo.addEventListener("pointercancel", () => { pointer = null; });
+      demo.addEventListener("lostpointercapture", () => { pointer = null; });
     })();
   </script>
 </body>

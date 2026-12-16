@@ -90,6 +90,7 @@ The app shell should only compose this feature through `sources/Boodschap/Progra
 - Archived cards on web and Android use circular icon-only actions for editing, unarchiving (archive box with an upward arrow), and permanent removal (red trash icon), with localized accessible names.
 - Lists within each overview section are ordered by their most recent successful list or item update.
 - Item names are user-provided and can be renamed inline from the list page without leaving the current list.
+- On Android, the checkbox stays available while a left swipe on an item reveals its existing reorder, rename, and remove actions. A right swipe closes them, and only one item's actions stay open at a time; the web list keeps its always-visible actions.
 - Marking an item as purchased moves it to the end of the list.
 - The list page shows needed items first and purchased items in a collapsible "Afgevinkt (n)" section below them, collapsed by default and hidden when nothing is purchased.
 - Drag the grip to lift an item and highlight the row whose position it will take. Drop on a highlighted row within the same checked or unchecked section, or select two grips to reorder without dragging. Reordering is unavailable during inline rename.
