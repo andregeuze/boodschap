@@ -79,14 +79,7 @@ Use the same `/p:OutputPath="$out\"` pattern for focused test runs and future fe
 
 ## Interactive Android Testing
 
-Before any Android smoke test or visual UI check on a physical phone, open a visible scrcpy window on the laptop for the selected authorized USB device. Reuse an existing mirror only if it is showing live video from that same device. Otherwise, start the view-only mirror in a separate PowerShell session with `$adb` set to the ADB executable used for device discovery and `$deviceId` set to the selected serial from `adb devices -l`:
-
-```powershell
-$env:ADB = $adb
-scrcpy --serial $deviceId --no-control --no-audio --window-title 'Android phone (USB mirror)'
-```
-
-Verify that the window is receiving live video before interacting with the app, and keep it open throughout testing. Keep using `adb` and `uiautomator` for automated interaction and assertions. If `scrcpy` is missing or the mirror cannot show live video, report interactive Android testing as blocked instead of silently switching to the handset.
+Use `adb` and `uiautomator` for Android app interaction and assertions on an authorized USB device. Capture screenshots directly from the device with `adb` when visual evidence is needed.
 
 ## Mobile Deploy And Launch
 

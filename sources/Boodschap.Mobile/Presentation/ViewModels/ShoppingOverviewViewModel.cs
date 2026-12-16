@@ -18,6 +18,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	public ShoppingOverviewViewModel(
 		IStringLocalizer<AppStrings> localizer,
 		Func<Task> createListAsync,
+		Func<Task> openAssistantAsync,
 		Func<ShoppingListCardViewModel?, Task> openListAsync,
 		Func<ShoppingListCardViewModel?, Task> saveListAsync,
 		Func<ShoppingListCardViewModel?, Task> archiveListAsync,
@@ -27,6 +28,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		Eyebrow = localizer["Shopping.HomeEyebrow"].Value;
 		Description = localizer["Shopping.HomeDescription"].Value;
 		CreateListText = localizer["Shopping.AddNewList"].Value;
+		OpenAssistantText = localizer["Assistant.OpenChat"].Value;
 		EditText = localizer["Common.Edit"].Value;
 		SaveText = localizer["Common.Save"].Value;
 		CancelText = localizer["Common.Cancel"].Value;
@@ -40,6 +42,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 		listSummaryFormat = localizer["Shopping.ListSummary"].Value;
 
 		CreateListCommand = new Command(async () => await createListAsync());
+		OpenAssistantCommand = new Command(async () => await openAssistantAsync());
 		OpenListCommand = new Command<ShoppingListCardViewModel?>(async list => await openListAsync(list));
 		EditListCommand = new Command<ShoppingListCardViewModel?>(BeginListEdit);
 		SaveListCommand = new Command<ShoppingListCardViewModel?>(async list => await saveListAsync(list));
@@ -103,6 +106,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	public string Description { get; }
 
 	public string CreateListText { get; }
+	public string OpenAssistantText { get; }
 
 	public string EditText { get; }
 
@@ -125,6 +129,7 @@ public sealed class ShoppingOverviewViewModel : ObservableObject
 	public string ActiveEmptyText { get; }
 
 	public ICommand CreateListCommand { get; }
+	public ICommand OpenAssistantCommand { get; }
 
 	public ICommand OpenListCommand { get; }
 

@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using System.Globalization;
 using Boodschap.Mobile.Presentation.Services;
+using Boodschap.Features.Assistant.Application.Contracts;
 using Boodschap.Features.Authentication.Application;
 using Boodschap.Features.Authentication.Domain;
 using Boodschap.Features.ShoppingLists.Application;
@@ -60,7 +61,8 @@ public sealed class MainPageViewModel : ObservableObject
 		IMobileDialogService dialogService,
 		RecipesViewModel recipes,
 		NutritionViewModel nutrition,
-		UpdatesViewModel updates)
+		UpdatesViewModel updates,
+		AssistantChatViewModel assistant)
 	{
 		this.appInitializationService = appInitializationService;
 		this.authenticationService = authenticationService;
@@ -73,6 +75,7 @@ public sealed class MainPageViewModel : ObservableObject
 		Recipes.ShoppingListCreated += OpenRecipeShoppingListAsync;
 		Nutrition = nutrition;
 		Updates = updates;
+		Assistant = assistant;
 
 		headerContext = localizer["Account.SignInPageTitle"].Value;
 
@@ -80,6 +83,7 @@ public sealed class MainPageViewModel : ObservableObject
 		Overview = new ShoppingOverviewViewModel(
 			localizer,
 			CreateListAsync,
+			() => NavigateToFeatureAsync(MobileView.Assistant),
 			OpenListAsync,
 			SaveOverviewListAsync,
 			ArchiveOverviewListAsync,
@@ -104,6 +108,7 @@ public sealed class MainPageViewModel : ObservableObject
 		});
 		RecipesCommand = new Command(async () => await NavigateToFeatureAsync(MobileView.Recipes));
 		NutritionCommand = new Command(async () => await NavigateToFeatureAsync(MobileView.Nutrition));
+		AssistantCommand = new Command(async () => await NavigateToFeatureAsync(MobileView.Assistant));
 		AccountCommand = new Command(async () =>
 		{
 			CloseOverflowMenu();
@@ -140,12 +145,15 @@ public sealed class MainPageViewModel : ObservableObject
 	public NutritionViewModel Nutrition { get; }
 
 	public UpdatesViewModel Updates { get; }
+	public AssistantChatViewModel Assistant { get; }
 
 	public ICommand HomeCommand { get; }
 
 	public ICommand RecipesCommand { get; }
 
 	public ICommand NutritionCommand { get; }
+
+	public ICommand AssistantCommand { get; }
 
 	public ICommand AccountCommand { get; }
 
@@ -191,6 +199,10 @@ public sealed class MainPageViewModel : ObservableObject
 
 	public string NutritionTabText => localizer["Nutrition.FeatureName"].Value;
 
+	public string AssistantTabText => localizer["Assistant.NavigationLabel"].Value;
+
+	public string AssistantAccessibilityName => Assistant.Heading;
+
 	public string UpdatesText => localizer["Mobile.Navigation.Updates"].Value;
 
 	public string MoreOptionsAccessibilityName => localizer["Mobile.Navigation.MoreOptions"].Value;
@@ -208,8 +220,9 @@ public sealed class MainPageViewModel : ObservableObject
 	public bool IsNutritionSelected => currentView == MobileView.Nutrition;
 
 	public bool IsUpdatesSelected => currentView == MobileView.Updates;
+	public bool IsAssistantSelected => currentView == MobileView.Assistant;
 
-	private bool IsFeatureSelected => IsRecipesSelected || IsNutritionSelected || IsUpdatesSelected;
+	private bool IsFeatureSelected => IsRecipesSelected || IsNutritionSelected || IsUpdatesSelected || IsAssistantSelected;
 
 	public bool IsShoppingOrAccountVisible => !IsFeatureSelected;
 
@@ -603,7 +616,7 @@ public sealed class MainPageViewModel : ObservableObject
 				currentListId = null;
 				ShowLoginView();
 				break;
-			case MobileView.Recipes or MobileView.Nutrition or MobileView.Updates when IsSignedIn:
+			case MobileView.Recipes or MobileView.Nutrition or MobileView.Updates or MobileView.Assistant when IsSignedIn:
 				ClearStatus();
 				ShowFeatureView(destination.View);
 				break;
@@ -1100,6 +1113,7 @@ public sealed class MainPageViewModel : ObservableObject
 		Account.ClearForms();
 		Detail.ClearList();
 		HeaderContext = localizer["Account.SignInPageTitle"].Value;
+		Assistant.ResetConversation();
 		SetCurrentView(MobileView.Login);
 	}
 
@@ -1151,6 +1165,7 @@ public sealed class MainPageViewModel : ObservableObject
 		{
 			MobileView.Recipes => RecipesTabText,
 			MobileView.Nutrition => NutritionTabText,
+			MobileView.Assistant => Assistant.Heading,
 			_ => UpdatesText
 		};
 		SetCurrentView(view);
@@ -1175,6 +1190,7 @@ public sealed class MainPageViewModel : ObservableObject
 			{
 				MobileView.Recipes => Recipes.OpenAsync(featureScreen.Token),
 				MobileView.Nutrition => Nutrition.OpenAsync(user.IsAdmin, featureScreen.Token),
+				MobileView.Assistant => Assistant.OpenAsync(featureScreen.Token),
 				_ => Updates.RefreshAsync()
 			};
 		}
@@ -1183,6 +1199,7 @@ public sealed class MainPageViewModel : ObservableObject
 		OnPropertyChanged(nameof(IsRecipesSelected));
 		OnPropertyChanged(nameof(IsNutritionSelected));
 		OnPropertyChanged(nameof(IsUpdatesSelected));
+		OnPropertyChanged(nameof(IsAssistantSelected));
 		OnPropertyChanged(nameof(IsShoppingOrAccountVisible));
 	}
 
@@ -1218,7 +1235,8 @@ public sealed class MainPageViewModel : ObservableObject
 		Account,
 		Recipes,
 		Nutrition,
-		Updates
+		Updates,
+		Assistant
 	}
 
 	private readonly record struct NavigationEntry(MobileView View, int? ListId);

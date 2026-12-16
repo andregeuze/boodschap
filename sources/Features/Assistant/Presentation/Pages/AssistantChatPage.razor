@@ -1,0 +1,187 @@
+@page "/assistant"
+@attribute [Authorize]
+@implements IDisposable
+@inject IAssistantChatService Assistant
+@inject IStringLocalizer<AppStrings> Localizer
+@inject ILogger<AssistantChatPage> Logger
+
+<PageTitle>@Localizer["Assistant.PageTitle"]</PageTitle>
+
+<div class="min-h-screen">
+	<section class="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div class="space-y-3">
+				<p class="text-sm font-semibold uppercase tracking-[0.28em] text-emerald-600 dark:text-emerald-400">@Localizer["Assistant.Heading"]</p>
+				<p class="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-300">@Localizer["Assistant.Description"]</p>
+			</div>
+			<div class="flex items-center gap-2">
+				@if (messages.Count > 0)
+				{
+					<button type="button"
+							class="inline-flex h-10 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
+							@onclick="ResetConversation">
+						@Localizer["Assistant.NewConversation"]
+					</button>
+				}
+				<a href="/"
+				   class="inline-flex h-10 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10">
+					@Localizer["Common.Back"]
+				</a>
+			</div>
+		</div>
+
+		<section class="overflow-hidden rounded-[1.5rem] border border-neutral-200 bg-white shadow-sm dark:border-white/10 dark:bg-neutral-900/90" aria-label="@Localizer["Assistant.Heading"]">
+			<div class="flex min-h-[24rem] max-h-[60vh] flex-col gap-4 overflow-y-auto p-4 sm:p-6" role="log" aria-live="polite" aria-relevant="additions text">
+				@if (messages.Count == 0)
+				{
+					<div class="m-auto max-w-md space-y-3 text-center">
+						<svg class="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" />
+							<path d="M8 11h8M8 14h5" />
+						</svg>
+						<p class="text-sm leading-6 text-neutral-600 dark:text-neutral-300">@Localizer["Assistant.Welcome"]</p>
+					</div>
+				}
+				@foreach (var message in messages)
+				{
+					<div class="flex @(message.IsUser ? "justify-end" : "justify-start")">
+						<article class="max-w-[85%] space-y-1 rounded-[1.25rem] border border-neutral-200 bg-neutral-100 px-4 py-3 dark:border-white/10 dark:bg-neutral-900 @(message.IsUser ? "!border-emerald-400 !bg-emerald-400 !text-neutral-900 dark:!border-emerald-400 dark:!bg-emerald-400 dark:!text-neutral-900" : string.Empty)"
+						         aria-label="@(message.IsUser ? Localizer["Assistant.You"] : Localizer["Assistant.Name"])">
+							<p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 @(message.IsUser ? "!text-neutral-900" : string.Empty)">@(message.IsUser ? Localizer["Assistant.You"] : Localizer["Assistant.Name"])</p>
+							<p class="whitespace-pre-wrap break-words text-sm leading-6 text-neutral-800 dark:text-neutral-200 @(message.IsUser ? "!text-neutral-900" : string.Empty)">@message.Content</p>
+						</article>
+					</div>
+				}
+				@if (isSending)
+				{
+					<p class="text-sm text-neutral-500 dark:text-neutral-400" role="status">@Localizer["Assistant.Sending"]</p>
+				}
+			</div>
+
+			<form class="border-t border-neutral-200 p-3 dark:border-white/10 sm:p-4"
+			      @onsubmit="SendMessage"
+			      @onsubmit:preventDefault>
+				<div class="flex items-end gap-2 rounded-2xl border border-neutral-200 bg-white p-2 focus-within:ring-2 focus-within:ring-emerald-500/30 dark:border-white/10 dark:bg-neutral-950 dark:focus-within:ring-emerald-400/40">
+					<textarea id="assistant-message"
+					          class="max-h-40 min-h-12 flex-1 resize-y border-0 bg-transparent px-2 py-3 text-sm leading-6 text-neutral-900 outline-none placeholder:text-neutral-400 focus:ring-0 disabled:cursor-not-allowed dark:text-white dark:placeholder:text-neutral-500"
+					          aria-label="@Localizer["Assistant.MessageLabel"]"
+					          placeholder="@Localizer["Assistant.MessagePlaceholder"]"
+					          maxlength="@AssistantConversation.MaximumMessageLength"
+					          rows="2"
+					          @bind="messageInput"
+					          @bind:event="oninput"
+					          disabled="@isSending"></textarea>
+					<button type="submit"
+							class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-neutral-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none dark:disabled:bg-white/10 dark:disabled:text-neutral-600"
+							aria-label="@Localizer["Assistant.Send"]"
+							title="@Localizer["Assistant.Send"]"
+							disabled="@(!CanSend)">
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M12 19V5M5 12l7-7 7 7" />
+						</svg>
+					</button>
+				</div>
+				@if (IsConversationLimitReached)
+				{
+					<p class="mt-2 text-sm text-rose-600 dark:text-rose-300" role="status">@Localizer["Assistant.LimitReached"]</p>
+				}
+				@if (!string.IsNullOrWhiteSpace(statusMessage))
+				{
+					<p class="mt-2 text-sm text-rose-600 dark:text-rose-300" role="alert">@statusMessage</p>
+				}
+			</form>
+		</section>
+	</section>
+</div>
+
+@code {
+	private readonly List<ChatMessage> messages = [];
+	private readonly CancellationTokenSource lifetime = new();
+	private string messageInput = string.Empty;
+	private string statusMessage = string.Empty;
+	private bool isSending;
+
+	private bool CanSend
+	{
+		get
+		{
+			var content = messageInput.Trim();
+			return !isSending
+				&& content.Length is > 0 and <= AssistantConversation.MaximumMessageLength
+				&& messages.Count <= AssistantConversation.MaximumMessages - 2
+				&& messages.Sum(message => message.Content.Length) + content.Length <= AssistantConversation.MaximumConversationLength;
+		}
+	}
+
+	private bool IsConversationLimitReached => messages.Count >= AssistantConversation.MaximumMessages
+		|| messages.Sum(message => message.Content.Length) + messageInput.Trim().Length > AssistantConversation.MaximumConversationLength;
+
+	private async Task SendMessage()
+	{
+		if (!CanSend)
+		{
+			return;
+		}
+
+		var content = messageInput.Trim();
+		AssistantConversationMessage?[] conversationMessages = [
+			.. messages.Select(message => new AssistantConversationMessage(message.Role, message.Content)),
+			new AssistantConversationMessage("user", content)
+		];
+		if (!AssistantConversation.TryCreate(conversationMessages, out var conversation, out _))
+		{
+			statusMessage = Localizer["Assistant.LimitReached"].Value;
+			return;
+		}
+
+		isSending = true;
+		statusMessage = string.Empty;
+		try
+		{
+			var reply = await Assistant.ReplyAsync(conversation!, lifetime.Token);
+			messages.Add(new ChatMessage("user", content));
+			messages.Add(new ChatMessage("assistant", reply));
+			messageInput = string.Empty;
+		}
+		catch (HttpRequestException exception)
+		{
+			Logger.LogError(exception, "The assistant chat request failed.");
+			statusMessage = Localizer["Assistant.Error"].Value;
+		}
+		catch (InvalidDataException exception)
+		{
+			Logger.LogError(exception, "The assistant returned an unreadable response.");
+			statusMessage = Localizer["Assistant.Error"].Value;
+		}
+		catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+		{
+		}
+		catch (OperationCanceledException exception)
+		{
+			Logger.LogWarning(exception, "The assistant chat request timed out.");
+			statusMessage = Localizer["Assistant.Error"].Value;
+		}
+		finally
+		{
+			isSending = false;
+		}
+	}
+
+	private void ResetConversation()
+	{
+		messages.Clear();
+		messageInput = string.Empty;
+		statusMessage = string.Empty;
+	}
+
+	public void Dispose()
+	{
+		lifetime.Cancel();
+		lifetime.Dispose();
+	}
+
+	private sealed record ChatMessage(string Role, string Content)
+	{
+		public bool IsUser => Role == "user";
+	}
+}

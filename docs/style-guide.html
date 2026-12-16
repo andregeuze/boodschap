@@ -245,10 +245,38 @@
     .light .app-button:hover { background: var(--app-light-hover); }
     .app-button:focus-visible { outline: 2px solid var(--app-emerald); outline-offset: 2px; }
     .app-button svg { width: 20px; height: 20px; }
+    .assistant-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .assistant-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+      padding: 0 20px; border: 0; border-radius: 9999px; background: var(--app-emerald); color: #171717;
+      font: 600 14px BoodschapInter, "Segoe UI", Arial, sans-serif; cursor: pointer;
+    }
+    .assistant-cta:hover { background: var(--app-emerald-300); }
+    .assistant-cta:focus-visible { outline: 2px solid var(--app-emerald); outline-offset: 2px; }
+    .assistant-cta svg { width: 20px; height: 20px; }
+    .assistant-demo {
+      display: grid; gap: 16px; padding: 16px; border: 1px solid var(--sample-border); border-radius: 24px;
+      background: var(--sample-bg); color: var(--sample-text); font-family: BoodschapInter, "Segoe UI", Arial, sans-serif;
+      --assistant-surface: #171717; --assistant-border: var(--app-white-10); --assistant-body: var(--app-dark-body);
+    }
+    .assistant-demo.light { --assistant-surface: #f5f5f5; --assistant-border: var(--app-light-border); --assistant-body: var(--app-light-body); }
+    .assistant-demo-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .assistant-demo-header p { margin: 0; }
+    .assistant-demo-heading { color: var(--sample-accent); font-size: 14px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; }
+    .assistant-demo-description { margin-top: 8px !important; color: var(--sample-body); font-size: 14px; line-height: 24px; }
+    .assistant-new { min-height: 40px; padding: 0 12px; border: 1px solid var(--sample-border); border-radius: 9999px; background: var(--sample-icon-bg); color: var(--sample-text); font: inherit; font-size: 12px; }
+    .assistant-log { display: grid; align-content: start; gap: 12px; min-height: 180px; padding: 16px; border: 1px solid var(--assistant-border); border-radius: 24px; background: var(--assistant-surface); }
+    .assistant-message { max-width: 85%; padding: 12px 14px; border: 1px solid var(--assistant-border); border-radius: 20px; background: var(--assistant-surface); color: var(--assistant-body); font-size: 14px; line-height: 1.5; }
+    .assistant-message.user { justify-self: end; border-color: var(--app-emerald); background: var(--app-emerald); color: #171717; }
+    .assistant-message strong { display: block; margin-bottom: 4px; color: var(--sample-muted); font-size: 11px; }
+    .assistant-message.user strong { color: #171717; }
+    .assistant-message p { margin: 0; overflow-wrap: anywhere; }
+    .assistant-composer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--assistant-border); border-radius: 18px; background: var(--assistant-surface); color: var(--sample-muted); font-size: 14px; }
+    .assistant-send { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border: 1px solid var(--app-emerald-300); border-radius: 9999px; background: var(--app-emerald); color: #171717; }
+    .assistant-send svg { width: 20px; height: 20px; }
     .app-button.active { border-color: var(--app-emerald); background: var(--app-emerald); color: var(--app-light-text); }
-    .app-button.add { width: 48px; height: 48px; background: var(--app-white-10); border-color: var(--app-white-15); color: var(--sample-accent-icon); }
+    .app-button.add { background: var(--app-white-10); border-color: var(--app-white-15); color: var(--sample-accent-icon); }
     .light .app-button.add { background: var(--app-white); border-color: var(--app-light-border); }
-    .app-button.add svg { width: 24px; height: 24px; }
     .app-button.danger { color: var(--app-rose-300); }
     .app-card { padding: 20px; border: 1px solid var(--sample-border); border-radius: 24px; background: var(--sample-card); }
     .app-card-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
@@ -266,7 +294,7 @@
     .component-demo { margin-top: 16px; padding: 24px; border-radius: 12px; background: var(--app-dark-bg); }
     .button-examples { display: flex; flex-wrap: wrap; gap: 24px; align-items: start; }
     .button-example { display: grid; justify-items: center; gap: 8px; color: var(--app-dark-body); font-size: 12px; text-align: center; }
-    .mobile-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 440px; margin-top: 20px; padding: 6px 8px; border: 1px solid var(--app-white-10); border-radius: 28px; background: var(--app-dark-card); }
+    .mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 440px; margin-top: 20px; padding: 6px 8px; border: 1px solid var(--app-white-10); border-radius: 28px; background: var(--app-dark-card); }
     .mobile-tab { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--app-dark-body); font: inherit; font-size: 11px; cursor: pointer; }
     .mobile-tab .icon { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; }
     .mobile-tab svg { width: 18px; height: 18px; }
@@ -325,6 +353,7 @@
         <a href="#color">Color</a>
         <a href="#typography">Typography</a>
         <a href="#components">Components</a>
+        <a href="#assistant-chat">AI chat</a>
         <a href="#list-drag-drop">List reordering</a>
         <a href="#layout">Layout</a>
       </nav>
@@ -341,7 +370,7 @@
     <section class="guide-section" id="overview">
       <div class="section-heading">
         <h2>The main page</h2>
-        <p>A compact header, an emerald eyebrow, a short introduction, and generous rounded list cards.</p>
+        <p>A compact header, an emerald eyebrow, a short introduction, a prominent AI chat action, and generous rounded list cards.</p>
       </div>
       <div class="preview-grid">
         <div>
@@ -353,11 +382,15 @@
                 <button class="app-button active" type="button" aria-label="Boodschappenlijsten (example)" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
                 <button class="app-button" type="button" aria-label="Recepten (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></button>
                 <button class="app-button" type="button" aria-label="Voeding (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-dark" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-dark)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></button>
+                <button class="app-button" type="button" aria-label="AI (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.5a6 6 0 0 1-6 6H6l-3 2v-5A6 6 0 1 1 17 11.5Z"/><path d="M7.5 11h7M7.5 14h4"/><path d="m19.5 1.5.85 2.15 2.15.85-2.15.85-.85 2.15-.85-2.15-2.15-.85 2.15-.85.85-2.15Z"/></svg></button>
               </div>
             </div>
             <div class="app-content">
               <div class="app-intro"><p class="app-eyebrow">Boodschappenlijsten</p><p class="app-description">Je actieve lijsten staan vooraan, terwijl gearchiveerde lijsten makkelijk terug te vinden blijven.</p></div>
-              <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <div class="assistant-actions">
+                <button class="assistant-cta" type="button" aria-label="AI-chat openen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>AI-chat</span></button>
+                <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
               <article class="app-card">
                 <div class="app-card-top"><div><h3>Weekboodschappen</h3><p>Verse producten, zuivel en voorraadkast basics.</p></div><span class="app-badge">0/6</span></div>
                 <div class="app-actions">
@@ -378,11 +411,15 @@
                 <button class="app-button active" type="button" aria-label="Boodschappenlijsten (example)" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
                 <button class="app-button" type="button" aria-label="Recepten (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></button>
                 <button class="app-button" type="button" aria-label="Voeding (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-light" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-light)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></button>
+                <button class="app-button" type="button" aria-label="AI (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.5a6 6 0 0 1-6 6H6l-3 2v-5A6 6 0 1 1 17 11.5Z"/><path d="M7.5 11h7M7.5 14h4"/><path d="m19.5 1.5.85 2.15 2.15.85-2.15.85-.85 2.15-.85-2.15-2.15-.85 2.15-.85.85-2.15Z"/></svg></button>
               </div>
             </div>
             <div class="app-content">
               <div class="app-intro"><p class="app-eyebrow">Boodschappenlijsten</p><p class="app-description">Je actieve lijsten staan vooraan, terwijl gearchiveerde lijsten makkelijk terug te vinden blijven.</p></div>
-              <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <div class="assistant-actions">
+                <button class="assistant-cta" type="button" aria-label="AI-chat openen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>AI-chat</span></button>
+                <button class="app-button add" type="button" aria-label="Nieuwe lijst toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
               <article class="app-card">
                 <div class="app-card-top"><div><h3>Weekboodschappen</h3><p>Verse producten, zuivel en voorraadkast basics.</p></div><span class="app-badge">0/6</span></div>
                 <div class="app-actions">
@@ -431,7 +468,7 @@
       <div class="two-columns">
         <div class="panel">
           <h3>Icon buttons</h3>
-          <p>Navigation and list actions are 40 &times; 40; the prominent add action is 48 &times; 48. Icons are typically 20 &times; 20, or 24 &times; 24 for add.</p>
+          <p>Circular navigation and list action buttons, including Add, are 40 &times; 40 with 20 &times; 20 icons.</p>
           <div class="component-demo app-sample">
             <div class="button-examples">
               <div class="button-example"><button class="app-button add" type="button" aria-label="Toevoegen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span>Add</span></div>
@@ -445,12 +482,13 @@
         </div>
         <div class="panel">
           <h3>Mobile navigation</h3>
-          <p>Three equal tabs combine icon and Dutch label. The active icon sits on a 56 &times; 32 emerald pill; the label is 11 units.</p>
+          <p>Four equal tabs combine icon and Dutch label. The AI tab uses a chat bubble with a sparkle; the active icon sits on a 56 &times; 32 emerald pill and the label is 11 units.</p>
           <div class="component-demo app-sample">
             <div class="mobile-nav" aria-label="Mobile navigation examples">
               <button class="mobile-tab active" type="button" aria-label="Boodschappen (example)" aria-current="page"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span>Boodschappen</span></button>
               <button class="mobile-tab" type="button" aria-label="Recepten (example)"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg></span><span>Recepten</span></button>
               <button class="mobile-tab" type="button" aria-label="Voeding (example)"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="nutrition-mobile" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="15" cy="15" r="5.9" fill="black" stroke="none"/></mask><g mask="url(#nutrition-mobile)" transform="translate(-1 -1.2)"><path d="M10.5 7.6C9 6.3 7.2 6 5.8 6.6 3.6 7.6 2.8 10.2 3.2 12.8 3.7 16.5 6 20.5 8.6 20.5c.8 0 1.3-.4 1.9-.4s1.1.4 1.9.4c2.6 0 4.9-4 5.4-7.7.4-2.6-.4-5.2-2.6-6.2-1.4-.6-3.2-.3-4.7 1ZM10.5 7.6c0-1.9.5-3.4 1.6-4.4M12.8 4.6c.9-1.4 2.5-1.9 3.9-1.6-.5 1.4-2.1 2.1-3.9 1.6Z"/></g><circle cx="15" cy="15" r="4"/><path d="m17.8 17.8 3.4 3.4"/></svg></span><span>Voeding</span></button>
+              <button class="mobile-tab" type="button" aria-label="AI (example)"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.5a6 6 0 0 1-6 6H6l-3 2v-5A6 6 0 1 1 17 11.5Z"/><path d="M7.5 11h7M7.5 14h4"/><path d="m19.5 1.5.85 2.15 2.15.85-2.15.85-.85 2.15-.85-2.15-2.15-.85 2.15-.85.85-2.15Z"/></svg></span><span>AI</span></button>
             </div>
           </div>
           <ul class="list"><li>Keep the icon and label together as one accessible tap target.</li><li>Use the same selected color and recognizable icons as the web navigation.</li></ul>
@@ -458,6 +496,34 @@
       </div>
     </section>
 
+    <section class="guide-section" id="assistant-chat">
+      <div class="section-heading"><h2>AI chat</h2><p>A clear entry point from the shopping overview and a focused conversation surface for food, nutrition, and recipe questions.</p></div>
+      <div class="preview-grid">
+        <div>
+          <p class="preview-label">Dark / shared web and Android reference</p>
+          <div class="app-sample assistant-demo">
+            <div class="assistant-demo-header"><div><p class="assistant-demo-heading">AI-assistent</p><p class="assistant-demo-description">Stel vragen over etenswaren, voedingswaarden en recepten in Nederland.</p></div><button class="assistant-new" type="button">Nieuw gesprek</button></div>
+            <div class="assistant-log" role="log" aria-label="Voorbeeldgesprek">
+              <article class="assistant-message user"><strong>Jij</strong><p>Wat kan ik maken met linzen en wortel?</p></article>
+              <article class="assistant-message"><strong>AI-assistent</strong><p>Maak bijvoorbeeld een kruidige linzensoep. Fruit de wortel met ui, voeg linzen en bouillon toe en laat alles gaar koken.</p></article>
+            </div>
+            <div class="assistant-composer"><span>Stel je vraag...</span><button class="assistant-send" type="button" aria-label="Bericht versturen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+          </div>
+        </div>
+        <div>
+          <p class="preview-label">Light / web reference</p>
+          <div class="app-sample assistant-demo light">
+            <div class="assistant-demo-header"><div><p class="assistant-demo-heading">AI-assistent</p><p class="assistant-demo-description">Stel vragen over etenswaren, voedingswaarden en recepten in Nederland.</p></div><button class="assistant-new" type="button">Nieuw gesprek</button></div>
+            <div class="assistant-log" role="log" aria-label="Voorbeeldgesprek">
+              <article class="assistant-message user"><strong>Jij</strong><p>Wat kan ik maken met linzen en wortel?</p></article>
+              <article class="assistant-message"><strong>AI-assistent</strong><p>Maak bijvoorbeeld een kruidige linzensoep. Fruit de wortel met ui, voeg linzen en bouillon toe en laat alles gaar koken.</p></article>
+            </div>
+            <div class="assistant-composer"><span>Stel je vraag...</span><button class="assistant-send" type="button" aria-label="Bericht versturen (example)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Use a 48px emerald pill with a real chat icon for the AI-chat entry point. Keep user messages right-aligned in emerald and assistant replies left-aligned on the neutral surface. The conversation remains in client memory only; show loading, error, and conversation-limit states explicitly.</p>
+    </section>
     <section class="guide-section" id="list-drag-drop">
       <div class="section-heading">
         <h2>List drag and drop</h2>
@@ -527,6 +593,7 @@
       <div class="panel">
         <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Features/ShoppingLists/Presentation/Pages/Home.razor">Web shopping overview</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap/Components/Layout/MainLayout.razor">Web header</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap/Styles/app.tailwind.css">Web font definitions</a></p>
         <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Presentation/Views/ShoppingOverviewView.xaml">Android shopping overview</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Resources/Styles/MobileShoppingStyles.xaml">Android styles</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/MainPage.xaml">Android navigation</a></p>
+        <p><a href="https://github.com/andregeuze/boodschap/blob/main/sources/Features/Assistant/Presentation/Pages/AssistantChatPage.razor">Web AI chat</a> &middot; <a href="https://github.com/andregeuze/boodschap/blob/main/sources/Boodschap.Mobile/Presentation/Views/AssistantChatView.xaml">Android AI chat</a></p>
       </div>
     </section>
   </main>

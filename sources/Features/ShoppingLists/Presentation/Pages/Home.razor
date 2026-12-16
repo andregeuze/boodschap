@@ -60,13 +60,21 @@
 				}
 				else
 				{
-					<div class="flex justify-start py-1">
+					<div class="flex flex-wrap items-center gap-3 py-1">
+						<a href="/assistant"
+							class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-400 px-5 text-sm font-semibold text-neutral-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
+							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" />
+								<path d="M8 11h8M8 14h5" />
+							</svg>
+							<span>@Localizer["Assistant.OpenChat"]</span>
+						</a>
 						<button type="button"
-								class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-emerald-600 shadow-[0_12px_30px_rgba(16,185,129,0.18)] ring-1 ring-inset ring-neutral-200 transition duration-500 ease-in hover:-translate-y-0.5 hover:bg-emerald-50 hover:text-emerald-500 hover:ring-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:pointer-events-none dark:bg-white/10 dark:text-emerald-300 dark:ring-white/15 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-200 dark:hover:ring-emerald-300/50 @(_isAddButtonExiting ? "-translate-x-[110vw] opacity-0" : "translate-x-0 opacity-100")"
+								class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-emerald-600 shadow-[0_12px_30px_rgba(16,185,129,0.18)] ring-1 ring-inset ring-neutral-200 transition duration-500 ease-in hover:-translate-y-0.5 hover:bg-emerald-50 hover:text-emerald-500 hover:ring-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:pointer-events-none dark:bg-white/10 dark:text-emerald-300 dark:ring-white/15 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-200 dark:hover:ring-emerald-300/50 @(_isAddButtonExiting ? "-translate-x-[110vw] opacity-0" : "translate-x-0 opacity-100")"
 								aria-label="@Localizer["Shopping.AddNewList"]"
 								disabled="@_isAddButtonExiting"
 								@onclick="BeginAddList">
-							<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-linecap="round" stroke-width="2.25" />
 							</svg>
 						</button>

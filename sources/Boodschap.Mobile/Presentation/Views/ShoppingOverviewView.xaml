@@ -64,11 +64,22 @@
 			<Label Text="{Binding Description}" Style="{StaticResource OverviewIntroStyle}" />
 		</VerticalStackLayout>
 
-		<ImageButton Source="plus.svg"
-					 AutomationId="CreateListButton"
-					 Style="{StaticResource OverviewAddButtonStyle}"
-					 Command="{Binding CreateListCommand}"
-					 SemanticProperties.Description="{Binding CreateListText}" />
+		<HorizontalStackLayout Spacing="12">
+			<Button AutomationId="OpenAssistantButton"
+				Text="{Binding OpenAssistantText}"
+				ImageSource="assistant_chat.svg"
+				ContentLayout="Left,8"
+				Command="{Binding OpenAssistantCommand}"
+				SemanticProperties.Description="{Binding OpenAssistantText}"
+				Style="{StaticResource PrimaryButtonStyle}"
+				HeightRequest="48" MinimumHeightRequest="48" CornerRadius="24" Padding="16,0" FontSize="14" />
+
+			<ImageButton Source="plus.svg"
+				AutomationId="CreateListButton"
+				Style="{StaticResource OverviewAddButtonStyle}"
+				Command="{Binding CreateListCommand}"
+				SemanticProperties.Description="{Binding CreateListText}" />
+		</HorizontalStackLayout>
 
 		<VerticalStackLayout Spacing="12"
 						 BindableLayout.ItemsSource="{Binding ActiveLists}">

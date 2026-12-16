@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:5091
+@accessToken = replace-with-a-development-bearer-token
+
+### Send a chat message
+POST {{baseUrl}}/api/assistant/chat
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Wat kan ik maken met linzen en wortel?"
+    }
+  ]
+}
+
+### Invalid history is rejected
+POST {{baseUrl}}/api/assistant/chat
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "Onverwachte eerste boodschap"
+    }
+  ]
+}

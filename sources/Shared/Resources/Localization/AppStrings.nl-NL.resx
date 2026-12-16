@@ -81,6 +81,21 @@
   <data name="Mobile.Navigation.MoreOptions" xml:space="preserve"><value>Meer opties</value></data>
   <data name="Mobile.Navigation.Shopping" xml:space="preserve"><value>Boodschappen</value></data>
   <data name="Mobile.Navigation.Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Assistant.NavigationLabel" xml:space="preserve"><value>AI</value></data>
+  <data name="Assistant.OpenChat" xml:space="preserve"><value>AI-chat</value></data>
+  <data name="Assistant.PageTitle" xml:space="preserve"><value>AI-chat | Boodschap</value></data>
+  <data name="Assistant.Heading" xml:space="preserve"><value>AI-assistent</value></data>
+  <data name="Assistant.Description" xml:space="preserve"><value>Stel vragen over etenswaren, voedingswaarden en recepten in Nederland. Gesprekken worden niet opgeslagen.</value></data>
+  <data name="Assistant.Welcome" xml:space="preserve"><value>Waar kan ik je mee helpen? Vraag bijvoorbeeld iets over ingrediënten, voedingswaarden of een recept.</value></data>
+  <data name="Assistant.MessagePlaceholder" xml:space="preserve"><value>Stel je vraag...</value></data>
+  <data name="Assistant.MessageLabel" xml:space="preserve"><value>Je bericht aan de AI-assistent</value></data>
+  <data name="Assistant.Send" xml:space="preserve"><value>Bericht versturen</value></data>
+  <data name="Assistant.NewConversation" xml:space="preserve"><value>Nieuw gesprek</value></data>
+  <data name="Assistant.Sending" xml:space="preserve"><value>Antwoord wordt opgehaald...</value></data>
+  <data name="Assistant.Error" xml:space="preserve"><value>Er kon geen antwoord worden opgehaald. Probeer het opnieuw.</value></data>
+  <data name="Assistant.LimitReached" xml:space="preserve"><value>Dit gesprek heeft de limiet bereikt. Start een nieuw gesprek om verder te gaan.</value></data>
+  <data name="Assistant.You" xml:space="preserve"><value>Jij</value></data>
+  <data name="Assistant.Name" xml:space="preserve"><value>AI-assistent</value></data>
   <data name="Nutrition.Carbohydrates" xml:space="preserve"><value>Koolhydraten</value></data>
   <data name="Nutrition.Description" xml:space="preserve"><value>NEVO-voedingswaarden worden opgeslagen in de database en per 100 gram getoond.</value></data>
   <data name="Nutrition.EmptyState" xml:space="preserve"><value>De lokale NEVO-database bevat nog geen voedingsartikelen.</value></data>

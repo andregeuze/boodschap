@@ -51,6 +51,7 @@ public partial class MainPage : ContentPage
 		AutomationProperties.SetName(ShoppingListsButton, ViewModel.ShoppingListsAccessibilityName);
 		AutomationProperties.SetName(RecipesTabButton, ViewModel.RecipesTabText);
 		AutomationProperties.SetName(NutritionTabButton, ViewModel.NutritionTabText);
+		AutomationProperties.SetName(AssistantTabButton, ViewModel.AssistantAccessibilityName);
 		AutomationProperties.SetName(OverflowMenuButton, ViewModel.MoreOptionsAccessibilityName);
 	}
 

@@ -1,6 +1,8 @@
 ﻿using System.Globalization;
 using Boodschap.Mobile.Presentation.Services;
 using Boodschap.Mobile.Presentation.ViewModels;
+using Boodschap.Features.Assistant.Application.Contracts;
+using Boodschap.Features.Assistant.Infrastructure.Remote;
 using Boodschap.Features.Authentication.Application;
 using Boodschap.Features.Authentication.Infrastructure.Remote;
 using Boodschap.Features.Recipes.Application;
@@ -52,6 +54,8 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILocalAuthenticationSession>(services => services.GetRequiredService<MobileSessionState>());
 		builder.Services.AddSingleton<IMobileDialogService, PageDialogService>();
 		builder.Services.AddHttpClient<IRemoteAuthenticationClient, RemoteAuthenticationClient>(client => client.BaseAddress = backendUri);
+		builder.Services.AddHttpClient<IAssistantChatService, AssistantChatApiClient>(client => client.BaseAddress = backendUri)
+		.AddHttpMessageHandler<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddScoped<ILocalAuthenticationService>(services => services.GetRequiredService<IRemoteAuthenticationClient>());
 		builder.Services.AddTransient<AuthenticatedHttpMessageHandler>();
 		builder.Services.AddHttpClient<NutritionApiClient>(client => client.BaseAddress = backendUri)
@@ -71,6 +75,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<NutritionViewModel>();
 		builder.Services.AddSingleton<RecipesViewModel>();
 		builder.Services.AddSingleton<UpdatesViewModel>();
+		builder.Services.AddSingleton<AssistantChatViewModel>();
 		builder.Services.AddSingleton<MainPageViewModel>();
 		builder.Services.AddSingleton<MainPage>();
 

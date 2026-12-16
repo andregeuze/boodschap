@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Boodschap.Mobile.Presentation.ViewModels"
+             x:Class="Boodschap.Mobile.Presentation.Views.AssistantChatView"
+             x:DataType="vm:AssistantChatViewModel">
+	<Grid Padding="16,24" RowDefinitions="Auto,*,Auto" RowSpacing="16" AutomationId="AssistantScreen">
+		<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+			<VerticalStackLayout Spacing="12">
+				<Label Text="{Binding Heading}" Style="{StaticResource OverviewEyebrowStyle}"
+					   SemanticProperties.HeadingLevel="Level1" />
+				<Label Text="{Binding Description}" Style="{StaticResource OverviewIntroStyle}" />
+			</VerticalStackLayout>
+			<Button Grid.Column="1" Text="{Binding NewConversationText}"
+					AutomationId="AssistantNewConversationButton"
+					Style="{StaticResource SecondaryButtonStyle}"
+					HeightRequest="40" CornerRadius="20" Padding="12,0" FontSize="12"
+					Command="{Binding NewConversationCommand}"
+					IsVisible="{Binding HasMessages}" />
+		</Grid>
+
+		<CollectionView x:Name="MessageList" Grid.Row="1" ItemsSource="{Binding Messages}"
+						SelectionMode="None" ItemsUpdatingScrollMode="KeepLastItemInView"
+						VerticalScrollBarVisibility="Never">
+			<CollectionView.EmptyView>
+				<VerticalStackLayout Spacing="12" HorizontalOptions="Center" VerticalOptions="Center">
+					<Image Source="assistant_chat.svg" WidthRequest="40" HeightRequest="40"
+						   HorizontalOptions="Center" />
+					<Label Text="{Binding WelcomeText}" Style="{StaticResource OverviewIntroStyle}"
+						   HorizontalTextAlignment="Center" />
+				</VerticalStackLayout>
+			</CollectionView.EmptyView>
+			<CollectionView.ItemTemplate>
+				<DataTemplate x:DataType="vm:AssistantChatViewModel+ChatMessageViewModel">
+					<Border Margin="0,0,0,12" Padding="14" MaximumWidthRequest="420"
+							HorizontalOptions="{Binding HorizontalAlignment}"
+							BackgroundColor="#171717" Stroke="#1AFFFFFF" StrokeThickness="1"
+							StrokeShape="RoundRectangle 20"
+							SemanticProperties.Description="{Binding Speaker}">
+						<Border.Triggers>
+							<DataTrigger TargetType="Border" Binding="{Binding IsUser}" Value="True">
+								<Setter Property="BackgroundColor" Value="#34D399" />
+								<Setter Property="Stroke" Value="#34D399" />
+						</DataTrigger>
+						</Border.Triggers>
+						<VerticalStackLayout Spacing="4">
+							<Label Text="{Binding Speaker}" FontSize="11" FontFamily="InterSemiBold" TextColor="#A3A3A3">
+								<Label.Triggers>
+									<DataTrigger TargetType="Label" Binding="{Binding IsUser}" Value="True">
+										<Setter Property="TextColor" Value="#171717" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+							<Label Text="{Binding Content}" FontSize="14" FontFamily="InterRegular"
+								   TextColor="#D4D4D4" LineHeight="1.5" LineBreakMode="WordWrap">
+								<Label.Triggers>
+									<DataTrigger TargetType="Label" Binding="{Binding IsUser}" Value="True">
+										<Setter Property="TextColor" Value="#171717" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+						</VerticalStackLayout>
+					</Border>
+				</DataTemplate>
+			</CollectionView.ItemTemplate>
+		</CollectionView>
+
+		<VerticalStackLayout Grid.Row="2" Spacing="8">
+			<Label Text="{Binding LimitReachedText}" TextColor="#FDA4AF" FontSize="13"
+				   IsVisible="{Binding IsConversationLimitReached}" />
+			<Label Text="{Binding StatusMessage}" TextColor="#FDA4AF" FontSize="13"
+				   IsVisible="{Binding HasStatus}" AutomationId="AssistantStatus" />
+			<Label Text="{Binding SendingText}" Style="{StaticResource BodyStyle}"
+				   IsVisible="{Binding IsSending}" />
+			<Border BackgroundColor="#171717" Stroke="#1AFFFFFF" StrokeThickness="1"
+					StrokeShape="RoundRectangle 18" Padding="10">
+				<Grid ColumnDefinitions="*,48" ColumnSpacing="8">
+					<Editor Text="{Binding Draft}" Placeholder="{Binding MessagePlaceholder}"
+							MaxLength="{Binding MaximumMessageLength}" AutoSize="TextChanges"
+							MinimumHeightRequest="48" MaximumHeightRequest="104"
+							BackgroundColor="Transparent" TextColor="#F5F5F5"
+							PlaceholderColor="#737373" FontSize="14" Margin="4,0"
+							IsEnabled="{Binding IsNotSending}"
+							SemanticProperties.Description="{Binding MessagePlaceholder}" />
+					<ImageButton Grid.Column="1" Source="assistant_send.svg"
+								 AutomationId="AssistantSendButton"
+								 HeightRequest="48" WidthRequest="48" MinimumHeightRequest="48" MinimumWidthRequest="48"
+								 CornerRadius="24" Padding="12" BackgroundColor="#34D399" BorderColor="#6EE7B7" BorderWidth="1"
+								 SemanticProperties.Description="{Binding SendText}"
+								 Command="{Binding SendCommand}" IsEnabled="{Binding CanSend}" />
+				</Grid>
+			</Border>
+		</VerticalStackLayout>
+	</Grid>
+</ContentView>

@@ -113,7 +113,7 @@
 		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
 			<ImageButton Source="plus.svg"
 						 AutomationId="AddItemButton"
-						 Style="{StaticResource AddIconButtonStyle}"
+						 Style="{StaticResource NavigationIconButtonStyle}"
 						 Command="{Binding AddItemCommand}"
 						 SemanticProperties.Description="{Binding AddItemText}" />
 		</Grid>
