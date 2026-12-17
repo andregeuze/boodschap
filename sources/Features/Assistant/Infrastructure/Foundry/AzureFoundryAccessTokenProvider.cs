@@ -2,9 +2,9 @@ using Azure.Core;
 using Azure.Identity;
 using Boodschap.Features.Assistant.Application.Contracts;
 
-namespace Boodschap.Infrastructure;
+namespace Boodschap.Features.Assistant.Infrastructure.Foundry;
 
-internal sealed class AzureFoundryAccessTokenProvider(DefaultAzureCredential credential) : IFoundryAccessTokenProvider
+internal sealed class AzureFoundryAccessTokenProvider(TokenCredential credential) : IFoundryAccessTokenProvider
 {
 	private static readonly TokenRequestContext TokenRequest = new(["https://ai.azure.com/.default"]);
 

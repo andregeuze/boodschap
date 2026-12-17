@@ -1,6 +1,5 @@
 using Boodschap.Components;
 using Boodschap.Features.Assistant;
-using Boodschap.Features.Assistant.Application.Contracts;
 using Boodschap.Features.Assistant.Presentation;
 using Boodschap.Features.Authentication;
 using Boodschap.Features.Authentication.Infrastructure.Persistence;
@@ -14,7 +13,6 @@ using Boodschap.Features.Recipes.Presentation;
 using Boodschap.Features.ShoppingLists;
 using Boodschap.Features.ShoppingLists.Infrastructure.Mcp;
 using Boodschap.Features.ShoppingLists.Infrastructure.Persistence;
-using Boodschap.Infrastructure;
 using Boodschap.Features.ShoppingLists.Presentation.Mcp;
 using Boodschap.Shared.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +20,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using ModelContextProtocol;
 using System.Globalization;
-using Azure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 var supportedCultures = new[] { new CultureInfo("nl-NL") };
@@ -50,8 +47,6 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.SupportedUICultures = supportedCultures;
 });
 
-builder.Services.AddSingleton<DefaultAzureCredential>();
-builder.Services.AddSingleton<IFoundryAccessTokenProvider, AzureFoundryAccessTokenProvider>();
 builder.Services.AddAssistantFeature(builder.Configuration);
 
 builder.Services.AddAuthenticationFeature(sqliteConnectionString);
