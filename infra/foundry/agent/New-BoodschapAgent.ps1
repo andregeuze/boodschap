@@ -197,7 +197,12 @@ if ($null -ne $versionProperty -and -not [string]::IsNullOrWhiteSpace([string]$v
 }
 
 if (-not $SkipSmokeTest -and $PSCmdlet.ShouldProcess($AgentName, 'Send four smoke-test prompts (model usage charges may apply)')) {
-    $responseUri = "$ProjectEndpoint/openai/v1/responses"
+    if ($null -eq $versionProperty -or [string]::IsNullOrWhiteSpace([string]$versionProperty.Value)) {
+        throw 'Foundry did not return the new agent version to smoke-test.'
+    }
+
+    $headers['x-agent-version-override'] = [string]$versionProperty.Value
+    $responseUri = "$ProjectEndpoint/agents/$([Uri]::EscapeDataString($AgentName))/endpoint/protocols/openai/responses?api-version=v1"
     $questions = @(
         'Ik wil vanavond iets simpels en snels maken met kip voor 4 personen. Wat heb ik nodig en hoe maak ik het?',
         'Wat kan ik gebruiken in plaats van crème fraîche in een romige saus?',
@@ -206,14 +211,7 @@ if (-not $SkipSmokeTest -and $PSCmdlet.ShouldProcess($AgentName, 'Send four smok
     )
 
     foreach ($question in $questions) {
-        $responsePayload = [ordered]@{
-            model           = $ModelDeploymentName
-            input           = $question
-            agent_reference = @{
-                name = $AgentName
-                type = 'agent_reference'
-            }
-        }
+        $responsePayload = @{ input = @(@{ role = 'user'; content = $question }) }
         $response = Invoke-FoundryJsonPost -Uri $responseUri -Payload $responsePayload
         Write-Host ('=' * 60)
         Write-Host "Q: $question"

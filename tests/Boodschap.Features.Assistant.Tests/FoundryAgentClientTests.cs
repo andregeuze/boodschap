@@ -29,15 +29,18 @@ public sealed class FoundryAgentClientTests
 
 		Assert.Equal("Maak linzensoep.", reply);
 		Assert.Equal("POST", handler.Method);
-		Assert.Equal("https://example.services.ai.azure.com/api/projects/test-project/openai/v1/responses", handler.RequestUri?.AbsoluteUri);
+		Assert.Equal(
+			"https://example.services.ai.azure.com/api/projects/test-project/agents/boodschap-nl-assistent/endpoint/protocols/openai/responses?api-version=v1",
+			handler.RequestUri?.AbsoluteUri);
 		Assert.Equal("Bearer test-token", handler.Authorization);
 		using var request = JsonDocument.Parse(handler.Body!);
 		var root = request.RootElement;
-		Assert.Equal("gpt-4.1-mini", root.GetProperty("model").GetString());
-		Assert.Equal("boodschap-nl-assistent", root.GetProperty("agent_reference").GetProperty("name").GetString());
-		Assert.Equal("agent_reference", root.GetProperty("agent_reference").GetProperty("type").GetString());
-		Assert.Equal("user", root.GetProperty("input")[0].GetProperty("role").GetString());
-		Assert.Equal("Wat kan ik koken?", root.GetProperty("input")[0].GetProperty("content").GetString());
+		Assert.False(root.TryGetProperty("model", out _));
+		Assert.False(root.TryGetProperty("agent_reference", out _));
+		Assert.Equal<(string? Role, string? Content)>(
+			[("user", "Wat kan ik koken?"), ("assistant", "Soep."), ("user", "Wat voor soep?")],
+			root.GetProperty("input").EnumerateArray().Select(message =>
+				(message.GetProperty("role").GetString(), message.GetProperty("content").GetString())));
 	}
 
 	[Fact]
@@ -71,15 +74,15 @@ public sealed class FoundryAgentClientTests
 		new TestAccessTokenProvider(),
 		Options.Create(new FoundryAgentOptions
 		{
-			ProjectEndpoint = "https://example.services.ai.azure.com/api/projects/test-project",
-			AgentName = "boodschap-nl-assistent",
-			ModelDeploymentName = "gpt-4.1-mini"
+			ProjectEndpoint = "https://example.services.ai.azure.com/api/projects/test-project/",
+			AgentName = "boodschap-nl-assistent"
 		}),
 		NullLogger<FoundryAgentClient>.Instance);
 
 	private static AssistantConversation CreateConversation()
 	{
-		AssistantConversationMessage?[] messages = [new("user", "Wat kan ik koken?")];
+		AssistantConversationMessage?[] messages =
+			[new("user", "Wat kan ik koken?"), new("assistant", "Soep."), new("user", "Wat voor soep?")];
 		Assert.True(AssistantConversation.TryCreate(messages, out var conversation, out _));
 		return conversation!;
 	}

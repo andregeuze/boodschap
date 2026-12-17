@@ -60,8 +60,7 @@ public sealed class FoundryCredentialSelectionTests
 		var settings = new Dictionary<string, string?>
 		{
 			["Foundry:ProjectEndpoint"] = "https://example.services.ai.azure.com/api/projects/test-project",
-			["Foundry:AgentName"] = "test-agent",
-			["Foundry:ModelDeploymentName"] = "gpt-4.1-mini"
+			["Foundry:AgentName"] = "test-agent"
 		};
 		if (overrides is not null)
 		{

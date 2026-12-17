@@ -12,7 +12,7 @@ public static class AssistantModule
 	{
 		services.AddOptions<FoundryAgentOptions>()
 			.Bind(configuration.GetSection(FoundryAgentOptions.SectionName))
-			.Validate(options => options.IsValid(), "Foundry project endpoint, agent, model, or timeout configuration is invalid.")
+			.Validate(options => options.IsValid(), "Foundry project endpoint, agent name, credential type, or timeout is invalid.")
 			.Validate(
 				options => FoundryCredentialFactory.IsConfigured(options.CredentialType, configuration),
 				"Foundry ClientSecretCredential requires AZURE_TENANT_ID, AZURE_CLIENT_ID, and AZURE_CLIENT_SECRET.")

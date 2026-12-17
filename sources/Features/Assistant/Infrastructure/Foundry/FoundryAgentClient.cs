@@ -26,9 +26,7 @@ public sealed class FoundryAgentClient(
 		request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 		request.Content = JsonContent.Create(
 			new ResponsesApiRequest(
-				settings.ModelDeploymentName,
-				conversation.Messages.Select(message => new ResponsesInputMessage(message.Role, message.Content)).ToArray(),
-				new ResponsesAgentReference(settings.AgentName, "agent_reference")),
+				conversation.Messages.Select(message => new ResponsesInputMessage(message.Role, message.Content)).ToArray()),
 			options: JsonOptions);
 
 		using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -72,13 +70,9 @@ public sealed class FoundryAgentClient(
 	}
 
 	private sealed record ResponsesApiRequest(
-		[property: JsonPropertyName("model")] string Model,
-		[property: JsonPropertyName("input")] IReadOnlyList<ResponsesInputMessage> Input,
-		[property: JsonPropertyName("agent_reference")] ResponsesAgentReference AgentReference);
+		[property: JsonPropertyName("input")] IReadOnlyList<ResponsesInputMessage> Input);
 
 	private sealed record ResponsesInputMessage(string Role, string Content);
-
-	private sealed record ResponsesAgentReference(string Name, string Type);
 
 	private sealed record ResponsesApiResponse(
 		[property: JsonPropertyName("output")] IReadOnlyList<ResponsesOutputItem?>? Output);

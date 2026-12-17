@@ -16,8 +16,6 @@ public sealed class FoundryAgentOptions
 
 	public string AgentName { get; init; } = string.Empty;
 
-	public string ModelDeploymentName { get; init; } = string.Empty;
-
 	public int TimeoutSeconds { get; init; } = 120;
 
 	public bool IsValid()
@@ -28,10 +26,11 @@ public sealed class FoundryAgentOptions
 			&& string.IsNullOrEmpty(endpoint.Fragment)
 			&& endpoint.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries) is ["api", "projects", not ""]
 			&& !string.IsNullOrWhiteSpace(AgentName)
-			&& !string.IsNullOrWhiteSpace(ModelDeploymentName)
 			&& Enum.IsDefined(CredentialType)
 			&& TimeoutSeconds is >= 10 and <= 300;
 	}
 
-	public Uri GetResponsesUri() => new($"{ProjectEndpoint.TrimEnd('/')}/openai/v1/responses", UriKind.Absolute);
+	public Uri GetResponsesUri() => new(
+		$"{ProjectEndpoint.TrimEnd('/')}/agents/{Uri.EscapeDataString(AgentName)}/endpoint/protocols/openai/responses?api-version=v1",
+		UriKind.Absolute);
 }
