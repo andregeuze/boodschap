@@ -147,7 +147,6 @@ Shopping Lists owns:
 - item add, remove, rename, purchase, and reorder flows
 - filter behavior for `All`, `Needed`, and `Purchased`
 - realtime refresh across connected Blazor Server sessions
-- Copilot tools for listing and creating shopping lists
 
 Implementation choices already present in the codebase:
 
@@ -155,7 +154,6 @@ Implementation choices already present in the codebase:
 - application services publish refresh events through `StoreChangeNotifier`
 - SQLite persistence stays behind `IShoppingListRepository` and `IShoppingListService`
 - routes are available only to authenticated users
-- the Streamable HTTP MCP endpoint is available at `/mcp`, uses a dedicated access key, and invokes only `IShoppingListService`
 
 Feature-specific details live in `sources/Features/ShoppingLists/FEATURE.md`.
 
@@ -210,16 +208,6 @@ The authentication store also persists the ASP.NET Core data-protection key ring
 - Store changes arrive through the authenticated `/hubs/store-changes` SignalR hub and are translated into the process-local `StoreChangeNotifier`.
 - Nutrition and Recipes have native screens. Recipes saves and reloads the same authoritative recipe store through `RecipeApiClient`, implementing `IRecipeService`; no recipe data is persisted locally. The Android-only Updates feature (`AddAndroidUpdatesFeature`) is shown on its own native Updates screen; the web app has no update check because Docker deployments update it.
 - The hosted Blazor Server application continues to use cookie authentication as its default scheme.
-
-## GitHub Copilot MCP
-
-The hosted process also serves Shopping Lists as a remote MCP server at `/mcp`.
-
-- `list_shopping_lists` exposes the current list and item state.
-- `create_shopping_list` creates a list with an optional description and initial items.
-- The endpoint requires the `BoodschapMcp` authentication scheme and the deployment-only `Mcp:AccessKey` secret.
-- Browser cookies and short-lived mobile bearer tokens cannot authorize MCP requests.
-- `.vscode/mcp.json` configures GitHub Copilot to connect over HTTPS and prompt for the key without storing it in the repository.
 
 ## Tests And Documentation
 

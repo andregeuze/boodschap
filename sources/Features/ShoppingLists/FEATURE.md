@@ -31,16 +31,6 @@ Shopping Lists renders only for authenticated users and depends on the Authentic
 
 All API and hub routes explicitly require the mobile bearer scheme. JSON DTOs are feature-owned application contracts; EF entities are never serialized. `HttpShoppingListService` maps transport DTOs to new domain models for the native client.
 
-### Copilot MCP
-
-- `/mcp` Streamable HTTP endpoint
-- `list_shopping_lists` lists shopping lists and their current items
-- `create_shopping_list` creates a list with an optional description and initial items
-- `add_shopping_list_item` adds an item to an existing shopping list
-- `remove_shopping_list_item` removes an item from an existing shopping list
-
-MCP uses its own `BoodschapMcp` access-key authentication scheme. It never accepts browser cookies or mobile bearer tokens. The endpoint fails closed unless `Mcp:AccessKey` is configured, and tools orchestrate only through `IShoppingListService`.
-
 ### Presentation
 
 - `Presentation/Pages/Home.razor`
@@ -101,7 +91,6 @@ The app shell should only compose this feature through `sources/Boodschap/Progra
 - Native realtime refreshes are coalesced, update only the visible overview or relevant open list, and never enable the global busy overlay.
 - SQLite persistence stays behind feature-level contracts.
 - Android uses only `HttpShoppingListService`; it does not register the SQLite repository, DbContext, or initializer.
-- MCP tools use `IShoppingListService`; they do not access repositories or EF Core directly.
 
 ## Integration Points
 

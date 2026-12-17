@@ -11,14 +11,10 @@ using Boodschap.Features.Recipes;
 using Boodschap.Features.Recipes.Infrastructure.Persistence;
 using Boodschap.Features.Recipes.Presentation;
 using Boodschap.Features.ShoppingLists;
-using Boodschap.Features.ShoppingLists.Infrastructure.Mcp;
 using Boodschap.Features.ShoppingLists.Infrastructure.Persistence;
-using Boodschap.Features.ShoppingLists.Presentation.Mcp;
 using Boodschap.Shared.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
-using ModelContextProtocol;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,9 +47,6 @@ builder.Services.AddAssistantFeature(builder.Configuration);
 
 builder.Services.AddAuthenticationFeature(sqliteConnectionString);
 builder.Services.AddShoppingListsFeature(sqliteConnectionString);
-builder.Services.AddMcpServer()
-    .WithHttpTransport()
-    .WithTools<ShoppingListMcpTools>();
 builder.Services.AddNutritionFeature(builder.Configuration, sqliteConnectionString);
 builder.Services.AddRecipesFeature(builder.Configuration, sqliteConnectionString);
 
@@ -120,12 +113,6 @@ if (builder.Configuration.IsRecipesFeatureEnabled())
 {
     app.MapRecipeApiEndpoints();
 }
-
-var mcpPolicy = new AuthorizationPolicyBuilder(ShoppingListsMcpDefaults.AuthenticationScheme)
-    .RequireAuthenticatedUser()
-    .Build();
-app.MapMcp(ShoppingListsMcpDefaults.Route)
-    .RequireAuthorization(mcpPolicy);
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
